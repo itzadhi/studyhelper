@@ -368,62 +368,37 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: colors.bgSurface,
-                    borderRadius: BorderRadius.circular(AppRadii.card),
-                    border: Border.all(color: colors.borderSubtle),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Reels Counter (Dynamic Island)',
-                                  style: TextStyle(fontWeight: FontWeight.w600),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  _reelLimitEnabled
-                                      ? 'Block after $_maxReels reels/shorts with live top pill'
-                                      : 'Count reels in real time & block at limit',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
-                          ),
-                          Switch.adaptive(
-                            value: _reelLimitEnabled,
-                            onChanged: (v) =>
-                                setState(() => _reelLimitEnabled = v),
-                          ),
-                        ],
-                      ),
-                      if (_reelLimitEnabled) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        Wrap(
-                          spacing: AppSpacing.sm,
-                          children: [5, 10, 15, 20, 30].map((count) {
-                            final selected = _maxReels == count;
-                            return ChoiceChip(
-                              label: Text('$count reels'),
-                              selected: selected,
-                              onSelected: (_) =>
-                                  setState(() => _maxReels = count),
-                            );
-                          }).toList(),
+                if (_reelLimitEnabled) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Center(
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final custom = await showCustomMinutesDialog(
+                          context: context,
+                          title: 'Custom Reels Limit',
+                          initialMinutes: _maxReels,
+                          minMinutes: 1,
+                          maxMinutes: 200,
+                        );
+                        if (custom != null) {
+                          setState(() {
+                            _maxReels = custom;
+                            _editingUsage = true;
+                          });
+                        }
+                      },
+                      icon: const Icon(Icons.tune_rounded, size: 16),
+                      label: Text('Custom Reels ($_maxReels)'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: colors.textPrimary,
+                        side: BorderSide(color: colors.borderSubtle),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
                         ),
-                      ],
-                    ],
+                      ),
+                    ),
                   ),
-                ),
+                ],
                 const SizedBox(height: AppSpacing.xl),
                 FilledButton(
                   onPressed: () async {

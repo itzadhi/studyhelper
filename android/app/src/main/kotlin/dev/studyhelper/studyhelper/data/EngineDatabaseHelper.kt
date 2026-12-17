@@ -84,6 +84,11 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN current_reel_count INTEGER NOT NULL DEFAULT 0",
             )
         }
+        if (oldVersion < 9) {
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN nsfw_block_enabled INTEGER NOT NULL DEFAULT 1",
+            )
+        }
     }
 
     private fun createEnhancedTables(db: SQLiteDatabase) {
@@ -167,7 +172,8 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 last_streak_date TEXT NOT NULL DEFAULT '',
                 reel_limit_enabled INTEGER NOT NULL DEFAULT 0,
                 max_reels INTEGER NOT NULL DEFAULT 10,
-                current_reel_count INTEGER NOT NULL DEFAULT 0
+                current_reel_count INTEGER NOT NULL DEFAULT 0,
+                nsfw_block_enabled INTEGER NOT NULL DEFAULT 1
             )
             """.trimIndent(),
         )
@@ -298,6 +304,23 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
     fun setReelCount(count: Int) {
         val values = ContentValues().apply {
             put("current_reel_count", count.coerceAtLeast(0))
+        }
+        writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
+    }
+
+    fun isNsfwBlockEnabled(): Boolean {
+        readableDatabase.rawQuery(
+            "SELECT nsfw_block_enabled FROM $TABLE_ENGINE_STATE WHERE id = 1",
+            null,
+        ).use { c ->
+            if (c.moveToFirst()) return c.getInt(0) == 1
+        }
+        return true
+    }
+
+    fun setNsfwBlockEnabled(enabled: Boolean) {
+        val values = ContentValues().apply {
+            put("nsfw_block_enabled", if (enabled) 1 else 0)
         }
         writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
     }
@@ -465,7 +488,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 8
+        private const val DATABASE_VERSION = 9
         private const val TABLE_MONITORED_APPS = "monitored_apps"
         private const val TABLE_ENGINE_STATE = "engine_state"
         private const val TABLE_PROTECTION_STATE = "protection_state"

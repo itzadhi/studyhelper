@@ -215,6 +215,9 @@ abstract class StudyHelperHostApi {
   String getLocale();
   void setLocale(String localeCode);
 
+  bool getNsfwBlockEnabled();
+  void setNsfwBlockEnabled(bool enabled);
+
   AppThemeMode getThemeMode();
   void setThemeMode(AppThemeMode mode);
 

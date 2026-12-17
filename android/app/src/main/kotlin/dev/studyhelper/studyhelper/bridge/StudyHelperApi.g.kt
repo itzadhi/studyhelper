@@ -668,6 +668,8 @@ interface StudyHelperHostApi {
   fun setAntiDoomConfig(enabled: Boolean, usageMinutes: Long, blockMinutes: Long, reelLimitEnabled: Boolean, maxReels: Long)
   fun getLocale(): String
   fun setLocale(localeCode: String)
+  fun getNsfwBlockEnabled(): Boolean
+  fun setNsfwBlockEnabled(enabled: Boolean)
   fun getThemeMode(): AppThemeMode
   fun setThemeMode(mode: AppThemeMode)
   fun getFocusSessionState(): FocusSessionState
@@ -892,6 +894,39 @@ interface StudyHelperHostApi {
             val localeCodeArg = args[0] as String
             val wrapped: List<Any?> = try {
               api.setLocale(localeCodeArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getNsfwBlockEnabled$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getNsfwBlockEnabled())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setNsfwBlockEnabled$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setNsfwBlockEnabled(enabledArg)
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)

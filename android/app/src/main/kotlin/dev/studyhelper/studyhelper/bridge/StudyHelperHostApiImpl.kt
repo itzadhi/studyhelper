@@ -151,6 +151,12 @@ class StudyHelperHostApiImpl(
         prefs.edit().putString("app_locale", localeCode).apply()
     }
 
+    override fun getNsfwBlockEnabled(): Boolean = dbHelper.isNsfwBlockEnabled()
+
+    override fun setNsfwBlockEnabled(enabled: Boolean) {
+        dbHelper.setNsfwBlockEnabled(enabled)
+    }
+
     override fun getThemeMode(): AppThemeMode {
         val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
         val raw = prefs.getInt(MainActivity.KEY_THEME_MODE, AppThemeMode.DARK.raw)

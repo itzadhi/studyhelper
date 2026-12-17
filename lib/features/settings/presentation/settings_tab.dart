@@ -12,6 +12,21 @@ import 'package:studyhelper/features/onboarding/application/onboarding_controlle
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
 import 'package:studyhelper/features/settings/application/backup_service.dart';
 
+final nsfwBlockProvider = AsyncNotifierProvider<NsfwBlockController, bool>(
+  NsfwBlockController.new,
+);
+
+class NsfwBlockController extends AsyncNotifier<bool> {
+  @override
+  Future<bool> build() => ref.read(hostApiProvider).getNsfwBlockEnabled();
+
+  Future<void> toggle() async {
+    final next = !(state.valueOrNull ?? true);
+    await ref.read(hostApiProvider).setNsfwBlockEnabled(next);
+    state = AsyncData(next);
+  }
+}
+
 class SettingsTab extends ConsumerWidget {
   const SettingsTab({super.key});
 
@@ -25,6 +40,7 @@ class SettingsTab extends ConsumerWidget {
     final protection = ref.watch(protectionStateProvider).valueOrNull;
     final locale = ref.watch(localeProvider);
     final strings = AppStrings(locale);
+    final nsfwEnabled = ref.watch(nsfwBlockProvider).valueOrNull ?? true;
 
     return CustomScrollView(
       slivers: [
@@ -128,6 +144,14 @@ class SettingsTab extends ConsumerWidget {
                     trailingText: 'Schedule',
                     colors: colors,
                     onTap: () => context.push('/overnight'),
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
+                  _SettingsRow(
+                    icon: Icons.block_rounded,
+                    title: 'NSFW Website Blocker',
+                    trailingText: nsfwEnabled ? 'On' : 'Off',
+                    colors: colors,
+                    onTap: () => ref.read(nsfwBlockProvider.notifier).toggle(),
                   ),
                 ],
               ),

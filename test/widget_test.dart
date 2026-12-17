@@ -108,6 +108,16 @@ class _FakeHostApi extends StudyHelperHostApi {
     _locale = localeCode;
   }
 
+  bool _nsfwEnabled = true;
+
+  @override
+  Future<bool> getNsfwBlockEnabled() async => _nsfwEnabled;
+
+  @override
+  Future<void> setNsfwBlockEnabled(bool enabled) async {
+    _nsfwEnabled = enabled;
+  }
+
   AppThemeMode _themeMode = AppThemeMode.dark;
 
   @override

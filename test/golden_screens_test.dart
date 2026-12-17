@@ -131,6 +131,12 @@ class _GoldenFakeApi extends StudyHelperHostApi {
   Future<void> setLocale(String localeCode) async {}
 
   @override
+  Future<bool> getNsfwBlockEnabled() async => true;
+
+  @override
+  Future<void> setNsfwBlockEnabled(bool enabled) async {}
+
+  @override
   Future<AppThemeMode> getThemeMode() async => AppThemeMode.dark;
 
   @override

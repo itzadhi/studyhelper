@@ -15,6 +15,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
 import dev.studyhelper.studyhelper.apps.WhitelistManager
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.protection.NsfwBlocker
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.protection.SettingsGuard
 import dev.studyhelper.studyhelper.ui.BlockActivity
@@ -35,12 +36,14 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     private lateinit var reelsIsland: ReelsDynamicIslandManager
     private lateinit var protectionRepo: ProtectionRepository
     private lateinit var settingsGuard: SettingsGuard
+    private lateinit var nsfwBlocker: NsfwBlocker
     private val handler = Handler(Looper.getMainLooper())
     private val imePackages = HashSet<String>()
 
     private var currentForegroundPkg: String? = null
     private var consecutiveStartElapsedMs: Long = 0L
     private var lastGuardTriggerElapsedMs: Long = 0L
+    private var inShortVideoMode: Boolean = false
     private val reelDetector = ReelScrollDetector()
 
     private val limitRunnable = Runnable {
@@ -64,9 +67,30 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
     private val resetGraceRunnable = Runnable {
         consecutiveStartElapsedMs = 0L
+        inShortVideoMode = false
         reelDetector.reset()
         dbHelper.setReelCount(0)
         reelsIsland.dismiss()
+        handler.removeCallbacks(antiDoomTicker)
+    }
+
+    private val antiDoomTicker: Runnable = object : Runnable {
+        override fun run() {
+            val pkg = currentForegroundPkg
+            val state = dbHelper.getAntiDoomState()
+            val monitored = dbHelper.getMonitoredPackages()
+            if (!state.enabled || state.reelLimitEnabled || consecutiveStartElapsedMs <= 0L) {
+                return
+            }
+            if (pkg != null && monitored.contains(pkg)) {
+                val now = SystemClock.elapsedRealtime()
+                if (now - consecutiveStartElapsedMs >= state.usageMinutes * 60_000L) {
+                    limitRunnable.run()
+                    return
+                }
+            }
+            handler.postDelayed(this, 2_000L)
+        }
     }
 
     override fun onServiceConnected() {
@@ -75,6 +99,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         whitelistManager = WhitelistManager(this)
         protectionRepo = ProtectionRepository(this)
         settingsGuard = SettingsGuard.loadFromAssets(this)
+        nsfwBlocker = NsfwBlocker.loadFromAssets(this)
         reelsIsland = ReelsDynamicIslandManager(this)
         overlayManager = BlockOverlayManager(this, dbHelper) {
             performGlobalAction(GLOBAL_ACTION_HOME)
@@ -97,6 +122,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
             return
         }
         if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            checkNsfwInBrowser(event)
             handleReelScroll(event, isContentChange = true)
             return
         }
@@ -110,6 +136,9 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
         currentForegroundPkg = pkg
         val now = SystemClock.elapsedRealtime()
+
+        // 0a. Offline NSFW Website Blocker (browsers only, boolean match only).
+        if (checkNsfwInBrowser(event)) return
 
         // 0. Settings Guard (active in PROTECTED and REQUESTED states).
         val (protection, _) = protectionRepo.loadAndCheckpoint()
@@ -190,10 +219,21 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
             if (state.reelLimitEnabled) {
                 handler.removeCallbacks(limitRunnable)
+                handler.removeCallbacks(antiDoomTicker)
                 consecutiveStartElapsedMs = 0L
-                Log.i(TAG, "Entered monitored app $pkg with reel limit ${state.currentReelCount}/${state.maxReels}")
-                reelsIsland.showOrUpdate(state.currentReelCount, state.maxReels)
+                val cls = event.className?.toString()
+                val texts = buildList {
+                    event.contentDescription?.toString()?.let(::add)
+                    event.text?.forEach { add(it.toString()) }
+                }
+                inShortVideoMode = reelDetector.isShortVideoContext(pkg, cls, texts)
+                if (inShortVideoMode) {
+                    reelsIsland.showOrUpdate(state.currentReelCount, state.maxReels)
+                } else {
+                    reelsIsland.dismiss()
+                }
             } else {
+                inShortVideoMode = false
                 reelsIsland.dismiss()
                 if (consecutiveStartElapsedMs == 0L) {
                     consecutiveStartElapsedMs = now
@@ -203,15 +243,40 @@ class StudyHelperAccessibilityService : AccessibilityService() {
                 val remainingMs = (limitMs - elapsed).coerceAtLeast(0L)
                 handler.removeCallbacks(limitRunnable)
                 handler.postDelayed(limitRunnable, remainingMs)
+                handler.removeCallbacks(antiDoomTicker)
+                handler.postDelayed(antiDoomTicker, 2_000L)
             }
         } else {
+            inShortVideoMode = false
             reelsIsland.dismiss()
-            handler.removeCallbacks(limitRunnable)
             if (consecutiveStartElapsedMs > 0L || state.reelLimitEnabled) {
                 handler.removeCallbacks(resetGraceRunnable)
                 handler.postDelayed(resetGraceRunnable, GRACE_RESET_MS)
             }
         }
+    }
+
+    private fun checkNsfwInBrowser(event: AccessibilityEvent): Boolean {
+        val pkg = event.packageName?.toString() ?: return false
+        if (!nsfwBlocker.isBrowser(pkg) || !dbHelper.isNsfwBlockEnabled()) return false
+        val texts = buildList {
+            event.contentDescription?.toString()?.let(::add)
+            event.text?.forEach { add(it.toString()) }
+        }
+        if (!nsfwBlocker.shouldBlock(pkg, texts)) return false
+
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastGuardTriggerElapsedMs > GUARD_RATE_LIMIT_MS) {
+            lastGuardTriggerElapsedMs = now
+            performGlobalAction(GLOBAL_ACTION_HOME)
+            triggerBlock(
+                pkg = pkg,
+                badgeLabel = "NSFW BLOCKED",
+                subtitle = "Adult & NSFW websites are blocked by StudyHelper.",
+                isFocusSession = true,
+            )
+        }
+        return true
     }
 
     private fun handleReelScroll(event: AccessibilityEvent, isContentChange: Boolean) {
@@ -223,6 +288,19 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         if (!state.enabled || !state.reelLimitEnabled) return
         val monitored = dbHelper.getMonitoredPackages()
         if (!monitored.contains(pkg)) return
+
+        val cls = event.className?.toString()
+        val texts = buildList {
+            event.contentDescription?.toString()?.let(::add)
+            event.text?.forEach { add(it.toString()) }
+        }
+        if (reelDetector.isShortVideoContext(pkg, cls, texts)) {
+            inShortVideoMode = true
+        }
+        if (!inShortVideoMode) {
+            reelsIsland.dismiss()
+            return
+        }
 
         val now = SystemClock.elapsedRealtime()
         if (state.cooldownRemainingSeconds(now) > 0L) return
@@ -265,6 +343,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {
         handler.removeCallbacks(limitRunnable)
+        handler.removeCallbacks(antiDoomTicker)
         handler.removeCallbacks(resetGraceRunnable)
         overlayManager.dismiss()
         reelsIsland.dismiss()
@@ -273,6 +352,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(limitRunnable)
+        handler.removeCallbacks(antiDoomTicker)
         handler.removeCallbacks(resetGraceRunnable)
         overlayManager.dismiss()
         reelsIsland.dismiss()

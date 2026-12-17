@@ -83,4 +83,30 @@ class ReelScrollDetectorTest {
             ),
         )
     }
+
+    @Test
+    fun `short video context ignores normal YouTube and matches Shorts or Reels`() {
+        val detector = ReelScrollDetector()
+        assertFalse(
+            detector.isShortVideoContext(
+                "com.google.android.youtube",
+                "com.google.android.apps.youtube.app.watchwhile.WatchWhileActivity",
+                listOf("Home", "Subscriptions"),
+            ),
+        )
+        assertTrue(
+            detector.isShortVideoContext(
+                "com.google.android.youtube",
+                "android.widget.FrameLayout",
+                listOf("Shorts", "Remix"),
+            ),
+        )
+        assertTrue(
+            detector.isShortVideoContext(
+                "com.zhiliaoapp.musically",
+                "android.widget.FrameLayout",
+                emptyList(),
+            ),
+        )
+    }
 }

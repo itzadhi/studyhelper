@@ -84,3 +84,8 @@ All notable changes to StudyHelper will be documented in this file.
 - Added real-time **Reels Counter** mode (`typeViewScrolled` with 1.4s debounce, zero screen-text reading) and `ReelsDynamicIslandManager.kt` (translucent black glass Dynamic Island pill at top center).
 - Removed ADB lockdown & Developer options guard (`EnhancedLockdownPolicy.kt`, `EngineForegroundService.kt`, `StudyHelperAccessibilityService.kt`) so USB/Wireless debugging is never blocked.
 - Persisted `en`/`ta` locale via Pigeon (`getLocale`/`setLocale`) and expanded Tamil translations across Home and Settings.
+
+### Offline NSFW Blocker, Shorts-Only Dynamic Island & Time Timer Fix
+- Added 2-second `antiDoomTicker` heartbeat in `StudyHelperAccessibilityService.kt` so consecutive-time Anti-Doom Scrolling blocks reliably even across transient system windows.
+- Scoped Reel Counter & Dynamic Island strictly to Shorts/Reels contexts (`ReelScrollDetector.isShortVideoContext`), upgraded `ReelsDynamicIslandManager.kt` with a live progress bar, removed duplicate bottom reel toggle in `CooldownScreen`, and added a **Custom Reels** button.
+- Added 100% offline **NSFW Website Blocker** (`NsfwBlocker.kt`, `assets/nsfw_domains.json`, `NsfwBlockerTest.kt`, and Settings toggle).

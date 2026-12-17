@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
+import 'package:studyhelper/features/protection/application/protection_controller.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -85,6 +86,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                     ),
                   ),
                   if (!widget.isSettingsMode) ...[
+                    const SizedBox(height: AppSpacing.xl),
+                    _ProtectionModeCard(
+                      isProtected:
+                          ref
+                              .watch(protectionStateProvider)
+                              .valueOrNull
+                              ?.status ==
+                          ProtectionLevel.protected,
+                      onSetup: () => context.push('/protection'),
+                    ),
                     const SizedBox(height: AppSpacing.xl),
                     _ContinueSection(
                       coreGranted:
@@ -488,6 +499,99 @@ class _ContinueSection extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _ProtectionModeCard extends StatelessWidget {
+  const _ProtectionModeCard({required this.isProtected, required this.onSetup});
+
+  final bool isProtected;
+  final VoidCallback onSetup;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: colors.cardLavender.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(
+          color: colors.accentLavender.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.shield_rounded,
+                color: colors.accentLavender,
+                size: 22,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  'Protection Mode (Recommended)',
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (isProtected)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.accentLavender,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                  ),
+                  child: Text(
+                    'Active',
+                    style: TextStyle(
+                      color: colors.onAccent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            "If you turn this on, you can't switch StudyHelper off or uninstall "
+            'it for 30 days after you request it. Requires a PIN and typed '
+            'commitment phrase. Optional — you can also set this up later in Settings.',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: colors.textSecondary, height: 1.4),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            onPressed: onSetup,
+            icon: Icon(
+              isProtected
+                  ? Icons.verified_user_rounded
+                  : Icons.lock_outline_rounded,
+              size: 18,
+            ),
+            label: Text(
+              isProtected
+                  ? 'Manage 30-Day Protection'
+                  : 'Set Up 30-Day Protection',
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: colors.textPrimary,
+              side: BorderSide(color: colors.accentLavender),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

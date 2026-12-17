@@ -5,19 +5,35 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.protection.EngineHealthWorker
+import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.service.EngineForegroundService
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED ||
-            intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
-        ) {
-            Log.i(TAG, "Boot/replace received: re-arming StudyHelper engine")
-            val db = EngineDatabaseHelper(context)
-            // elapsedRealtime() resets to 0 on reboot, so clear expired monotonic timers.
-            db.setCooldownUntil(0L, null)
-            db.stopFocusSession()
-            EngineForegroundService.sync(context)
+        val action = intent.action ?: return
+        val repo = ProtectionRepository(context)
+        when (action) {
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED -> {
+                Log.i(TAG, "Clock/timezone change broadcast received")
+                repo.loadAndCheckpoint(markTimeChanged = true)
+            }
+            Intent.ACTION_SHUTDOWN -> {
+                Log.i(TAG, "Shutdown broadcast received: saving trusted clock checkpoint")
+                repo.loadAndCheckpoint()
+            }
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_LOCKED_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                Log.i(TAG, "Boot/replace received: re-arming StudyHelper engine")
+                val db = EngineDatabaseHelper(context)
+                db.setCooldownUntil(0L, null)
+                db.stopFocusSession()
+                repo.loadAndCheckpoint()
+                EngineForegroundService.sync(context)
+                EngineHealthWorker.schedule(context)
+            }
         }
     }
 

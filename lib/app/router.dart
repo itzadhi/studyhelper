@@ -6,6 +6,7 @@ import 'package:studyhelper/features/focus_session/presentation/focus_session_sc
 import 'package:studyhelper/features/home/presentation/home_screen.dart';
 import 'package:studyhelper/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:studyhelper/features/overnight/presentation/overnight_screen.dart';
+import 'package:studyhelper/features/protection/presentation/protection_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -36,6 +37,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/overnight',
         builder: (context, state) => const OvernightScreen(),
+      ),
+      GoRoute(
+        path: '/protection',
+        builder: (context, state) => const ProtectionScreen(),
       ),
     ],
   );

@@ -86,12 +86,16 @@
                 android:value="Digital wellbeing app usage timer and focus block enforcement" />
         </service>
 
-        <!-- Re-arm active focus schedules after reboot -->
+        <!-- Re-arm active focus schedules & trusted clock after reboot/time-change -->
         <receiver
             android:name=".receiver.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.ACTION_SHUTDOWN" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>

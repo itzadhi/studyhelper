@@ -24,6 +24,9 @@ import dev.studyhelper.studyhelper.MainActivity
 import dev.studyhelper.studyhelper.admin.StudyHelperDeviceAdminReceiver
 import dev.studyhelper.studyhelper.apps.InstalledAppsRepository
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.protection.ProtectionRecord
+import dev.studyhelper.studyhelper.protection.ProtectionRepository
+import dev.studyhelper.studyhelper.protection.ProtectionStatus
 import dev.studyhelper.studyhelper.service.EngineForegroundService
 import dev.studyhelper.studyhelper.service.StudyHelperAccessibilityService
 import dev.studyhelper.studyhelper.usage.UsageTracker
@@ -37,6 +40,7 @@ class StudyHelperHostApiImpl(
     private val dbHelper = EngineDatabaseHelper(activity)
     private val appsRepository = InstalledAppsRepository(activity)
     private val usageTracker = UsageTracker(activity)
+    private val protectionRepo = ProtectionRepository(activity)
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -191,6 +195,70 @@ class StudyHelperHostApiImpl(
             endMinute = endMinute.toInt(),
         )
         EngineForegroundService.sync(activity)
+    }
+
+    override fun getProtectionState(): ProtectionState {
+        val (rec, snap) = protectionRepo.loadAndCheckpoint()
+        return toPigeonProtectionState(rec, snap.trustedElapsedMs)
+    }
+
+    override fun enableProtection(pin: String): Boolean {
+        if (pin.trim().length < 4) return false
+        protectionRepo.enableProtection(pin.trim())
+        EngineForegroundService.sync(activity)
+        return true
+    }
+
+    override fun requestDisable(pin: String, phrase: String): Boolean {
+        val ok = protectionRepo.requestDisable(pin.trim(), phrase)
+        if (ok) EngineForegroundService.sync(activity)
+        return ok
+    }
+
+    override fun requestPinReset(phrase: String): Boolean {
+        val ok = protectionRepo.requestPinReset(phrase)
+        if (ok) EngineForegroundService.sync(activity)
+        return ok
+    }
+
+    override fun cancelRequest(): ProtectionState {
+        val rec = protectionRepo.cancelRequest()
+        val (_, snap) = protectionRepo.loadAndCheckpoint()
+        EngineForegroundService.sync(activity)
+        return toPigeonProtectionState(rec, snap.trustedElapsedMs)
+    }
+
+    override fun completeDisable(pin: String): Boolean {
+        val ok = protectionRepo.completeDisable(pin.trim())
+        if (ok) EngineForegroundService.sync(activity)
+        return ok
+    }
+
+    override fun getTamperLog(): List<String> = protectionRepo.getLogs("tamper")
+
+    override fun getClockEvents(): List<String> = protectionRepo.getLogs("clock")
+
+    private fun toPigeonProtectionState(
+        rec: ProtectionRecord,
+        trustedElapsedMs: Long,
+    ): ProtectionState {
+        val level = when (rec.status) {
+            ProtectionStatus.UNPROTECTED -> ProtectionLevel.UNPROTECTED
+            ProtectionStatus.PROTECTED -> ProtectionLevel.PROTECTED
+            ProtectionStatus.REQUESTED -> ProtectionLevel.REQUESTED
+            ProtectionStatus.UNLOCK_WINDOW -> ProtectionLevel.UNLOCK_WINDOW
+        }
+        val hasWriteSecure = ContextCompat.checkSelfPermission(
+            activity,
+            Manifest.permission.WRITE_SECURE_SETTINGS,
+        ) == PackageManager.PERMISSION_GRANTED
+        return ProtectionState(
+            status = level,
+            remainingSeconds = rec.requestRemainingMs(trustedElapsedMs) / 1000L,
+            unlockWindowRemainingSeconds = rec.unlockWindowRemainingMs(trustedElapsedMs) / 1000L,
+            hasWriteSecureSettings = hasWriteSecure,
+            hasPin = protectionRepo.pinManager.hasPin(),
+        )
     }
 
     private fun hasUsageStatsPermission(): Boolean {

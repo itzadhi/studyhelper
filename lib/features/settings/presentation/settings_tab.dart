@@ -5,6 +5,8 @@ import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
+import 'package:studyhelper/features/protection/application/protection_controller.dart';
+import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 
 class SettingsTab extends ConsumerWidget {
   const SettingsTab({super.key});
@@ -16,6 +18,7 @@ class SettingsTab extends ConsumerWidget {
     final perms = ref.watch(permissionStatusProvider).valueOrNull;
     final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
     final monitoredCount = ref.watch(monitoredAppsProvider).length;
+    final protection = ref.watch(protectionStateProvider).valueOrNull;
 
     return CustomScrollView(
       slivers: [
@@ -131,6 +134,19 @@ class SettingsTab extends ConsumerWidget {
               _SectionCard(
                 colors: colors,
                 children: [
+                  _SettingsRow(
+                    icon: Icons.shield_outlined,
+                    title: '30-Day Protection',
+                    trailingText: switch (protection?.status) {
+                      ProtectionLevel.protected => 'Protected',
+                      ProtectionLevel.requested => 'Cooling off',
+                      ProtectionLevel.unlockWindow => 'Unlock window',
+                      _ => 'Off',
+                    },
+                    colors: colors,
+                    onTap: () => context.push('/protection'),
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.verified_user_outlined,
                     title: 'Permissions & Engine',

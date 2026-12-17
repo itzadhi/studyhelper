@@ -17,6 +17,13 @@ We **do not** attempt to defend against:
 - Booting into Android Safe Mode (which disables third-party Accessibility/Device Admin services)
 - Factory reset or flashing firmware
 
+## 30-Day Cooling-Off Protection & Trusted Clock Limits
+When the user opts into **Protection Mode**:
+- **State Machine:** `PROTECTED` → `REQUESTED` (30-day trusted countdown) → `UNLOCK_WINDOW` (48-hour relax window) → `UNPROTECTED`. Cancelling a request is instant; disabling requires PIN + typed commitment phrase (`"I COMMIT TO 30 DAYS"`) + 30 days. Forgotten PIN resets follow the same 30-day request flow.
+- **Trusted Clock:** Uses `SystemClock.elapsedRealtime()` deltas while booted plus `Settings.Global.BOOT_COUNT` to detect reboots. Powered-off time across a reboot is credited **only** if `Settings.Global.AUTO_TIME == 1`, no `ACTION_TIME_CHANGED` / `ACTION_TIMEZONE_CHANGED` broadcast occurred, and the wall-clock delta is positive.
+  - *Consequence:* Keeping the phone powered off, or turning off automatic network time, earns **zero** off-time credit toward the 30 days. Manual date/time jumps (+40 days or -40 days) are ignored and logged locally.
+- **Settings Guard Limits:** Blocks only StudyHelper's own App Info, Accessibility detail, Device Admin deactivate, and Uninstall dialogs using `assets/guard_matchers.json` without ever trapping the rest of Android Settings. Android OS restrictions prevent intercepting the hardware volume-key Accessibility shortcut or Quick Settings tile on some Android versions; if the service is disabled anyway, the Foreground Service `ContentObserver` posts a high-priority full-screen reminder (or auto-restores if the user voluntarily granted `WRITE_SECURE_SETTINGS` via ADB).
+
 ## Emergency Safety Valve
 A user must never be locked out of critical communication:
 - **Always Whitelisted:** Phone dialer, default SMS/Messages, Maps/Navigation, and Emergency Dialer.

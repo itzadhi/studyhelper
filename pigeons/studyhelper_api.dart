@@ -159,6 +159,29 @@ class OvernightConfig {
   final bool isCurrentlyBlocking;
 }
 
+enum ProtectionLevel {
+  unprotected,
+  protected,
+  requested,
+  unlockWindow,
+}
+
+class ProtectionState {
+  const ProtectionState({
+    required this.status,
+    required this.remainingSeconds,
+    required this.unlockWindowRemainingSeconds,
+    required this.hasWriteSecureSettings,
+    required this.hasPin,
+  });
+
+  final ProtectionLevel status;
+  final int remainingSeconds;
+  final int unlockWindowRemainingSeconds;
+  final bool hasWriteSecureSettings;
+  final bool hasPin;
+}
+
 @HostApi()
 abstract class StudyHelperHostApi {
   PermissionStatus getPermissionStatus();
@@ -192,4 +215,13 @@ abstract class StudyHelperHostApi {
     int endHour,
     int endMinute,
   );
+
+  ProtectionState getProtectionState();
+  bool enableProtection(String pin);
+  bool requestDisable(String pin, String phrase);
+  bool requestPinReset(String phrase);
+  ProtectionState cancelRequest();
+  bool completeDisable(String pin);
+  List<String> getTamperLog();
+  List<String> getClockEvents();
 }

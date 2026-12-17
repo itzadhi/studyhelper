@@ -162,6 +162,94 @@ class _FakeHostApi extends StudyHelperHostApi {
       isCurrentlyBlocking: false,
     );
   }
+
+  ProtectionState _protectionState = ProtectionState(
+    status: ProtectionLevel.unprotected,
+    remainingSeconds: 0,
+    unlockWindowRemainingSeconds: 0,
+    hasWriteSecureSettings: false,
+    hasPin: false,
+  );
+  String? _pin;
+
+  @override
+  Future<ProtectionState> getProtectionState() async => _protectionState;
+
+  @override
+  Future<bool> enableProtection(String pin) async {
+    if (pin.trim().length < 4) return false;
+    _pin = pin.trim();
+    _protectionState = ProtectionState(
+      status: ProtectionLevel.protected,
+      remainingSeconds: 0,
+      unlockWindowRemainingSeconds: 0,
+      hasWriteSecureSettings: false,
+      hasPin: true,
+    );
+    return true;
+  }
+
+  @override
+  Future<bool> requestDisable(String pin, String phrase) async {
+    if (pin.trim() != _pin || phrase.trim() != 'I COMMIT TO 30 DAYS') {
+      return false;
+    }
+    _protectionState = ProtectionState(
+      status: ProtectionLevel.requested,
+      remainingSeconds: 30 * 24 * 3600,
+      unlockWindowRemainingSeconds: 0,
+      hasWriteSecureSettings: false,
+      hasPin: true,
+    );
+    return true;
+  }
+
+  @override
+  Future<bool> requestPinReset(String phrase) async {
+    if (phrase.trim() != 'I COMMIT TO 30 DAYS') return false;
+    _protectionState = ProtectionState(
+      status: ProtectionLevel.requested,
+      remainingSeconds: 30 * 24 * 3600,
+      unlockWindowRemainingSeconds: 0,
+      hasWriteSecureSettings: false,
+      hasPin: true,
+    );
+    return true;
+  }
+
+  @override
+  Future<ProtectionState> cancelRequest() async {
+    _protectionState = ProtectionState(
+      status: ProtectionLevel.protected,
+      remainingSeconds: 0,
+      unlockWindowRemainingSeconds: 0,
+      hasWriteSecureSettings: false,
+      hasPin: true,
+    );
+    return _protectionState;
+  }
+
+  @override
+  Future<bool> completeDisable(String pin) async {
+    if (_protectionState.status != ProtectionLevel.unlockWindow ||
+        pin.trim() != _pin) {
+      return false;
+    }
+    _protectionState = ProtectionState(
+      status: ProtectionLevel.unprotected,
+      remainingSeconds: 0,
+      unlockWindowRemainingSeconds: 0,
+      hasWriteSecureSettings: false,
+      hasPin: false,
+    );
+    return true;
+  }
+
+  @override
+  Future<List<String>> getTamperLog() async => const [];
+
+  @override
+  Future<List<String>> getClockEvents() async => const [];
 }
 
 void main() {
@@ -197,6 +285,10 @@ void main() {
     await tester.pump();
     expect(fakeApi.requested, contains(PermissionType.accessibility));
 
+    await tester.scrollUntilVisible(
+      find.text('1 of 6 permissions enabled'),
+      200,
+    );
     await tester.ensureVisible(find.text('1 of 6 permissions enabled'));
     await tester.pumpAndSettle();
     expect(find.text('1 of 6 permissions enabled'), findsOneWidget);
@@ -482,5 +574,78 @@ void main() {
     await tester.pumpAndSettle();
 
     expect((await fakeApi.getOvernightConfig()).enabled, isTrue);
+  });
+
+  testWidgets('30-Day Protection enable, request disable, and cancel flow', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: true,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: const StudyHelperApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Set Up 30-Day Protection'), 200);
+    await tester.ensureVisible(find.text('Set Up 30-Day Protection'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Set Up 30-Day Protection'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Friction, not a fortress'), findsOneWidget);
+    await tester.ensureVisible(find.text('Enable 30-Day Protection'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enable 30-Day Protection'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), '1234');
+    await tester.enterText(find.byType(TextField).at(1), 'I COMMIT TO 30 DAYS');
+    await tester.tap(find.text('Enable'));
+    await tester.pumpAndSettle();
+
+    expect(
+      (await fakeApi.getProtectionState()).status,
+      ProtectionLevel.protected,
+    );
+
+    // Request disable, then cancel instantly.
+    await tester.ensureVisible(find.text('Request to Turn Off Protection'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Request to Turn Off Protection'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), '1234');
+    await tester.enterText(find.byType(TextField).at(1), 'I COMMIT TO 30 DAYS');
+    await tester.tap(find.text('File Request'));
+    await tester.pumpAndSettle();
+
+    expect(
+      (await fakeApi.getProtectionState()).status,
+      ProtectionLevel.requested,
+    );
+
+    await tester.ensureVisible(
+      find.text('Cancel Request (Restore Protection)'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel Request (Restore Protection)'));
+    await tester.pumpAndSettle();
+
+    expect(
+      (await fakeApi.getProtectionState()).status,
+      ProtectionLevel.protected,
+    );
   });
 }

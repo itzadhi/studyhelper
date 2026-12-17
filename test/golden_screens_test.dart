@@ -158,6 +158,36 @@ class _GoldenFakeApi extends StudyHelperHostApi {
     int endHour,
     int endMinute,
   ) async {}
+
+  @override
+  Future<ProtectionState> getProtectionState() async => ProtectionState(
+    status: ProtectionLevel.unprotected,
+    remainingSeconds: 0,
+    unlockWindowRemainingSeconds: 0,
+    hasWriteSecureSettings: false,
+    hasPin: false,
+  );
+
+  @override
+  Future<bool> enableProtection(String pin) async => true;
+
+  @override
+  Future<bool> requestDisable(String pin, String phrase) async => true;
+
+  @override
+  Future<bool> requestPinReset(String phrase) async => true;
+
+  @override
+  Future<ProtectionState> cancelRequest() async => getProtectionState();
+
+  @override
+  Future<bool> completeDisable(String pin) async => true;
+
+  @override
+  Future<List<String>> getTamperLog() async => const [];
+
+  @override
+  Future<List<String>> getClockEvents() async => const [];
 }
 
 Widget _wrapScreen(Widget child, ThemeMode mode) {

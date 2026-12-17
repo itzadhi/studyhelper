@@ -25,3 +25,6 @@
 9. `DoodleBackground`: Theme-aware SVG line-art (`assets/illustrations/*_{light|dark}.svg`) anchored bottom-left behind card content:
    - `BlockCard` (`168dp` height): `size: 118dp`, `left: -14dp`, `bottom: -14dp`, opacity `0.42` (light) / `0.40` (dark).
    - `StreakCard` (`136dp` height): `size: 102dp`, `left: -10dp`, `bottom: -16dp`, opacity `0.42` (light) / `0.40` (dark).
+
+## Protection Screen (`/protection`)
+- Uses `AppColors` (`cardLavender`, `accentLavender`, `bgSurface`, `borderSubtle`, `textPrimary`, `textSecondary`), `AppRadii.card` (`28dp`), `AppRadii.pill`, and `AppSpacing` tokens for both Light and Study Dark themes, with a `Protection Mode` opt-in card on `OnboardingScreen`.

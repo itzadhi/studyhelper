@@ -14,6 +14,8 @@ import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import dev.studyhelper.studyhelper.apps.WhitelistManager
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.protection.ProtectionRepository
+import dev.studyhelper.studyhelper.protection.SettingsGuard
 import dev.studyhelper.studyhelper.ui.BlockActivity
 import dev.studyhelper.studyhelper.ui.BlockOverlayManager
 
@@ -28,10 +30,13 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     private lateinit var dbHelper: EngineDatabaseHelper
     private lateinit var whitelistManager: WhitelistManager
     private lateinit var overlayManager: BlockOverlayManager
+    private lateinit var protectionRepo: ProtectionRepository
+    private lateinit var settingsGuard: SettingsGuard
     private val handler = Handler(Looper.getMainLooper())
 
     private var currentForegroundPkg: String? = null
     private var consecutiveStartElapsedMs: Long = 0L
+    private var lastGuardTriggerElapsedMs: Long = 0L
 
     private val limitRunnable = Runnable {
         val pkg = currentForegroundPkg ?: return@Runnable
@@ -60,6 +65,8 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         dbHelper = EngineDatabaseHelper(this)
         whitelistManager = WhitelistManager(this)
+        protectionRepo = ProtectionRepository(this)
+        settingsGuard = SettingsGuard.loadFromAssets(this)
         overlayManager = BlockOverlayManager(this, dbHelper) {
             performGlobalAction(GLOBAL_ACTION_HOME)
         }
@@ -84,6 +91,27 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
         currentForegroundPkg = pkg
         val now = SystemClock.elapsedRealtime()
+
+        // 0. Settings Guard (active in PROTECTED and REQUESTED states).
+        val (protection, _) = protectionRepo.loadAndCheckpoint()
+        if (protection.guardsActive()) {
+            val eventTexts = event.text?.map { it.toString() } ?: emptyList()
+            val cls = event.className?.toString()
+            if (settingsGuard.shouldBlock(pkg, cls, eventTexts)) {
+                if (now - lastGuardTriggerElapsedMs > GUARD_RATE_LIMIT_MS) {
+                    lastGuardTriggerElapsedMs = now
+                    protectionRepo.appendLog("tamper", "Blocked settings/uninstall access ($pkg).")
+                    performGlobalAction(GLOBAL_ACTION_HOME)
+                    if (overlayManager.canDraw()) {
+                        overlayManager.show(
+                            badgeLabel = "PROTECTION ACTIVE",
+                            subtitle = "StudyHelper is protected. To turn it off, file a 30-day request in the app.",
+                        )
+                    }
+                }
+                return
+            }
+        }
 
         // 1. Focus Session ("Block All Apps Now"): block everything except essential whitelist.
         val focusState = dbHelper.getFocusState()
@@ -265,6 +293,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     companion object {
         private const val TAG = "StudyHelperEngine"
         private const val GRACE_RESET_MS = 15_000L
+        private const val GUARD_RATE_LIMIT_MS = 1_200L
         private val IGNORED_SYSTEM_PACKAGES = setOf(
             "com.android.systemui",
             "com.google.android.inputmethod.latin",

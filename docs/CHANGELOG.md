@@ -59,3 +59,10 @@ All notable changes to StudyHelper will be documented in this file.
 - Added `QuotesRepository.kt` to show rotating offline motivational quotes on both `BlockOverlayManager` and `BlockActivity`.
 - Added `showCustomMinutesDialog` so users can enter any custom minutes on `CooldownScreen` (1–180m) and `FocusSessionScreen` (1–480m).
 - Redesigned `SettingsTab` (System / Light / Dark phone-mockup cards + clean grouped rows) and `PillNav` (expanding active pill with icon + label).
+
+### Milestone 10 — Accessibility Defense & 30-Day Cooling-Off Unlock
+- Implemented Keystore-backed `PinManager.kt` (AES-256-GCM + PBKDF2-HMAC-SHA256) and `ProtectionStateMachine.kt` (`UNPROTECTED` ↔ `PROTECTED` → `REQUESTED` 30d → `UNLOCK_WINDOW` 48h).
+- Implemented `TrustedClock.kt` using `SystemClock.elapsedRealtime()` deltas + `BOOT_COUNT`, ignoring manual clock jumps and only crediting powered-off gaps when `AUTO_TIME == 1` with no time-change broadcasts.
+- Implemented JSON-driven `SettingsGuard.kt` + `assets/guard_matchers.json` (AOSP, Samsung, Xiaomi, Oppo/Realme, Vivo, OnePlus; `en` + `ta`) in `StudyHelperAccessibilityService` and `StudyHelperDeviceAdminReceiver.onDisableRequested()`.
+- Added `ContentObserver` self-heal in `EngineForegroundService` (auto-restore with optional `WRITE_SECURE_SETTINGS`, or high-priority full-screen notification) and 15-min `WorkManager` `EngineHealthWorker`.
+- Built `/protection` screen (`ProtectionScreen`), wired into `SettingsTab` and `OnboardingScreen` opt-in consent card, plus unit/widget tests and `docs/PROTECTION_TEST.md`.

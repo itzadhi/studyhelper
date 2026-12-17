@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "appNames": [
+    "StudyHelper",
+    "StudyHelper App Guard",
+    "StudyHelper Uninstall Guard",
+    "ஸ்டடிஹெல்பர்"
+  ],
+  "settingsPackages": [
+    "com.android.settings",
+    "com.miui.securitycenter",
+    "com.samsung.android.lool",
+    "com.coloros.safecenter",
+    "com.oplus.safecenter",
+    "com.vivo.permissionmanager",
+    "com.iqoo.secure",
+    "com.oneplus.security"
+  ],
+  "installerPackages": [
+    "com.android.packageinstaller",
+    "com.google.android.packageinstaller",
+    "com.samsung.android.packageinstaller",
+    "com.miui.packageinstaller"
+  ],
+  "classMatchers": [
+    "InstalledAppDetails",
+    "AppInfoDashboardActivity",
+    "AccessibilitySettings",
+    "ToggleAccessibilityServicePreferenceFragment",
+    "DeviceAdminAdd",
+    "DeviceAdminSettings",
+    "UninstallAlertActivity",
+    "UninstallerActivity",
+    "SubSettings"
+  ],
+  "actionKeywords": {
+    "en": [
+      "Accessibility",
+      "App info",
+      "Force stop",
+      "Uninstall",
+      "Deactivate",
+      "Device admin",
+      "Turn off",
+      "Use StudyHelper"
+    ],
+    "ta": [
+      "அணுகல்தன்மை",
+      "நிறுவல் நீக்கு",
+      "நிறுத்து",
+      "முடக்கு"
+    ]
+  }
+}

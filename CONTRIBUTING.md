@@ -61,3 +61,11 @@ Use [Conventional Commits](https://www.conventionalcommits.org/):
 - `feat: add cooldown slider screen`
 - `fix: handle UsageEvents midnight rollover`
 - `docs: document Xiaomi MIUI autostart steps`
+
+## Adding OEM Settings Guard Matchers
+
+StudyHelper's Settings Guard loads `assets/guard_matchers.json` to detect StudyHelper-specific App Info, Accessibility detail, Device Admin, and Uninstall pages across OEM skins (AOSP, Samsung One UI, Xiaomi MIUI/HyperOS, Oppo/Realme ColorOS, Vivo, OnePlus) and locales (`en`, `ta`).
+
+To add support for a new device or language:
+1. Add package names, class substrings, and localized title/action keywords in `assets/guard_matchers.json`.
+2. Add a unit test in `android/app/src/test/kotlin/dev/studyhelper/studyhelper/protection/SettingsGuardTest.kt` verifying both that your device's StudyHelper page matches **and** that general Settings / other apps do not match.

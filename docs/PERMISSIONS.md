@@ -15,6 +15,3 @@ StudyHelper requests only the minimum Android permissions required to function 1
 
 ## Play Store Policy Honesty
 Google Play strictly reviews `BIND_ACCESSIBILITY_SERVICE` and `QUERY_ALL_PACKAGES`. If distributed on Google Play in the future, prominent in-app disclosures (included in our Onboarding Wizard) and a clear privacy policy explaining local-only usage are mandatory. F-Droid / GitHub Releases APK distribution has no such gatekeeping, and StudyHelper is designed first for direct APK / F-Droid transparency.
-
-## Why `studyhelper-link` Exists as a Separate Companion APK
-Android's on-device Wireless Debugging (`adb`) requires a local TCP socket to `127.0.0.1` (`localhost`), which Android only permits if the connecting app holds `INTERNET`. Rather than adding `INTERNET` to StudyHelper itself, we isolate that socket into the optional `studyhelper-link` companion APK (`companion/`), signed with the same key and restricted by `network_security_config.xml` and automated tests to `127.0.0.1` / `localhost` only. The main StudyHelper app remains 100% free of `INTERNET`.

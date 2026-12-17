@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 
 class BlockCard extends StatelessWidget {
   const BlockCard({
     super.key,
     required this.title,
     required this.accentColor,
-    required this.icon,
+    required this.doodleVariant,
     required this.onTap,
     this.chipLabel,
   });
 
   final String title;
   final Color accentColor;
-  final IconData icon;
+  final int doodleVariant;
   final VoidCallback onTap;
   final String? chipLabel;
 
@@ -23,10 +24,13 @@ class BlockCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark
         ? Color.alphaBlend(
-            accentColor.withValues(alpha: 0.16),
+            accentColor.withValues(alpha: 0.18),
             colors.bgSurface,
           )
-        : accentColor.withValues(alpha: 0.78);
+        : accentColor.withValues(alpha: 0.85);
+    final doodleColor = isDark
+        ? accentColor.withValues(alpha: 0.55)
+        : colors.textPrimary.withValues(alpha: 0.45);
 
     return Material(
       color: cardBg,
@@ -35,7 +39,7 @@ class BlockCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadii.card),
         child: Container(
-          height: 164,
+          height: 168,
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.card),
@@ -45,74 +49,86 @@ class BlockCard extends StatelessWidget {
                   : colors.borderSubtle,
             ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(height: 1.25),
+              Positioned(
+                left: -4,
+                bottom: -6,
+                child: CalmDoodle(
+                  size: 74,
+                  strokeColor: doodleColor,
+                  variant: doodleVariant,
+                ),
               ),
-              const Spacer(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    icon,
-                    size: 40,
-                    color: isDark
-                        ? accentColor.withValues(alpha: 0.78)
-                        : Color.lerp(accentColor, colors.textPrimary, 0.55),
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(height: 1.22),
                   ),
-                  if (chipLabel != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.xs + 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.bgCanvas.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(AppRadii.pill),
-                        border: Border.all(color: colors.borderSubtle),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.timer_outlined,
-                            size: 13,
-                            color: colors.textPrimary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            chipLabel!,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: colors.textPrimary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
+                  const Spacer(),
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: chipLabel != null
+                        ? Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.xs + 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? colors.bgCanvas.withValues(alpha: 0.55)
+                                  : colors.bgSurface.withValues(alpha: 0.72),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.pill,
+                              ),
+                              border: Border.all(
+                                color: isDark
+                                    ? colors.borderSubtle
+                                    : colors.textPrimary.withValues(
+                                        alpha: 0.22,
+                                      ),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.timer_outlined,
+                                  size: 13,
+                                  color: colors.textPrimary,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  chipLabel!,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: colors.textPrimary,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
                               ],
                             ),
+                          )
+                        : Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: colors.textPrimary,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.north_east_rounded,
+                              size: 17,
+                              color: colors.bgCanvas,
+                            ),
                           ),
-                        ],
-                      ),
-                    )
-                  else
-                    Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: colors.textPrimary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.north_east_rounded,
-                        size: 16,
-                        color: colors.bgCanvas,
-                      ),
-                    ),
+                  ),
                 ],
               ),
             ],
@@ -135,10 +151,13 @@ class StreakCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark
         ? Color.alphaBlend(
-            colors.accentLavender.withValues(alpha: 0.16),
+            colors.accentLavender.withValues(alpha: 0.18),
             colors.bgSurface,
           )
-        : colors.accentLavender.withValues(alpha: 0.78);
+        : colors.accentLavender.withValues(alpha: 0.85);
+    final doodleColor = isDark
+        ? colors.accentLavender.withValues(alpha: 0.6)
+        : colors.textPrimary.withValues(alpha: 0.45);
 
     return Material(
       color: cardBg,
@@ -147,6 +166,7 @@ class StreakCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadii.card),
         child: Container(
+          height: 136,
           padding: const EdgeInsets.all(AppSpacing.xl),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.card),
@@ -156,68 +176,63 @@ class StreakCard extends StatelessWidget {
                   : colors.borderSubtle,
             ),
           ),
-          child: Row(
+          child: Stack(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
+              Positioned(
+                left: 0,
+                bottom: -6,
+                child: CloudyDoodle(size: 72, strokeColor: doodleColor),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
                       'Overnight Block',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    const SizedBox(height: AppSpacing.md),
-                    Icon(
-                      Icons.nights_stay_outlined,
-                      size: 36,
-                      color: isDark
-                          ? colors.accentLavender.withValues(alpha: 0.82)
-                          : Color.lerp(
-                              colors.accentLavender,
-                              colors.textPrimary,
-                              0.55,
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '$streakCount',
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w600,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(
+                            '$streakCount',
+                            style: TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            'Night Streak',
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: colors.textPrimary),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
                           color: colors.textPrimary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.north_east_rounded,
+                          size: 17,
+                          color: colors.bgCanvas,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(
-                        'Night Streak',
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: colors.textPrimary),
-                      ),
                     ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: colors.textPrimary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.north_east_rounded,
-                      size: 16,
-                      color: colors.bgCanvas,
-                    ),
                   ),
                 ],
               ),

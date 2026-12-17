@@ -69,7 +69,7 @@ class _StatsTabState extends ConsumerState<StatsTab> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ChartCard(
-                        title: 'Screen Time Today',
+                        title: 'Your Time Detoxed',
                         headlineValue: formatDurationSeconds(
                           snapshot.todayTotalSeconds,
                         ),

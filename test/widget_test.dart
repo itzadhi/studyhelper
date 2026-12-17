@@ -268,7 +268,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.bar_chart_rounded));
     await tester.pumpAndSettle();
 
-    expect(find.text('Screen Time Today'), findsOneWidget);
+    expect(find.text('Your Time Detoxed'), findsOneWidget);
     expect(find.text("Today's Timeline"), findsOneWidget);
     expect(find.text('SocialScroll'), findsOneWidget);
 

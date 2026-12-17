@@ -24,57 +24,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
     final themeMode = ref.watch(themeModeProvider);
 
     return Scaffold(
-      body: SafeArea(
-        child: Stack(
-          children: [
-            if (_tabIndex == 0)
-              _DailyCheckInBody(
-                isDark: themeMode == ThemeMode.dark,
-                onOpenSettings: () => setState(() => _tabIndex = 2),
-                onToggleTheme: () {
-                  ref
-                      .read(themeModeProvider.notifier)
-                      .state = themeMode == ThemeMode.dark
-                      ? ThemeMode.light
-                      : ThemeMode.dark;
-                },
-              )
-            else if (_tabIndex == 1)
-              const StatsTab()
-            else
-              const SettingsTab(),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: AppSpacing.lg,
-              child: Center(
-                child: PillNav(
-                  selectedIndex: _tabIndex,
-                  onSelect: (idx) => setState(() => _tabIndex = idx),
-                ),
+      body: Stack(
+        children: [
+          if (_tabIndex == 0)
+            _DailyCheckInBody(
+              isDark: themeMode == ThemeMode.dark,
+              onOpenSettings: () => setState(() => _tabIndex = 2),
+            )
+          else if (_tabIndex == 1)
+            const SafeArea(child: StatsTab())
+          else
+            const SafeArea(child: SettingsTab()),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+            child: Center(
+              child: PillNav(
+                selectedIndex: _tabIndex,
+                onSelect: (idx) => setState(() => _tabIndex = idx),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _DailyCheckInBody extends ConsumerWidget {
-  const _DailyCheckInBody({
-    required this.isDark,
-    required this.onOpenSettings,
-    required this.onToggleTheme,
-  });
+  const _DailyCheckInBody({required this.isDark, required this.onOpenSettings});
 
   final bool isDark;
   final VoidCallback onOpenSettings;
-  final VoidCallback onToggleTheme;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,56 +68,25 @@ class _DailyCheckInBody extends ConsumerWidget {
     final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
     final antiDoomChip = (antiDoom != null && antiDoom.enabled)
         ? '${antiDoom.usageMinutes}m → ${antiDoom.blockMinutes}m'
-        : 'Tap to set';
+        : '5m limit';
 
     return CustomScrollView(
       slivers: [
+        SliverToBoxAdapter(
+          child: _FullBleedGreetingHero(
+            colors: colors,
+            onOpenSettings: onOpenSettings,
+          ),
+        ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.xl,
-            AppSpacing.md,
             AppSpacing.xl,
-            108,
+            AppSpacing.xl,
+            108 + MediaQuery.paddingOf(context).bottom,
           ),
           sliver: SliverList.list(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton.filledTonal(
-                    tooltip: 'Settings',
-                    style: IconButton.styleFrom(
-                      backgroundColor: colors.bgSurfaceAlt,
-                      foregroundColor: colors.textPrimary,
-                    ),
-                    onPressed: onOpenSettings,
-                    icon: const Icon(Icons.tune_rounded, size: 20),
-                  ),
-                  Text(
-                    'Daily check in',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  IconButton.filledTonal(
-                    tooltip: isDark
-                        ? 'Switch to Light theme'
-                        : 'Switch to Dark theme',
-                    style: IconButton.styleFrom(
-                      backgroundColor: colors.bgSurfaceAlt,
-                      foregroundColor: colors.textPrimary,
-                    ),
-                    onPressed: onToggleTheme,
-                    icon: Icon(
-                      isDark
-                          ? Icons.light_mode_outlined
-                          : Icons.dark_mode_outlined,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              _GreetingHeroCard(colors: colors),
-              const SizedBox(height: AppSpacing.xl),
               _AppMonitoringRow(
                 monitoredApps: monitoredApps,
                 onAddTap: () => context.push('/apps'),
@@ -144,7 +98,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                     child: BlockCard(
                       title: 'Set Anti-Doom\nScrolling',
                       accentColor: colors.accentBlush,
-                      icon: Icons.hourglass_bottom_rounded,
+                      doodleVariant: 0,
                       chipLabel: antiDoomChip,
                       onTap: () => context.push('/cooldown'),
                     ),
@@ -154,7 +108,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                     child: BlockCard(
                       title: 'Block All Apps\nNow',
                       accentColor: colors.accentSky,
-                      icon: Icons.lock_clock_outlined,
+                      doodleVariant: 1,
                       onTap: () => _showComingSoon(
                         context,
                         'Block All Apps Now focus session arrives in Milestone 5.',
@@ -185,36 +139,88 @@ class _DailyCheckInBody extends ConsumerWidget {
   }
 }
 
-class _GreetingHeroCard extends StatelessWidget {
-  const _GreetingHeroCard({required this.colors});
+class _FullBleedGreetingHero extends StatelessWidget {
+  const _FullBleedGreetingHero({
+    required this.colors,
+    required this.onOpenSettings,
+  });
 
   final AppColors colors;
+  final VoidCallback onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final topPadding = MediaQuery.paddingOf(context).top;
     final bg = isDark
         ? Color.alphaBlend(
-            colors.accentSky.withValues(alpha: 0.14),
+            colors.accentSky.withValues(alpha: 0.16),
             colors.bgSurface,
           )
-        : colors.accentSky.withValues(alpha: 0.72);
+        : colors.accentSky.withValues(alpha: 0.85);
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        topPadding + AppSpacing.md,
+        AppSpacing.xl,
+        AppSpacing.xl,
+      ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(AppRadii.hero),
-        border: Border.all(
-          color: isDark
-              ? colors.accentSky.withValues(alpha: 0.28)
-              : colors.borderSubtle,
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(AppRadii.hero),
+        ),
+        border: Border(
+          bottom: BorderSide(
+            color: isDark
+                ? colors.accentSky.withValues(alpha: 0.25)
+                : colors.borderSubtle,
+          ),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: colors.bgCanvas.withValues(alpha: 0.22),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: LumiMascot(
+                    size: 30,
+                    accentColor: colors.accentLavender,
+                  ),
+                ),
+              ),
+              Text(
+                'Daily check in',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Material(
+                color: colors.bgCanvas.withValues(alpha: 0.22),
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: 'Settings',
+                  onPressed: onOpenSettings,
+                  icon: Icon(
+                    Icons.tune_rounded,
+                    color: colors.textPrimary,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
                 child: Column(
@@ -223,24 +229,27 @@ class _GreetingHeroCard extends StatelessWidget {
                     Text(
                       'Ready to focus',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.textPrimary.withValues(alpha: 0.8),
+                        color: colors.textPrimary.withValues(alpha: 0.78),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       'What is your\ngoal for today?',
-                      style: Theme.of(context).textTheme.headlineMedium,
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(fontSize: 30),
                     ),
                   ],
                 ),
               ),
-              LumiMascot(size: 76, accentColor: colors.accentSky),
+              LumiMascot(size: 92, accentColor: colors.accentSky),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
           GoalBar(
             label: 'Choose a goal',
-            tintColor: colors.bgCanvas.withValues(alpha: 0.25),
+            tintColor: isDark
+                ? colors.bgCanvas.withValues(alpha: 0.35)
+                : colors.bgCanvas.withValues(alpha: 0.35),
             onTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -328,47 +337,6 @@ class _AppMonitoringRow extends StatelessWidget {
                 ),
         ),
       ],
-    );
-  }
-}
-
-class _TabStub extends StatelessWidget {
-  const _TabStub({
-    required this.title,
-    required this.subtitle,
-    required this.colors,
-  });
-
-  final String title;
-  final String subtitle;
-  final AppColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.xxl),
-          decoration: BoxDecoration(
-            color: colors.bgSurface,
-            borderRadius: BorderRadius.circular(AppRadii.card),
-            border: Border.all(color: colors.borderSubtle),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -15,22 +15,22 @@ class PillNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     const items = [
-      (icon: Icons.home_rounded, label: 'Home'),
+      (icon: Icons.sentiment_satisfied_rounded, label: 'Home'),
       (icon: Icons.bar_chart_rounded, label: 'Stats'),
       (icon: Icons.person_outline_rounded, label: 'Settings'),
     ];
 
     return Container(
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: colors.bgSurface,
+        color: const Color(0xFF18161B),
         borderRadius: BorderRadius.circular(AppRadii.pill),
         border: Border.all(color: colors.borderSubtle),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.22),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: Colors.black.withValues(alpha: 0.28),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -39,7 +39,7 @@ class PillNav extends StatelessWidget {
         children: [
           for (var i = 0; i < items.length; i++)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 3),
               child: Semantics(
                 label: items[i].label,
                 selected: selectedIndex == i,
@@ -54,15 +54,15 @@ class PillNav extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: selectedIndex == i
                           ? colors.accentLavender
-                          : Colors.transparent,
+                          : const Color(0xFF28242C),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       items[i].icon,
-                      size: 22,
+                      size: 21,
                       color: selectedIndex == i
-                          ? colors.bgCanvas
-                          : colors.textSecondary,
+                          ? const Color(0xFF18161B)
+                          : const Color(0xFFF5EFEA),
                     ),
                   ),
                 ),

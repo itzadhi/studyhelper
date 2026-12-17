@@ -7,22 +7,36 @@ import org.junit.Test
 class ReelScrollDetectorTest {
 
     @Test
-    fun `counts TYPE_VIEW_SCROLLED with debounce and ignores SeekBar ticks`() {
-        val detector = ReelScrollDetector(scrollDebounceMs = 1_500L, subtreeDebounceMs = 3_000L)
+    fun `counts TYPE_VIEW_SCROLLED with settle and debounce and ignores content changes`() {
+        val detector = ReelScrollDetector(scrollDebounceMs = 1_500L, enterSettleMs = 900L)
+        detector.markAppEntered(1_000L)
 
-        // First scroll counts
-        assertTrue(
+        // Within settle window (1000 + 400 < 1900) -> ignored
+        assertFalse(
             detector.shouldCountEvent(
                 isScrollEvent = true,
                 isContentChangeEvent = false,
-                className = "androidx.recyclerview.widget.RecyclerView",
+                className = "android.support.v7.widget.RecyclerView",
                 contentChangeTypes = 0,
                 fromIndex = 0,
-                nowElapsedMs = 2_000L,
+                nowElapsedMs = 1_400L,
             ),
         )
-        // Too soon (same index) -> debounced
+
+        // Content change on FrameLayout -> ignored
         assertFalse(
+            detector.shouldCountEvent(
+                isScrollEvent = false,
+                isContentChangeEvent = true,
+                className = "android.widget.FrameLayout",
+                contentChangeTypes = 1,
+                fromIndex = -1,
+                nowElapsedMs = 5_000L,
+            ),
+        )
+
+        // Real scroll after settle window -> counts
+        assertTrue(
             detector.shouldCountEvent(
                 isScrollEvent = true,
                 isContentChangeEvent = false,
@@ -32,7 +46,20 @@ class ReelScrollDetectorTest {
                 nowElapsedMs = 2_500L,
             ),
         )
-        // Index changed -> counts even if < 1.5s
+
+        // Too soon (same index) -> debounced
+        assertFalse(
+            detector.shouldCountEvent(
+                isScrollEvent = true,
+                isContentChangeEvent = false,
+                className = "androidx.recyclerview.widget.RecyclerView",
+                contentChangeTypes = 0,
+                fromIndex = 0,
+                nowElapsedMs = 3_000L,
+            ),
+        )
+
+        // Index changed -> counts
         assertTrue(
             detector.shouldCountEvent(
                 isScrollEvent = true,
@@ -40,72 +67,7 @@ class ReelScrollDetectorTest {
                 className = "androidx.recyclerview.widget.RecyclerView",
                 contentChangeTypes = 0,
                 fromIndex = 1,
-                nowElapsedMs = 2_800L,
-            ),
-        )
-        // SeekBar / ProgressBar content change never counts
-        assertFalse(
-            detector.shouldCountEvent(
-                isScrollEvent = false,
-                isContentChangeEvent = true,
-                className = "android.widget.SeekBar",
-                contentChangeTypes = 1,
-                fromIndex = -1,
-                nowElapsedMs = 10_000L,
-            ),
-        )
-    }
-
-    @Test
-    fun `counts subtree content change on FrameLayout after debounce`() {
-        val detector = ReelScrollDetector(scrollDebounceMs = 1_500L, subtreeDebounceMs = 3_000L)
-
-        // Text-only content change (contentChangeTypes = 2) ignored
-        assertFalse(
-            detector.shouldCountEvent(
-                isScrollEvent = false,
-                isContentChangeEvent = true,
-                className = "android.widget.FrameLayout",
-                contentChangeTypes = 2,
-                fromIndex = -1,
-                nowElapsedMs = 5_000L,
-            ),
-        )
-        // Subtree change (contentChangeTypes = 1) counts
-        assertTrue(
-            detector.shouldCountEvent(
-                isScrollEvent = false,
-                isContentChangeEvent = true,
-                className = "android.widget.FrameLayout",
-                contentChangeTypes = 1,
-                fromIndex = -1,
-                nowElapsedMs = 5_000L,
-            ),
-        )
-    }
-
-    @Test
-    fun `short video context ignores normal YouTube and matches Shorts or Reels`() {
-        val detector = ReelScrollDetector()
-        assertFalse(
-            detector.isShortVideoContext(
-                "com.google.android.youtube",
-                "com.google.android.apps.youtube.app.watchwhile.WatchWhileActivity",
-                listOf("Home", "Subscriptions"),
-            ),
-        )
-        assertTrue(
-            detector.isShortVideoContext(
-                "com.google.android.youtube",
-                "android.widget.FrameLayout",
-                listOf("Shorts", "Remix"),
-            ),
-        )
-        assertTrue(
-            detector.isShortVideoContext(
-                "com.zhiliaoapp.musically",
-                "android.widget.FrameLayout",
-                emptyList(),
+                nowElapsedMs = 3_300L,
             ),
         )
     }

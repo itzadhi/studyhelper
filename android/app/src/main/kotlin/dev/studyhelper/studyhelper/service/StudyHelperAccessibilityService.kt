@@ -121,9 +121,12 @@ class StudyHelperAccessibilityService : AccessibilityService() {
             handleReelScroll(event, isContentChange = false)
             return
         }
+        if (eventType == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED) {
+            checkNsfwInBrowser(event)
+            return
+        }
         if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             checkNsfwInBrowser(event)
-            handleReelScroll(event, isContentChange = true)
             return
         }
         if (eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
@@ -222,6 +225,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
                 handler.removeCallbacks(antiDoomTicker)
                 consecutiveStartElapsedMs = 0L
                 inShortVideoMode = true
+                reelDetector.markAppEntered(now)
                 Log.i(TAG, "Entered monitored app $pkg with reel limit ${state.currentReelCount}/${state.maxReels}")
                 reelsIsland.showOrUpdate(state.currentReelCount, state.maxReels)
             } else {

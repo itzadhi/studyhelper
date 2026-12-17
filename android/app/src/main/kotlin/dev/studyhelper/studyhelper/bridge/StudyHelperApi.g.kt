@@ -670,6 +670,8 @@ interface StudyHelperHostApi {
   fun setLocale(localeCode: String)
   fun getNsfwBlockEnabled(): Boolean
   fun setNsfwBlockEnabled(enabled: Boolean)
+  fun getCustomNsfwPatterns(): List<String>
+  fun setCustomNsfwPatterns(patterns: List<String>)
   fun getThemeMode(): AppThemeMode
   fun setThemeMode(mode: AppThemeMode)
   fun getFocusSessionState(): FocusSessionState
@@ -927,6 +929,39 @@ interface StudyHelperHostApi {
             val enabledArg = args[0] as Boolean
             val wrapped: List<Any?> = try {
               api.setNsfwBlockEnabled(enabledArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getCustomNsfwPatterns$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getCustomNsfwPatterns())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setCustomNsfwPatterns$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val patternsArg = args[0] as List<String>
+            val wrapped: List<Any?> = try {
+              api.setCustomNsfwPatterns(patternsArg)
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)

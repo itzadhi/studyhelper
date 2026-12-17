@@ -217,6 +217,8 @@ abstract class StudyHelperHostApi {
 
   bool getNsfwBlockEnabled();
   void setNsfwBlockEnabled(bool enabled);
+  List<String> getCustomNsfwPatterns();
+  void setCustomNsfwPatterns(List<String> patterns);
 
   AppThemeMode getThemeMode();
   void setThemeMode(AppThemeMode mode);

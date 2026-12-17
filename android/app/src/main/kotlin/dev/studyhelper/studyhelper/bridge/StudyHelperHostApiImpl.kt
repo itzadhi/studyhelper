@@ -157,6 +157,12 @@ class StudyHelperHostApiImpl(
         dbHelper.setNsfwBlockEnabled(enabled)
     }
 
+    override fun getCustomNsfwPatterns(): List<String> = dbHelper.getCustomNsfwPatterns()
+
+    override fun setCustomNsfwPatterns(patterns: List<String>) {
+        dbHelper.setCustomNsfwPatterns(patterns)
+    }
+
     override fun getThemeMode(): AppThemeMode {
         val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
         val raw = prefs.getInt(MainActivity.KEY_THEME_MODE, AppThemeMode.DARK.raw)

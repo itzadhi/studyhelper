@@ -255,15 +255,29 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     private fun checkNsfwInBrowser(event: AccessibilityEvent): Boolean {
         val pkg = event.packageName?.toString() ?: return false
         if (!nsfwBlocker.isBrowser(pkg) || !dbHelper.isNsfwBlockEnabled()) return false
-        val texts = buildList {
-            event.contentDescription?.toString()?.let(::add)
-            event.text?.forEach { add(it.toString()) }
+
+        val texts = ArrayList<String>()
+        event.contentDescription?.toString()?.let { texts.add(it) }
+        event.text.forEach { texts.add(it.toString()) }
+
+        // Read ONLY known browser URL-bar view IDs (never general page text).
+        val root = rootInActiveWindow
+        if (root != null) {
+            for (viewId in nsfwBlocker.urlBarViewIdsFor(pkg)) {
+                val nodes = runCatching { root.findAccessibilityNodeInfosByViewId(viewId) }.getOrNull()
+                nodes?.forEach { node ->
+                    node.text?.toString()?.let { texts.add(it) }
+                }
+            }
         }
-        if (!nsfwBlocker.shouldBlock(pkg, texts)) return false
+
+        val custom = dbHelper.getCustomNsfwPatterns()
+        if (!nsfwBlocker.shouldBlock(pkg, texts, custom)) return false
 
         val now = SystemClock.elapsedRealtime()
         if (now - lastGuardTriggerElapsedMs > GUARD_RATE_LIMIT_MS) {
             lastGuardTriggerElapsedMs = now
+            Log.i(TAG, "Blocked NSFW URL/search in $pkg")
             performGlobalAction(GLOBAL_ACTION_HOME)
             triggerBlock(
                 pkg = pkg,

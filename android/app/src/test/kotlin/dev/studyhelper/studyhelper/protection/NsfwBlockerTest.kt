@@ -39,4 +39,31 @@ class NsfwBlockerTest {
         assertFalse(blocker.shouldBlock("com.android.chrome", listOf("https://www.expert.com")))
         assertFalse(blocker.shouldBlock("com.google.android.youtube", listOf("pornhub.com")))
     }
+
+    @Test
+    fun `supports custom user domains and regex patterns`() {
+        val blocker = loadBlocker()
+        val custom = listOf("distracting-site.org", "/^.*badword[0-9]+.*$/")
+        assertTrue(
+            blocker.shouldBlock(
+                "com.android.chrome",
+                listOf("https://distracting-site.org/feed"),
+                custom,
+            ),
+        )
+        assertTrue(
+            blocker.shouldBlock(
+                "com.android.chrome",
+                listOf("https://sub.badword42.com"),
+                custom,
+            ),
+        )
+        assertFalse(
+            blocker.shouldBlock(
+                "com.android.chrome",
+                listOf("https://en.wikipedia.org"),
+                custom,
+            ),
+        )
+    }
 }

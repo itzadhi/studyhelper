@@ -89,6 +89,11 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN nsfw_block_enabled INTEGER NOT NULL DEFAULT 1",
             )
         }
+        if (oldVersion < 10) {
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN custom_nsfw_patterns TEXT NOT NULL DEFAULT ''",
+            )
+        }
     }
 
     private fun createEnhancedTables(db: SQLiteDatabase) {
@@ -173,7 +178,8 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 reel_limit_enabled INTEGER NOT NULL DEFAULT 0,
                 max_reels INTEGER NOT NULL DEFAULT 10,
                 current_reel_count INTEGER NOT NULL DEFAULT 0,
-                nsfw_block_enabled INTEGER NOT NULL DEFAULT 1
+                nsfw_block_enabled INTEGER NOT NULL DEFAULT 1,
+                custom_nsfw_patterns TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent(),
         )
@@ -321,6 +327,27 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
     fun setNsfwBlockEnabled(enabled: Boolean) {
         val values = ContentValues().apply {
             put("nsfw_block_enabled", if (enabled) 1 else 0)
+        }
+        writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
+    }
+
+    fun getCustomNsfwPatterns(): List<String> {
+        readableDatabase.rawQuery(
+            "SELECT custom_nsfw_patterns FROM $TABLE_ENGINE_STATE WHERE id = 1",
+            null,
+        ).use { c ->
+            if (c.moveToFirst()) {
+                val raw = c.getString(0) ?: ""
+                return raw.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+            }
+        }
+        return emptyList()
+    }
+
+    fun setCustomNsfwPatterns(patterns: List<String>) {
+        val joined = patterns.map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString("\n")
+        val values = ContentValues().apply {
+            put("custom_nsfw_patterns", joined)
         }
         writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
     }
@@ -488,7 +515,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 9
+        private const val DATABASE_VERSION = 10
         private const val TABLE_MONITORED_APPS = "monitored_apps"
         private const val TABLE_ENGINE_STATE = "engine_state"
         private const val TABLE_PROTECTION_STATE = "protection_state"

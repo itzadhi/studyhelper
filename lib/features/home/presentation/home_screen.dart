@@ -7,6 +7,7 @@ import 'package:studyhelper/features/app_picker/application/monitored_apps_contr
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
 import 'package:studyhelper/features/goals/application/daily_goal_controller.dart';
+import 'package:studyhelper/features/nsfw/application/nsfw_controller.dart';
 import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
 import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
 import 'package:studyhelper/features/stats/presentation/stats_tab.dart';
@@ -199,6 +200,26 @@ class _DailyCheckInBody extends ConsumerWidget {
               StreakCard(
                 streakCount: nightStreak,
                 onTap: () => context.push('/overnight'),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Consumer(
+                builder: (context, ref, _) {
+                  final nsfw = ref.watch(nsfwConfigProvider).valueOrNull;
+                  final isOn = nsfw?.enabled ?? true;
+                  final customCount = nsfw?.customPatterns.length ?? 0;
+                  return BlockCard(
+                    title: 'NSFW Website Blocker',
+                    cardColor: colors.cardSky,
+                    accentColor: colors.accentSky,
+                    doodleKind: DoodleKind.flower,
+                    chipLabel: isOn
+                        ? (customCount > 0
+                              ? 'On · $customCount custom'
+                              : 'On · 140+ sites')
+                        : 'Off',
+                    onTap: () => context.push('/nsfw'),
+                  );
+                },
               ),
             ],
           ),

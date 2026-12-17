@@ -5,9 +5,9 @@ import org.json.JSONObject
 
 /**
  * 100% offline NSFW / adult website blocker for Android browsers.
- * Combines curated domain lists (inspired by StevenBlack/hosts, HaGeZi NSFW,
- * BlockListProject, Energized, and bon-appetit/porn-domains) with Pi-hole/AdGuard
- * style regex patterns. Evaluates only a local boolean; never logs or stores history.
+ * Combines curated domain lists (StevenBlack/hosts, HaGeZi NSFW, BlockListProject,
+ * Energized, bon-appetit/porn-domains, mhxion/pornaway) with regex patterns and
+ * user-defined custom patterns. Evaluates only a local boolean; never logs or stores URLs.
  */
 class NsfwBlocker(
     private val browserPackages: Set<String>,
@@ -23,7 +23,15 @@ class NsfwBlocker(
         return packageName != null && browserPackages.contains(packageName)
     }
 
-    fun shouldBlock(packageName: String?, eventTexts: List<String>): Boolean {
+    fun urlBarViewIdsFor(packageName: String): List<String> {
+        return BROWSER_URL_BAR_IDS[packageName] ?: DEFAULT_URL_BAR_IDS
+    }
+
+    fun shouldBlock(
+        packageName: String?,
+        eventTexts: List<String>,
+        customPatterns: List<String> = emptyList(),
+    ): Boolean {
         if (!isBrowser(packageName)) return false
         if (eventTexts.isEmpty()) return false
         val combined = eventTexts.joinToString(" ").lowercase()
@@ -35,10 +43,46 @@ class NsfwBlocker(
         if (blockedRegexes.any { regex -> regex.containsMatchIn(combined) }) {
             return true
         }
-        return keywordRegexes.any { regex -> regex.containsMatchIn(combined) }
+        if (keywordRegexes.any { regex -> regex.containsMatchIn(combined) }) {
+            return true
+        }
+        for (raw in customPatterns) {
+            val pat = raw.trim()
+            if (pat.isEmpty()) continue
+            if (pat.startsWith("/") && pat.endsWith("/") && pat.length > 2) {
+                val re = runCatching {
+                    Regex(pat.substring(1, pat.length - 1), RegexOption.IGNORE_CASE)
+                }.getOrNull()
+                if (re != null && re.containsMatchIn(combined)) return true
+            } else if (combined.contains(pat.lowercase())) {
+                return true
+            }
+        }
+        return false
     }
 
     companion object {
+        private val DEFAULT_URL_BAR_IDS = listOf(
+            "com.android.chrome:id/url_bar",
+            "com.sec.android.app.sbrowser:id/location_bar_edit_text",
+        )
+
+        private val BROWSER_URL_BAR_IDS = mapOf(
+            "com.android.chrome" to listOf("com.android.chrome:id/url_bar"),
+            "com.chrome.beta" to listOf("com.chrome.beta:id/url_bar"),
+            "com.chrome.dev" to listOf("com.chrome.dev:id/url_bar"),
+            "com.sec.android.app.sbrowser" to listOf("com.sec.android.app.sbrowser:id/location_bar_edit_text"),
+            "org.mozilla.firefox" to listOf("org.mozilla.firefox:id/mozac_browser_toolbar_url_view"),
+            "org.mozilla.fenix" to listOf("org.mozilla.fenix:id/mozac_browser_toolbar_url_view"),
+            "com.microsoft.emmx" to listOf("com.microsoft.emmx:id/url_bar"),
+            "com.brave.browser" to listOf("com.brave.browser:id/url_bar"),
+            "com.opera.browser" to listOf("com.opera.browser:id/url_field"),
+            "com.opera.mini.native" to listOf("com.opera.mini.native:id/url_field"),
+            "com.vivaldi.browser" to listOf("com.vivaldi.browser:id/url_bar"),
+            "com.duckduckgo.mobile.android" to listOf("com.duckduckgo.mobile.android:id/omnibarTextInput"),
+            "com.kiwibrowser.browser" to listOf("com.kiwibrowser.browser:id/url_bar"),
+        )
+
         fun fromJson(jsonText: String): NsfwBlocker {
             val obj = JSONObject(jsonText)
             val browsers = obj.getJSONArray("browserPackages").toList().toSet()

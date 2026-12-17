@@ -118,6 +118,16 @@ class _FakeHostApi extends StudyHelperHostApi {
     _nsfwEnabled = enabled;
   }
 
+  List<String> _customPatterns = [];
+
+  @override
+  Future<List<String>> getCustomNsfwPatterns() async => _customPatterns;
+
+  @override
+  Future<void> setCustomNsfwPatterns(List<String> patterns) async {
+    _customPatterns = List.from(patterns);
+  }
+
   AppThemeMode _themeMode = AppThemeMode.dark;
 
   @override

@@ -137,6 +137,12 @@ class _GoldenFakeApi extends StudyHelperHostApi {
   Future<void> setNsfwBlockEnabled(bool enabled) async {}
 
   @override
+  Future<List<String>> getCustomNsfwPatterns() async => const [];
+
+  @override
+  Future<void> setCustomNsfwPatterns(List<String> patterns) async {}
+
+  @override
   Future<AppThemeMode> getThemeMode() async => AppThemeMode.dark;
 
   @override

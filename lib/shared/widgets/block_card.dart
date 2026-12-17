@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/shared/widgets/circle_arrow_button.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
@@ -27,20 +28,25 @@ class BlockCard extends StatelessWidget {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
-      color: cardColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(
-          color: isDark
-              ? accentColor.withValues(alpha: 0.22)
-              : Colors.transparent,
+    return _PressableCard(
+      onTap: onTap,
+      child: Material(
+        color: cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.card),
+          side: BorderSide(
+            color: isDark
+                ? accentColor.withValues(alpha: 0.22)
+                : Colors.transparent,
+          ),
         ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap();
+          },
+          child: SizedBox(
           height: 168,
           child: Stack(
             clipBehavior: Clip.hardEdge,
@@ -80,6 +86,7 @@ class BlockCard extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
   }
 }
@@ -95,20 +102,25 @@ class StreakCard extends StatelessWidget {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
-      color: colors.cardLavender,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(
-          color: isDark
-              ? colors.accentLavender.withValues(alpha: 0.22)
-              : Colors.transparent,
+    return _PressableCard(
+      onTap: onTap,
+      child: Material(
+        color: colors.cardLavender,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.card),
+          side: BorderSide(
+            color: isDark
+                ? colors.accentLavender.withValues(alpha: 0.22)
+                : Colors.transparent,
+          ),
         ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap();
+          },
+          child: SizedBox(
           height: 136,
           child: Stack(
             clipBehavior: Clip.hardEdge,
@@ -172,6 +184,39 @@ class StreakCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+      ),
+    );
+  }
+}
+
+class _PressableCard extends StatefulWidget {
+  const _PressableCard({required this.onTap, required this.child});
+
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  State<_PressableCard> createState() => _PressableCardState();
+}
+
+class _PressableCardState extends State<_PressableCard> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final disableAnim = MediaQuery.disableAnimationsOf(context);
+    return Listener(
+      onPointerDown: (_) => setState(() => _pressed = true),
+      onPointerUp: (_) => setState(() => _pressed = false),
+      onPointerCancel: (_) => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.972 : 1.0,
+        duration: disableAnim
+            ? Duration.zero
+            : const Duration(milliseconds: 120),
+        curve: Curves.easeOutCubic,
+        child: widget.child,
       ),
     );
   }

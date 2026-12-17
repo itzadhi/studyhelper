@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/features/app_picker/presentation/app_picker_screen.dart';
@@ -11,43 +12,81 @@ import 'package:studyhelper/features/protection/presentation/protection_screen.d
 
 final initialRouteProvider = Provider<String>((ref) => '/onboarding');
 
+CustomTransitionPage<void> _smoothPage(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 260),
+    reverseTransitionDuration: const Duration(milliseconds: 210),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.05, 0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: ref.watch(initialRouteProvider),
     routes: [
       GoRoute(
         path: '/onboarding',
-        builder: (context, state) => const OnboardingScreen(),
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const OnboardingScreen()),
       ),
       GoRoute(
         path: '/permissions',
-        builder: (context, state) =>
-            const OnboardingScreen(isSettingsMode: true),
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const OnboardingScreen(isSettingsMode: true)),
       ),
-      GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+      GoRoute(
+        path: '/home',
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const HomeScreen()),
+      ),
       GoRoute(
         path: '/apps',
-        builder: (context, state) => const AppPickerScreen(),
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const AppPickerScreen()),
       ),
       GoRoute(
         path: '/cooldown',
-        builder: (context, state) => const CooldownScreen(),
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const CooldownScreen()),
       ),
       GoRoute(
         path: '/focus',
-        builder: (context, state) => const FocusSessionScreen(),
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const FocusSessionScreen()),
       ),
       GoRoute(
         path: '/overnight',
-        builder: (context, state) => const OvernightScreen(),
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const OvernightScreen()),
       ),
       GoRoute(
         path: '/protection',
-        builder: (context, state) => const ProtectionScreen(),
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const ProtectionScreen()),
       ),
       GoRoute(
         path: '/nsfw',
-        builder: (context, state) => const NsfwBlockerScreen(),
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const NsfwBlockerScreen()),
       ),
     ],
   );

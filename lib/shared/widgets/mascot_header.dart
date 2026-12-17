@@ -56,25 +56,44 @@ class MascotHeader extends StatelessWidget {
               right: -18,
               bottom: bottomChild != null ? 54 : -10,
               child: IgnorePointer(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (isDark)
-                      Container(
-                        width: 148,
-                        height: 148,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              mascotAccent.withValues(alpha: 0.24),
-                              mascotAccent.withValues(alpha: 0.0),
-                            ],
-                          ),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.0, end: 1.0),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 460),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, t, child) {
+                    return Opacity(
+                      opacity: t,
+                      child: Transform.translate(
+                        offset: Offset(0, (1 - t) * 10),
+                        child: Transform.scale(
+                          scale: 0.94 + 0.06 * t,
+                          child: child,
                         ),
                       ),
-                    MascotSvg(variant: mascotVariant, size: 136),
-                  ],
+                    );
+                  },
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (isDark)
+                        Container(
+                          width: 148,
+                          height: 148,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                mascotAccent.withValues(alpha: 0.24),
+                                mascotAccent.withValues(alpha: 0.0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      MascotSvg(variant: mascotVariant, size: 136),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -28,39 +28,111 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _tabIndex = 0;
+  late final PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: _tabIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _selectTab(int idx) {
+    if (idx == _tabIndex) return;
+    setState(() => _tabIndex = idx);
+    if (_pageController.hasClients) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _pageController.jumpToPage(idx);
+      } else {
+        _pageController.animateToPage(
+          idx,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          if (_tabIndex == 0)
-            _DailyCheckInBody(
-              onOpenSettings: () => setState(() => _tabIndex = 2),
-            )
-          else if (_tabIndex == 1)
-            SafeArea(
-              bottom: false,
-              child: StatsTab(
-                onOpenSettings: () => setState(() => _tabIndex = 2),
-              ),
-            )
-          else
-            const SafeArea(bottom: false, child: SettingsTab()),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
-            child: Center(
-              child: PillNav(
-                selectedIndex: _tabIndex,
-                onSelect: (idx) => setState(() => _tabIndex = idx),
+    return PopScope(
+      canPop: _tabIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _tabIndex != 0) {
+          _selectTab(0);
+        }
+      },
+      child: Scaffold(
+        body: Stack(
+          children: [
+            PageView(
+              controller: _pageController,
+              physics: const BouncingScrollPhysics(),
+              onPageChanged: (idx) {
+                if (idx != _tabIndex) {
+                  setState(() => _tabIndex = idx);
+                }
+              },
+              children: [
+                _KeepAliveTab(
+                  child: _DailyCheckInBody(
+                    onOpenSettings: () => _selectTab(2),
+                  ),
+                ),
+                _KeepAliveTab(
+                  child: SafeArea(
+                    bottom: false,
+                    child: StatsTab(
+                      onOpenSettings: () => _selectTab(2),
+                    ),
+                  ),
+                ),
+                const _KeepAliveTab(
+                  child: SafeArea(bottom: false, child: SettingsTab()),
+                ),
+              ],
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+              child: Center(
+                child: PillNav(
+                  selectedIndex: _tabIndex,
+                  onSelect: _selectTab,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+}
+
+class _KeepAliveTab extends StatefulWidget {
+  const _KeepAliveTab({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_KeepAliveTab> createState() => _KeepAliveTabState();
+}
+
+class _KeepAliveTabState extends State<_KeepAliveTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 

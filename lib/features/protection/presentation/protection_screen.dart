@@ -110,27 +110,6 @@ class _ProtectionScreenState extends ConsumerState<ProtectionScreen> {
                             _showCompleteDisableDialog(context),
                       ),
                       const SizedBox(height: AppSpacing.xl),
-                      ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadii.card),
-                          side: BorderSide(color: colors.borderSubtle),
-                        ),
-                        tileColor: colors.bgSurface,
-                        leading: Icon(
-                          Icons.terminal_rounded,
-                          color: colors.accentPeriwinkle,
-                        ),
-                        title: const Text(
-                          'Enhanced Protection (Shell Service)',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        subtitle: const Text(
-                          'Built-in Shizuku-style self-heal, ADB lockdown & audit log',
-                        ),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: () => context.push('/protection/enhanced'),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
                       _PowerSetupCard(
                         granted: state.hasWriteSecureSettings,
                         colors: colors,

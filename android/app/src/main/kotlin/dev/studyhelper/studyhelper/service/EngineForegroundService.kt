@@ -26,8 +26,6 @@ import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
 import dev.studyhelper.studyhelper.protection.EngineHealthWorker
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.protection.ProtectionStatus
-import dev.studyhelper.studyhelper.shell.BackendKind
-import dev.studyhelper.studyhelper.shell.PrivilegedBackendManager
 
 /**
  * Lightweight foreground service keeping StudyHelper's blocking & protection
@@ -51,8 +49,6 @@ class EngineForegroundService : Service() {
         val antiDoom = db.getAntiDoomState()
         val focus = db.getFocusState()
         val overnight = db.getOvernightState()
-
-        PrivilegedBackendManager(this, db).enforcePolicy(protection.status)
 
         if (!antiDoom.enabled && !focus.isActive() && !overnight.enabled && !protection.guardsActive()) {
             stopSelf()
@@ -132,20 +128,6 @@ class EngineForegroundService : Service() {
                 return
             } catch (e: Exception) {
                 Log.w(TAG, "Self-heal WRITE_SECURE_SETTINGS failed: ${e.message}")
-            }
-        }
-
-        // Privileged backend instant self-heal if active
-        val db = EngineDatabaseHelper(this)
-        val mgr = PrivilegedBackendManager(this, db)
-        val backend = mgr.activeBackend()
-        if (backend.isAvailable() && mgr.getConfig().selfHealA11y) {
-            backend.grantWriteSecureSettings()
-            val flat = ComponentName(this, StudyHelperAccessibilityService::class.java).flattenToString()
-            if (backend.setAccessibilityEnabled(flat, true)) {
-                mgr.logPrivilegedCall("selfHealA11y", "Instant restore after toggle off", backend.kind)
-                repo.appendLog("tamper", "Accessibility service was turned off and auto-restored (${backend.kind}).")
-                return
             }
         }
 

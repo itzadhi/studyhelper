@@ -14,11 +14,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures {
-        aidl = true
-        buildConfig = true
-    }
-
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "dev.studyhelper.studyhelper"
@@ -35,11 +30,7 @@ android {
     }
 
     buildTypes {
-        debug {
-            buildConfigField("boolean", "DEV_MODE", "true")
-        }
         release {
-            buildConfigField("boolean", "DEV_MODE", "false")
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
@@ -63,9 +54,6 @@ flutter {
 
 dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
-    implementation("dev.rikka.shizuku:api:13.1.5")
-    implementation("dev.rikka.shizuku:provider:13.1.5")
-    implementation("org.lsposed.hiddenapibypass:hiddenapibypass:4.3")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }

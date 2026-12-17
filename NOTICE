@@ -1,13 +1,4 @@
 StudyHelper
 Copyright (C) 2026 StudyHelper Contributors
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
-
-This program includes and/or interfaces with Apache-2.0 and GPL-3.0-or-later
-third-party components as documented in THIRD_PARTY.md, including:
-- RikkaApps/Shizuku & Shizuku-API (Apache-2.0)
-- MuntashirAkon/libadb-android (GPL-3.0-or-later / Apache-2.0)
-- LSPosed/AndroidHiddenApiBypass (Apache-2.0)
+Licensed under the GNU General Public License v3.0 (see LICENSE).

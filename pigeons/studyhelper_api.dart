@@ -188,38 +188,6 @@ class ProtectionState {
   final bool hasPin;
 }
 
-enum PrivilegedBackendKind { none, builtIn, externalShizuku }
-
-class EnhancedBackendState {
-  const EnhancedBackendState({
-    required this.kind,
-    required this.isRunning,
-    required this.uid,
-    required this.isDevMode,
-    required this.companionInstalled,
-    required this.selfHealA11y,
-    required this.adbLockdown,
-    required this.devOptionsGuard,
-    required this.appOpsKeeper,
-    required this.adbStartCommand,
-    required this.sessionToken,
-    required this.restoreSettingsSummary,
-  });
-
-  final PrivilegedBackendKind kind;
-  final bool isRunning;
-  final int uid;
-  final bool isDevMode;
-  final bool companionInstalled;
-  final bool selfHealA11y;
-  final bool adbLockdown;
-  final bool devOptionsGuard;
-  final bool appOpsKeeper;
-  final String adbStartCommand;
-  final String sessionToken;
-  final String restoreSettingsSummary;
-}
-
 @HostApi()
 abstract class StudyHelperHostApi {
   PermissionStatus getPermissionStatus();
@@ -271,11 +239,4 @@ abstract class StudyHelperHostApi {
   bool completeDisable(String pin);
   List<String> getTamperLog();
   List<String> getClockEvents();
-
-  EnhancedBackendState getBackendState();
-  bool startGuidedSetup();
-  void setEnhancedFeature(String feature, bool enabled);
-  List<String> getPrivilegedLog();
-  String getRestoreSettings();
-  bool reactivateProtection();
 }

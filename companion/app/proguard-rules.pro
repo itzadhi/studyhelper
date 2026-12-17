@@ -1,3 +1,0 @@
--keep class dev.studyhelper.link.** { *; }
--keep class io.github.muntashirakon.adb.** { *; }
--dontwarn org.conscrypt.**

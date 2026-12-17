@@ -20,7 +20,6 @@ import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import dev.studyhelper.studyhelper.BuildConfig
 import dev.studyhelper.studyhelper.MainActivity
 import dev.studyhelper.studyhelper.admin.StudyHelperDeviceAdminReceiver
 import dev.studyhelper.studyhelper.apps.InstalledAppsRepository
@@ -30,11 +29,7 @@ import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.protection.ProtectionStatus
 import dev.studyhelper.studyhelper.service.EngineForegroundService
 import dev.studyhelper.studyhelper.service.StudyHelperAccessibilityService
-import dev.studyhelper.studyhelper.shell.BackendKind
-import dev.studyhelper.studyhelper.shell.ExternalShizukuBackend
-import dev.studyhelper.studyhelper.shell.PrivilegedBackendManager
 import dev.studyhelper.studyhelper.usage.UsageTracker
-import rikka.shizuku.Shizuku
 import java.util.concurrent.Executors
 
 class StudyHelperHostApiImpl(
@@ -285,78 +280,6 @@ class StudyHelperHostApiImpl(
             hasWriteSecureSettings = hasWriteSecure,
             hasPin = protectionRepo.pinManager.hasPin(),
         )
-    }
-
-    private val backendManager by lazy { PrivilegedBackendManager(activity, dbHelper) }
-
-    override fun getBackendState(): EnhancedBackendState {
-        val cfg = backendManager.getConfig()
-        val backend = backendManager.activeBackend()
-        val kind = when (backendManager.activeKind()) {
-            BackendKind.BUILT_IN -> PrivilegedBackendKind.BUILT_IN
-            BackendKind.EXTERNAL_SHIZUKU -> PrivilegedBackendKind.EXTERNAL_SHIZUKU
-            BackendKind.NONE -> PrivilegedBackendKind.NONE
-        }
-        return EnhancedBackendState(
-            kind = kind,
-            isRunning = backend.isAvailable(),
-            uid = if (backend.isAvailable()) backend.getUid().toLong() else -1L,
-            isDevMode = BuildConfig.DEV_MODE,
-            companionInstalled = backendManager.isCompanionInstalled(),
-            selfHealA11y = cfg.selfHealA11y,
-            adbLockdown = cfg.adbLockdown,
-            devOptionsGuard = cfg.devOptionsGuard,
-            appOpsKeeper = cfg.appOpsKeeper,
-            adbStartCommand = backendManager.getAdbStartCommand(),
-            sessionToken = backendManager.getOrCreateSessionToken(),
-            restoreSettingsSummary = getRestoreSettings(),
-        )
-    }
-
-    override fun startGuidedSetup(): Boolean {
-        if (backendManager.isCompanionInstalled()) {
-            val intent = Intent("dev.studyhelper.link.ACTION_SETUP").apply {
-                setPackage("dev.studyhelper.link")
-                putExtra("apk_path", activity.applicationInfo.sourceDir)
-                putExtra("token", backendManager.getOrCreateSessionToken())
-            }
-            return runCatching {
-                activity.startActivity(intent)
-                true
-            }.getOrDefault(false)
-        }
-        if (runCatching { Shizuku.pingBinder() }.getOrDefault(false)) {
-            if (!ExternalShizukuBackend.hasPermission()) {
-                runCatching { Shizuku.requestPermission(0) }
-            } else {
-                ExternalShizukuBackend.ensureBound(activity)
-            }
-            return true
-        }
-        return false
-    }
-
-    override fun setEnhancedFeature(feature: String, enabled: Boolean) {
-        backendManager.setFeature(feature, enabled)
-        EngineForegroundService.sync(activity)
-    }
-
-    override fun getPrivilegedLog(): List<String> = backendManager.getPrivilegedLogs()
-
-    override fun getRestoreSettings(): String {
-        val cfg = backendManager.getConfig()
-        if (!cfg.restoreSaved) {
-            return "No lockdown overrides active; your device settings are untouched."
-        }
-        return "Saved pre-lockdown values: adb_enabled=${cfg.prevAdbEnabled}, " +
-            "adb_wifi_enabled=${cfg.prevAdbWifiEnabled}, dev_settings=${cfg.prevDevSettingsEnabled}"
-    }
-
-    override fun reactivateProtection(): Boolean {
-        val ok = backendManager.tryStartViaRoot()
-        ExternalShizukuBackend.ensureBound(activity)
-        EngineForegroundService.sync(activity)
-        return ok || backendManager.activeBackend().isAvailable()
     }
 
     private fun hasUsageStatsPermission(): Boolean {

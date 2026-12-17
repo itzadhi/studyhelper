@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.studyhelper.link.LoopbackOnlyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-17T14:53:58.342Z" hostname="ADHI-WORKSPACE" time="0.077">
-  <properties/>
-  <testcase name="companion source contains no non-loopback network hosts" classname="dev.studyhelper.link.LoopbackOnlyTest" time="0.069"/>
-  <testcase name="loopback host is strictly 127_0_0_1" classname="dev.studyhelper.link.LoopbackOnlyTest" time="0.0"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

@@ -9,7 +9,6 @@ import 'package:studyhelper/features/onboarding/application/onboarding_controlle
 import 'package:studyhelper/features/stats/application/usage_stats_controller.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/chart_card.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
 
 class StatsTab extends ConsumerStatefulWidget {
   const StatsTab({super.key, this.onOpenSettings});

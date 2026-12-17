@@ -56,44 +56,6 @@ class ProtectionController extends AsyncNotifier<ProtectionState> {
       ref.read(hostApiProvider).getClockEvents();
 }
 
-final enhancedBackendProvider =
-    AsyncNotifierProvider<EnhancedBackendController, EnhancedBackendState>(
-      EnhancedBackendController.new,
-    );
-
-class EnhancedBackendController extends AsyncNotifier<EnhancedBackendState> {
-  @override
-  Future<EnhancedBackendState> build() async {
-    return ref.read(hostApiProvider).getBackendState();
-  }
-
-  Future<void> refresh() async {
-    state = await AsyncValue.guard(
-      () => ref.read(hostApiProvider).getBackendState(),
-    );
-  }
-
-  Future<bool> startGuidedSetup() async {
-    final ok = await ref.read(hostApiProvider).startGuidedSetup();
-    await refresh();
-    return ok;
-  }
-
-  Future<void> setFeature(String feature, bool enabled) async {
-    await ref.read(hostApiProvider).setEnhancedFeature(feature, enabled);
-    await refresh();
-  }
-
-  Future<bool> reactivate() async {
-    final ok = await ref.read(hostApiProvider).reactivateProtection();
-    await refresh();
-    return ok;
-  }
-
-  Future<List<String>> getPrivilegedLog() =>
-      ref.read(hostApiProvider).getPrivilegedLog();
-}
-
 String formatDaysHoursMinutes(int totalSeconds) {
   if (totalSeconds <= 0) return '0m';
   final days = totalSeconds ~/ 86400;

@@ -199,37 +199,6 @@ class _GoldenFakeApi extends StudyHelperHostApi {
 
   @override
   Future<List<String>> getClockEvents() async => const [];
-
-  @override
-  Future<EnhancedBackendState> getBackendState() async => EnhancedBackendState(
-    kind: PrivilegedBackendKind.none,
-    isRunning: false,
-    uid: -1,
-    isDevMode: true,
-    companionInstalled: false,
-    selfHealA11y: true,
-    adbLockdown: true,
-    devOptionsGuard: true,
-    appOpsKeeper: true,
-    adbStartCommand: 'adb shell ...',
-    sessionToken: 'test-token',
-    restoreSettingsSummary: 'No overrides',
-  );
-
-  @override
-  Future<bool> startGuidedSetup() async => false;
-
-  @override
-  Future<void> setEnhancedFeature(String feature, bool enabled) async {}
-
-  @override
-  Future<List<String>> getPrivilegedLog() async => const [];
-
-  @override
-  Future<String> getRestoreSettings() async => 'No overrides';
-
-  @override
-  Future<bool> reactivateProtection() async => false;
 }
 
 Widget _wrapScreen(Widget child, ThemeMode mode) {

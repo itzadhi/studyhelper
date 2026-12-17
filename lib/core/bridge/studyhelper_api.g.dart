@@ -46,8 +46,6 @@ enum PermissionType {
 
 enum ProtectionLevel { unprotected, protected, requested, unlockWindow }
 
-enum PrivilegedBackendKind { none, builtIn, externalShizuku }
-
 class PermissionStatus {
   PermissionStatus({
     required this.usageAccess,
@@ -652,102 +650,6 @@ class ProtectionState {
   int get hashCode => Object.hashAll(_toList());
 }
 
-class EnhancedBackendState {
-  EnhancedBackendState({
-    required this.kind,
-    required this.isRunning,
-    required this.uid,
-    required this.isDevMode,
-    required this.companionInstalled,
-    required this.selfHealA11y,
-    required this.adbLockdown,
-    required this.devOptionsGuard,
-    required this.appOpsKeeper,
-    required this.adbStartCommand,
-    required this.sessionToken,
-    required this.restoreSettingsSummary,
-  });
-
-  PrivilegedBackendKind kind;
-
-  bool isRunning;
-
-  int uid;
-
-  bool isDevMode;
-
-  bool companionInstalled;
-
-  bool selfHealA11y;
-
-  bool adbLockdown;
-
-  bool devOptionsGuard;
-
-  bool appOpsKeeper;
-
-  String adbStartCommand;
-
-  String sessionToken;
-
-  String restoreSettingsSummary;
-
-  List<Object?> _toList() {
-    return <Object?>[
-      kind,
-      isRunning,
-      uid,
-      isDevMode,
-      companionInstalled,
-      selfHealA11y,
-      adbLockdown,
-      devOptionsGuard,
-      appOpsKeeper,
-      adbStartCommand,
-      sessionToken,
-      restoreSettingsSummary,
-    ];
-  }
-
-  Object encode() {
-    return _toList();
-  }
-
-  static EnhancedBackendState decode(Object result) {
-    result as List<Object?>;
-    return EnhancedBackendState(
-      kind: result[0]! as PrivilegedBackendKind,
-      isRunning: result[1]! as bool,
-      uid: result[2]! as int,
-      isDevMode: result[3]! as bool,
-      companionInstalled: result[4]! as bool,
-      selfHealA11y: result[5]! as bool,
-      adbLockdown: result[6]! as bool,
-      devOptionsGuard: result[7]! as bool,
-      appOpsKeeper: result[8]! as bool,
-      adbStartCommand: result[9]! as String,
-      sessionToken: result[10]! as String,
-      restoreSettingsSummary: result[11]! as String,
-    );
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  bool operator ==(Object other) {
-    if (other is! EnhancedBackendState || other.runtimeType != runtimeType) {
-      return false;
-    }
-    if (identical(this, other)) {
-      return true;
-    }
-    return _deepEquals(encode(), other.encode());
-  }
-
-  @override
-  // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList());
-}
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -764,41 +666,35 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ProtectionLevel) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    } else if (value is PrivilegedBackendKind) {
-      buffer.putUint8(132);
-      writeValue(buffer, value.index);
     } else if (value is PermissionStatus) {
-      buffer.putUint8(133);
+      buffer.putUint8(132);
       writeValue(buffer, value.encode());
     } else if (value is AppInfo) {
-      buffer.putUint8(134);
+      buffer.putUint8(133);
       writeValue(buffer, value.encode());
     } else if (value is AppUsageSummary) {
-      buffer.putUint8(135);
+      buffer.putUint8(134);
       writeValue(buffer, value.encode());
     } else if (value is DailyUsagePoint) {
-      buffer.putUint8(136);
+      buffer.putUint8(135);
       writeValue(buffer, value.encode());
     } else if (value is UsageSession) {
-      buffer.putUint8(137);
+      buffer.putUint8(136);
       writeValue(buffer, value.encode());
     } else if (value is UsageStatsSnapshot) {
-      buffer.putUint8(138);
+      buffer.putUint8(137);
       writeValue(buffer, value.encode());
     } else if (value is AntiDoomConfig) {
-      buffer.putUint8(139);
+      buffer.putUint8(138);
       writeValue(buffer, value.encode());
     } else if (value is FocusSessionState) {
-      buffer.putUint8(140);
+      buffer.putUint8(139);
       writeValue(buffer, value.encode());
     } else if (value is OvernightConfig) {
-      buffer.putUint8(141);
+      buffer.putUint8(140);
       writeValue(buffer, value.encode());
     } else if (value is ProtectionState) {
-      buffer.putUint8(142);
-      writeValue(buffer, value.encode());
-    } else if (value is EnhancedBackendState) {
-      buffer.putUint8(143);
+      buffer.putUint8(141);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -818,30 +714,25 @@ class _PigeonCodec extends StandardMessageCodec {
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ProtectionLevel.values[value];
       case 132:
-        final int? value = readValue(buffer) as int?;
-        return value == null ? null : PrivilegedBackendKind.values[value];
-      case 133:
         return PermissionStatus.decode(readValue(buffer)!);
-      case 134:
+      case 133:
         return AppInfo.decode(readValue(buffer)!);
-      case 135:
+      case 134:
         return AppUsageSummary.decode(readValue(buffer)!);
-      case 136:
+      case 135:
         return DailyUsagePoint.decode(readValue(buffer)!);
-      case 137:
+      case 136:
         return UsageSession.decode(readValue(buffer)!);
-      case 138:
+      case 137:
         return UsageStatsSnapshot.decode(readValue(buffer)!);
-      case 139:
+      case 138:
         return AntiDoomConfig.decode(readValue(buffer)!);
-      case 140:
+      case 139:
         return FocusSessionState.decode(readValue(buffer)!);
-      case 141:
+      case 140:
         return OvernightConfig.decode(readValue(buffer)!);
-      case 142:
+      case 141:
         return ProtectionState.decode(readValue(buffer)!);
-      case 143:
-        return EnhancedBackendState.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -1666,183 +1557,6 @@ class StudyHelperHostApi {
       );
     } else {
       return (pigeonVar_replyList[0] as List<Object?>?)!.cast<String>();
-    }
-  }
-
-  Future<EnhancedBackendState> getBackendState() async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getBackendState$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
-          pigeonVar_channelName,
-          pigeonChannelCodec,
-          binaryMessenger: pigeonVar_binaryMessenger,
-        );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final List<Object?>? pigeonVar_replyList =
-        await pigeonVar_sendFuture as List<Object?>?;
-    if (pigeonVar_replyList == null) {
-      throw _createConnectionError(pigeonVar_channelName);
-    } else if (pigeonVar_replyList.length > 1) {
-      throw PlatformException(
-        code: pigeonVar_replyList[0]! as String,
-        message: pigeonVar_replyList[1] as String?,
-        details: pigeonVar_replyList[2],
-      );
-    } else if (pigeonVar_replyList[0] == null) {
-      throw PlatformException(
-        code: 'null-error',
-        message: 'Host platform returned null value for non-null return value.',
-      );
-    } else {
-      return (pigeonVar_replyList[0] as EnhancedBackendState?)!;
-    }
-  }
-
-  Future<bool> startGuidedSetup() async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.startGuidedSetup$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
-          pigeonVar_channelName,
-          pigeonChannelCodec,
-          binaryMessenger: pigeonVar_binaryMessenger,
-        );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final List<Object?>? pigeonVar_replyList =
-        await pigeonVar_sendFuture as List<Object?>?;
-    if (pigeonVar_replyList == null) {
-      throw _createConnectionError(pigeonVar_channelName);
-    } else if (pigeonVar_replyList.length > 1) {
-      throw PlatformException(
-        code: pigeonVar_replyList[0]! as String,
-        message: pigeonVar_replyList[1] as String?,
-        details: pigeonVar_replyList[2],
-      );
-    } else if (pigeonVar_replyList[0] == null) {
-      throw PlatformException(
-        code: 'null-error',
-        message: 'Host platform returned null value for non-null return value.',
-      );
-    } else {
-      return (pigeonVar_replyList[0] as bool?)!;
-    }
-  }
-
-  Future<void> setEnhancedFeature(String feature, bool enabled) async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setEnhancedFeature$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
-          pigeonVar_channelName,
-          pigeonChannelCodec,
-          binaryMessenger: pigeonVar_binaryMessenger,
-        );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[feature, enabled],
-    );
-    final List<Object?>? pigeonVar_replyList =
-        await pigeonVar_sendFuture as List<Object?>?;
-    if (pigeonVar_replyList == null) {
-      throw _createConnectionError(pigeonVar_channelName);
-    } else if (pigeonVar_replyList.length > 1) {
-      throw PlatformException(
-        code: pigeonVar_replyList[0]! as String,
-        message: pigeonVar_replyList[1] as String?,
-        details: pigeonVar_replyList[2],
-      );
-    } else {
-      return;
-    }
-  }
-
-  Future<List<String>> getPrivilegedLog() async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPrivilegedLog$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
-          pigeonVar_channelName,
-          pigeonChannelCodec,
-          binaryMessenger: pigeonVar_binaryMessenger,
-        );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final List<Object?>? pigeonVar_replyList =
-        await pigeonVar_sendFuture as List<Object?>?;
-    if (pigeonVar_replyList == null) {
-      throw _createConnectionError(pigeonVar_channelName);
-    } else if (pigeonVar_replyList.length > 1) {
-      throw PlatformException(
-        code: pigeonVar_replyList[0]! as String,
-        message: pigeonVar_replyList[1] as String?,
-        details: pigeonVar_replyList[2],
-      );
-    } else if (pigeonVar_replyList[0] == null) {
-      throw PlatformException(
-        code: 'null-error',
-        message: 'Host platform returned null value for non-null return value.',
-      );
-    } else {
-      return (pigeonVar_replyList[0] as List<Object?>?)!.cast<String>();
-    }
-  }
-
-  Future<String> getRestoreSettings() async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getRestoreSettings$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
-          pigeonVar_channelName,
-          pigeonChannelCodec,
-          binaryMessenger: pigeonVar_binaryMessenger,
-        );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final List<Object?>? pigeonVar_replyList =
-        await pigeonVar_sendFuture as List<Object?>?;
-    if (pigeonVar_replyList == null) {
-      throw _createConnectionError(pigeonVar_channelName);
-    } else if (pigeonVar_replyList.length > 1) {
-      throw PlatformException(
-        code: pigeonVar_replyList[0]! as String,
-        message: pigeonVar_replyList[1] as String?,
-        details: pigeonVar_replyList[2],
-      );
-    } else if (pigeonVar_replyList[0] == null) {
-      throw PlatformException(
-        code: 'null-error',
-        message: 'Host platform returned null value for non-null return value.',
-      );
-    } else {
-      return (pigeonVar_replyList[0] as String?)!;
-    }
-  }
-
-  Future<bool> reactivateProtection() async {
-    final String pigeonVar_channelName =
-        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.reactivateProtection$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel =
-        BasicMessageChannel<Object?>(
-          pigeonVar_channelName,
-          pigeonChannelCodec,
-          binaryMessenger: pigeonVar_binaryMessenger,
-        );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
-    final List<Object?>? pigeonVar_replyList =
-        await pigeonVar_sendFuture as List<Object?>?;
-    if (pigeonVar_replyList == null) {
-      throw _createConnectionError(pigeonVar_channelName);
-    } else if (pigeonVar_replyList.length > 1) {
-      throw PlatformException(
-        code: pigeonVar_replyList[0]! as String,
-        message: pigeonVar_replyList[1] as String?,
-        details: pigeonVar_replyList[2],
-      );
-    } else if (pigeonVar_replyList[0] == null) {
-      throw PlatformException(
-        code: 'null-error',
-        message: 'Host platform returned null value for non-null return value.',
-      );
-    } else {
-      return (pigeonVar_replyList[0] as bool?)!;
     }
   }
 }

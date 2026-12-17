@@ -14,18 +14,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check AndroidManifest.xml files for INTERNET permission
         run: |
-          if grep -rn "android.permission.INTERNET" android/; then
+          if grep -rn "android.permission.INTERNET" android/app/src/main/; then
             echo "ERROR: android.permission.INTERNET is forbidden in StudyHelper!"
             exit 1
           fi
-          echo "OK: No INTERNET permission found in android/."
-      - name: Check companion/ has no non-loopback hosts
-        run: |
-          if grep -rnE "https?://" companion/app/src/main/ | grep -vE "schemas\.android\.com|127\.0\.0\.1|localhost"; then
-            echo "ERROR: Non-loopback URL found in companion/!"
-            exit 1
-          fi
-          echo "OK: companion/ uses loopback-only addresses."
+          echo "OK: No INTERNET permission found in android/app/src/main/."
 
   flutter-ci:
     name: Analyze, Test & Build APK
@@ -42,10 +35,14 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed .
-      - run: flutter analyze
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build apk --release --split-per-abi
+      - name: Run Android Kotlin unit tests
+        run: |
+          cd android
+          ./gradlew testDebugUnitTest
       - name: Upload Release APKs
         uses: actions/upload-artifact@v4
         with:

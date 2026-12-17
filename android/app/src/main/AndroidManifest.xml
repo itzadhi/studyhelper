@@ -100,29 +100,12 @@
             </intent-filter>
         </receiver>
 
-        <!-- Built-in shell-server Binder delivery provider (UID 2000/0 + token verified) -->
-        <provider
-            android:name=".shell.StudyHelperShellProvider"
-            android:authorities="${applicationId}.shell_provider"
-            android:exported="true" />
-
-        <!-- Optional external Shizuku-API provider -->
-        <provider
-            android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="${applicationId}.shizuku"
-            android:enabled="true"
-            android:exported="true"
-            android:multiprocess="false"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
-
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
     </application>
 
     <queries>
-        <package android:name="dev.studyhelper.link" />
-        <package android:name="moe.shizuku.privileged.api" />
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT" />
             <data android:mimeType="text/plain" />

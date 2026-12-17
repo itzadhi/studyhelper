@@ -104,26 +104,30 @@ class _FakeHostApi extends StudyHelperHostApi {
     active: false,
     durationMinutes: 25,
     remainingSeconds: 0,
+    locked: false,
   );
 
   @override
   Future<FocusSessionState> getFocusSessionState() async => _focusState;
 
   @override
-  Future<void> startFocusSession(int durationMinutes) async {
+  Future<void> startFocusSession(int durationMinutes, bool locked) async {
     _focusState = FocusSessionState(
       active: true,
       durationMinutes: durationMinutes,
       remainingSeconds: durationMinutes * 60,
+      locked: locked,
     );
   }
 
   @override
   Future<void> stopFocusSession() async {
+    if (_focusState.locked && _focusState.active) return;
     _focusState = FocusSessionState(
       active: false,
       durationMinutes: _focusState.durationMinutes,
       remainingSeconds: 0,
+      locked: false,
     );
   }
 
@@ -430,6 +434,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Focus Duration'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Start 25 min Focus'), 200);
     await tester.ensureVisible(find.text('Start 25 min Focus'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start 25 min Focus'));

@@ -383,7 +383,8 @@ data class AntiDoomConfig (
 data class FocusSessionState (
   val active: Boolean,
   val durationMinutes: Long,
-  val remainingSeconds: Long
+  val remainingSeconds: Long,
+  val locked: Boolean
 )
  {
   companion object {
@@ -391,7 +392,8 @@ data class FocusSessionState (
       val active = pigeonVar_list[0] as Boolean
       val durationMinutes = pigeonVar_list[1] as Long
       val remainingSeconds = pigeonVar_list[2] as Long
-      return FocusSessionState(active, durationMinutes, remainingSeconds)
+      val locked = pigeonVar_list[3] as Boolean
+      return FocusSessionState(active, durationMinutes, remainingSeconds, locked)
     }
   }
   fun toList(): List<Any?> {
@@ -399,6 +401,7 @@ data class FocusSessionState (
       active,
       durationMinutes,
       remainingSeconds,
+      locked,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -586,7 +589,7 @@ interface StudyHelperHostApi {
   fun getThemeMode(): AppThemeMode
   fun setThemeMode(mode: AppThemeMode)
   fun getFocusSessionState(): FocusSessionState
-  fun startFocusSession(durationMinutes: Long)
+  fun startFocusSession(durationMinutes: Long, locked: Boolean)
   fun stopFocusSession()
   fun getOvernightConfig(): OvernightConfig
   fun setOvernightConfig(enabled: Boolean, startHour: Long, startMinute: Long, endHour: Long, endMinute: Long)
@@ -828,8 +831,9 @@ interface StudyHelperHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val durationMinutesArg = args[0] as Long
+            val lockedArg = args[1] as Boolean
             val wrapped: List<Any?> = try {
-              api.startFocusSession(durationMinutesArg)
+              api.startFocusSession(durationMinutesArg, lockedArg)
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)

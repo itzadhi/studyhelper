@@ -65,10 +65,11 @@ class BlockOverlayManager(
             }
             if (!canDraw()) return@post
 
+            val bgHex = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "#D6060608" else "#F5060608"
             val root = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setBackgroundColor(Color.parseColor("#E60A0A0D"))
+                setBackgroundColor(Color.parseColor(bgHex))
                 setPadding(72, 84, 72, 84)
             }
 
@@ -174,14 +175,27 @@ class BlockOverlayManager(
                 WindowManager.LayoutParams.TYPE_PHONE
             }
 
+            val flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
+                WindowManager.LayoutParams.FLAG_DIM_BEHIND or
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+                } else {
+                    0
+                }
+
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
                 layoutType,
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                    WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+                flags,
                 PixelFormat.TRANSLUCENT,
-            )
+            ).apply {
+                dimAmount = 0.78f
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    blurBehindRadius = 56
+                }
+            }
 
             try {
                 pauseBackgroundMedia()

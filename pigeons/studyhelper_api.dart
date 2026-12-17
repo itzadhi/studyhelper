@@ -130,11 +130,13 @@ class FocusSessionState {
     required this.active,
     required this.durationMinutes,
     required this.remainingSeconds,
+    required this.locked,
   });
 
   final bool active;
   final int durationMinutes;
   final int remainingSeconds;
+  final bool locked;
 }
 
 class OvernightConfig {
@@ -179,7 +181,7 @@ abstract class StudyHelperHostApi {
   void setThemeMode(AppThemeMode mode);
 
   FocusSessionState getFocusSessionState();
-  void startFocusSession(int durationMinutes);
+  void startFocusSession(int durationMinutes, bool locked);
   void stopFocusSession();
 
   OvernightConfig getOvernightConfig();

@@ -130,10 +130,11 @@ class _GoldenFakeApi extends StudyHelperHostApi {
     active: false,
     durationMinutes: 25,
     remainingSeconds: 0,
+    locked: false,
   );
 
   @override
-  Future<void> startFocusSession(int durationMinutes) async {}
+  Future<void> startFocusSession(int durationMinutes, bool locked) async {}
 
   @override
   Future<void> stopFocusSession() async {}

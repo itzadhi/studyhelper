@@ -20,26 +20,32 @@ class FocusSessionController extends AsyncNotifier<FocusSessionState> {
     return initial;
   }
 
-  Future<void> start(int durationMinutes) async {
-    await ref.read(hostApiProvider).startFocusSession(durationMinutes);
+  Future<void> start(int durationMinutes, {bool locked = false}) async {
+    await ref.read(hostApiProvider).startFocusSession(durationMinutes, locked);
     final updated = FocusSessionState(
       active: true,
       durationMinutes: durationMinutes,
       remainingSeconds: durationMinutes * 60,
+      locked: locked,
     );
     state = AsyncData(updated);
     _syncTicker(updated);
   }
 
   Future<void> stop() async {
+    final current = state.valueOrNull;
+    if (current != null && current.locked && current.active) {
+      return;
+    }
     await ref.read(hostApiProvider).stopFocusSession();
     _ticker?.cancel();
-    final currentDuration = state.valueOrNull?.durationMinutes ?? 25;
+    final currentDuration = current?.durationMinutes ?? 25;
     state = AsyncData(
       FocusSessionState(
         active: false,
         durationMinutes: currentDuration,
         remainingSeconds: 0,
+        locked: false,
       ),
     );
   }
@@ -62,6 +68,7 @@ class FocusSessionController extends AsyncNotifier<FocusSessionState> {
             active: false,
             durationMinutes: latest.durationMinutes,
             remainingSeconds: 0,
+            locked: false,
           ),
         );
       } else {
@@ -70,6 +77,7 @@ class FocusSessionController extends AsyncNotifier<FocusSessionState> {
             active: true,
             durationMinutes: latest.durationMinutes,
             remainingSeconds: nextSec,
+            locked: latest.locked,
           ),
         );
       }
@@ -78,7 +86,11 @@ class FocusSessionController extends AsyncNotifier<FocusSessionState> {
 }
 
 String formatCountdownMmSs(int totalSeconds) {
-  final mins = totalSeconds ~/ 60;
+  final hours = totalSeconds ~/ 3600;
+  final mins = (totalSeconds % 3600) ~/ 60;
   final secs = totalSeconds % 60;
+  if (hours > 0) {
+    return '$hours:${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
   return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
 }

@@ -455,6 +455,7 @@ class FocusSessionState {
     required this.active,
     required this.durationMinutes,
     required this.remainingSeconds,
+    required this.locked,
   });
 
   bool active;
@@ -463,8 +464,10 @@ class FocusSessionState {
 
   int remainingSeconds;
 
+  bool locked;
+
   List<Object?> _toList() {
-    return <Object?>[active, durationMinutes, remainingSeconds];
+    return <Object?>[active, durationMinutes, remainingSeconds, locked];
   }
 
   Object encode() {
@@ -477,6 +480,7 @@ class FocusSessionState {
       active: result[0]! as bool,
       durationMinutes: result[1]! as int,
       remainingSeconds: result[2]! as int,
+      locked: result[3]! as bool,
     );
   }
 
@@ -1039,7 +1043,7 @@ class StudyHelperHostApi {
     }
   }
 
-  Future<void> startFocusSession(int durationMinutes) async {
+  Future<void> startFocusSession(int durationMinutes, bool locked) async {
     final String pigeonVar_channelName =
         'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.startFocusSession$pigeonVar_messageChannelSuffix';
     final BasicMessageChannel<Object?> pigeonVar_channel =
@@ -1049,7 +1053,7 @@ class StudyHelperHostApi {
           binaryMessenger: pigeonVar_binaryMessenger,
         );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[durationMinutes],
+      <Object?>[durationMinutes, locked],
     );
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;

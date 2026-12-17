@@ -20,6 +20,7 @@ class FocusSessionScreen extends ConsumerStatefulWidget {
 class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
   static const _presets = [5, 10, 15, 25, 45, 60, 90, 120, 240, 480];
   int _selectedMinutes = 25;
+  bool _strictLock = false;
 
   @override
   Widget build(BuildContext context) {
@@ -203,51 +204,104 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Material(
+                    color: colors.bgSurface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.card),
+                      side: BorderSide(color: colors.borderSubtle),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: SwitchListTile(
+                      secondary: Icon(
+                        Icons.lock_outline_rounded,
+                        color: colors.textPrimary,
+                      ),
+                      title: const Text("Lock Session (Can't end early)"),
+                      subtitle: Text(
+                        'Once started, this session runs until the timer finishes',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      value: _strictLock,
+                      onChanged: (v) => setState(() => _strictLock = v),
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.xxl),
                 ],
-                FilledButton(
-                  onPressed: () async {
-                    if (isActive) {
-                      await ref.read(focusSessionProvider.notifier).stop();
-                    } else {
-                      await ref
-                          .read(focusSessionProvider.notifier)
-                          .start(_selectedMinutes);
-                    }
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            isActive
-                                ? 'Focus session ended.'
-                                : 'Focus session started for ${formatMinutesLabel(_selectedMinutes)}.',
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: isActive
-                        ? colors.accentBlush
-                        : colors.accentLavender,
-                    foregroundColor: colors.onAccent,
+                if (isActive && (focusState?.locked ?? false))
+                  Container(
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.lg,
                     ),
-                    shape: RoundedRectangleBorder(
+                    decoration: BoxDecoration(
+                      color: colors.bgSurfaceAlt,
                       borderRadius: BorderRadius.circular(AppRadii.pill),
+                      border: Border.all(color: colors.borderSubtle),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.lock_rounded,
+                          size: 18,
+                          color: colors.accentLavender,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          'Strict Lock active — cannot end early',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  FilledButton(
+                    onPressed: () async {
+                      if (isActive) {
+                        await ref.read(focusSessionProvider.notifier).stop();
+                      } else {
+                        await ref
+                            .read(focusSessionProvider.notifier)
+                            .start(_selectedMinutes, locked: _strictLock);
+                      }
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              isActive
+                                  ? 'Focus session ended.'
+                                  : 'Focus session started for ${formatMinutesLabel(_selectedMinutes)}.',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: isActive
+                          ? colors.accentBlush
+                          : colors.accentLavender,
+                      foregroundColor: colors.onAccent,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.lg,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                      ),
+                    ),
+                    child: Text(
+                      isActive
+                          ? 'End Focus Session'
+                          : 'Start ${formatMinutesLabel(_selectedMinutes)} Focus',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    isActive
-                        ? 'End Focus Session'
-                        : 'Start ${formatMinutesLabel(_selectedMinutes)} Focus',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
               ],
             ),
           ),

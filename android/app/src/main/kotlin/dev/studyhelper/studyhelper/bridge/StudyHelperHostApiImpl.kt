@@ -144,15 +144,21 @@ class StudyHelperHostApiImpl(
             active = remaining > 0L,
             durationMinutes = state.durationMinutes.toLong(),
             remainingSeconds = remaining,
+            locked = state.locked,
         )
     }
 
-    override fun startFocusSession(durationMinutes: Long) {
-        dbHelper.startFocusSession(durationMinutes.toInt())
+    override fun startFocusSession(durationMinutes: Long, locked: Boolean) {
+        dbHelper.startFocusSession(durationMinutes.toInt(), locked)
         EngineForegroundService.sync(activity)
     }
 
     override fun stopFocusSession() {
+        val current = dbHelper.getFocusState()
+        if (current.locked && current.isActive()) {
+            Log.w(TAG, "Refused to stop locked Focus Session early")
+            return
+        }
         dbHelper.stopFocusSession()
         EngineForegroundService.sync(activity)
     }

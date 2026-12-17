@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:studyhelper/core/l10n/app_strings.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
+import 'package:studyhelper/features/goals/application/daily_goal_controller.dart';
 import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
 import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
 import 'package:studyhelper/features/stats/presentation/stats_tab.dart';
@@ -124,30 +126,31 @@ class _DailyCheckInBody extends ConsumerWidget {
                 ),
               ],
             ),
-            eyebrow: 'Hi, there',
+            eyebrow: AppStrings.of(ref).greeting,
             heading: Text.rich(
               TextSpan(
                 style: Theme.of(context).textTheme.headlineMedium
                     ?.copyWith(fontSize: 30),
-                children: const [
-                  TextSpan(text: 'What is your\n'),
+                children: [
+                  TextSpan(text: AppStrings.of(ref).goalPromptLine1),
                   TextSpan(
-                    text: 'goal for today?',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    text: AppStrings.of(ref).goalPromptLine2,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
             ),
-            bottomChild: GoalBar(
-              label: 'Choose a goal',
-              tintColor: colors.bgCanvas.withValues(alpha: 0.25),
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Daily check-in goal picker arrives in Milestone 7.',
-                    ),
-                  ),
+            bottomChild: Consumer(
+              builder: (context, ref, _) {
+                final goal = ref.watch(dailyGoalProvider);
+                final strings = AppStrings.of(ref);
+                final label = goal.goalText == null
+                    ? strings.chooseGoal
+                    : (goal.completed ? '✓ ${goal.goalText}' : goal.goalText!);
+                return GoalBar(
+                  label: label,
+                  tintColor: colors.bgCanvas.withValues(alpha: 0.25),
+                  onTap: () => _showGoalPickerSheet(context, ref),
                 );
               },
             ),
@@ -204,9 +207,96 @@ class _DailyCheckInBody extends ConsumerWidget {
     );
   }
 
-  void _showComingSoon(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+  Future<void> _showGoalPickerSheet(BuildContext context, WidgetRef ref) async {
+    final colors = context.appColors;
+    final current = ref.read(dailyGoalProvider);
+    final customCtrl = TextEditingController(text: current.goalText ?? '');
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: colors.bgSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadii.card),
+        ),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.xl + MediaQuery.viewInsetsOf(ctx).bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Daily Check-in Goal',
+                style: Theme.of(ctx).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: DailyGoalController.presets.map((preset) {
+                  return ActionChip(
+                    label: Text(preset),
+                    onPressed: () {
+                      ref.read(dailyGoalProvider.notifier).setGoal(preset);
+                      Navigator.pop(ctx);
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TextField(
+                controller: customCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Or write your own goal',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  if (current.goalText != null) ...[
+                    OutlinedButton(
+                      onPressed: () {
+                        ref.read(dailyGoalProvider.notifier).toggleCompleted();
+                        Navigator.pop(ctx);
+                      },
+                      child: Text(
+                        current.completed ? 'Mark Undone' : 'Mark Done ✓',
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                  ],
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () {
+                        ref
+                            .read(dailyGoalProvider.notifier)
+                            .setGoal(customCtrl.text);
+                        Navigator.pop(ctx);
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: colors.accentSky,
+                        foregroundColor: colors.onAccent,
+                      ),
+                      child: const Text('Save Goal'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 

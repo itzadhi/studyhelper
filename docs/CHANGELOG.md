@@ -72,3 +72,9 @@ All notable changes to StudyHelper will be documented in this file.
 - Implemented `PrivilegedBackend` abstraction (`BuiltInBackend`, `ExternalShizukuBackend` via `dev.rikka.shizuku:api:13.1.5`, `NoBackend`), `EnhancedLockdownPolicy` (`BuildConfig.DEV_MODE` safety), and `EngineDatabaseHelper` v7 audit log + pre-lockdown settings backup/restore.
 - Built isolated `studyhelper-link` companion APK (`companion/`, `dev.studyhelper.link`) using `libadb-android` (`127.0.0.1` loopback-only Wireless Debugging pairing + notification reply + boot auto-start) and `scripts/start-shell-server.sh`.
 - Built **Enhanced Protection** screen (`/protection/enhanced`), documented `THIRD_PARTY.md`, `NOTICE`, `docs/SHELL_SERVICE.md`, `docs/SHELL_SERVICE_TEST.md`, `docs/PERMISSIONS.md`, and `docs/DECISIONS.md` (ADR-007), and added CI loopback checks.
+
+### Milestones 7 & 11 — Daily Check-in Goals, `en`/`ta` Localization, Local Backup & F-Droid Readiness
+- Wired `GoalBar` on `HomeScreen` to `DailyGoalController` + `GoalPickerSheet` (preset goals, custom goal text, and completion toggle).
+- Added `AppStrings` (`en` and `ta`) + Language switcher in `SettingsTab`.
+- Added `BackupService` for local-only JSON export/import in `SettingsTab` (zero cloud/network).
+- Audited all 10 areas in `docs/ROADMAP.md` and added F-Droid metadata (`fastlane/metadata/android/en-US/`).

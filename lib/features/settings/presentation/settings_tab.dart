@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
+import 'package:studyhelper/core/l10n/app_strings.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
+import 'package:studyhelper/features/goals/application/daily_goal_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
-import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
+import 'package:studyhelper/features/settings/application/backup_service.dart';
 
 class SettingsTab extends ConsumerWidget {
   const SettingsTab({super.key});
@@ -19,6 +23,8 @@ class SettingsTab extends ConsumerWidget {
     final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
     final monitoredCount = ref.watch(monitoredAppsProvider).length;
     final protection = ref.watch(protectionStateProvider).valueOrNull;
+    final locale = ref.watch(localeProvider);
+    final strings = AppStrings(locale);
 
     return CustomScrollView(
       slivers: [
@@ -158,6 +164,27 @@ class SettingsTab extends ConsumerWidget {
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
+                    icon: Icons.translate_rounded,
+                    title: strings.languageLabel,
+                    trailingText: locale == AppLocale.ta ? 'தமிழ்' : 'English',
+                    colors: colors,
+                    onTap: () {
+                      final next = locale == AppLocale.en
+                          ? AppLocale.ta
+                          : AppLocale.en;
+                      ref.read(localeProvider.notifier).setLocale(next);
+                    },
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
+                  _SettingsRow(
+                    icon: Icons.save_alt_rounded,
+                    title: strings.backupLabel,
+                    trailingText: 'JSON',
+                    colors: colors,
+                    onTap: () => _showBackupDialog(context, ref),
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
+                  _SettingsRow(
                     icon: Icons.battery_saver_rounded,
                     title: 'OEM Battery & Autostart',
                     trailingText: 'System',
@@ -171,6 +198,101 @@ class SettingsTab extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _showBackupDialog(BuildContext context, WidgetRef ref) async {
+    final colors = context.appColors;
+    final api = ref.read(hostApiProvider);
+    final jsonText = await BackupService.exportToJson(
+      api: api,
+      themeMode: ref.read(themeModeProvider),
+      localeCode: ref.read(localeProvider).name,
+      dailyGoal: ref.read(dailyGoalProvider).goalText,
+    );
+    final importCtrl = TextEditingController();
+    if (!context.mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: colors.bgSurface,
+        title: const Text('Local Backup & Restore'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Export your settings as local JSON (zero cloud), or paste JSON below to restore.',
+              ),
+              const SizedBox(height: AppSpacing.md),
+              FilledButton(
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: jsonText));
+                  final path = await BackupService.trySaveToDownloads(jsonText);
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          path != null
+                              ? 'Saved to $path & copied'
+                              : 'Backup JSON copied to clipboard',
+                        ),
+                      ),
+                    );
+                  }
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: colors.accentLavender,
+                  foregroundColor: colors.onAccent,
+                ),
+                child: const Text('Export Local JSON'),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TextField(
+                controller: importCtrl,
+                maxLines: 4,
+                decoration: const InputDecoration(
+                  labelText: 'Paste Backup JSON to Restore',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Close'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              try {
+                await BackupService.importFromJson(
+                  jsonContent: importCtrl.text,
+                  api: api,
+                );
+                ref.invalidate(monitoredAppsProvider);
+                ref.invalidate(antiDoomConfigProvider);
+                if (ctx.mounted) {
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Backup restored locally')),
+                  );
+                }
+              } catch (e) {
+                if (ctx.mounted) {
+                  ScaffoldMessenger.of(
+                    ctx,
+                  ).showSnackBar(SnackBar(content: Text('Invalid JSON: $e')));
+                }
+              }
+            },
+            child: const Text('Restore'),
+          ),
+        ],
+      ),
     );
   }
 }

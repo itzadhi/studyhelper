@@ -1,0 +1,10 @@
+StudyHelper is a free, open-source, 100% offline digital wellbeing app and app blocker with zero accounts, zero telemetry, zero ads, and no INTERNET permission in the main app.
+
+Features:
+- Anti-Doom Scrolling: consecutive-use limit followed by a forced cooldown
+- Block All Apps Now: timed focus sessions with an essential emergency whitelist
+- Overnight Block: scheduled sleep hours with a Night Streak counter
+- Daily Check-in Goals & Time Detoxed area charts (UsageEvents)
+- Native instant block overlay with breathing prompts and offline quotes
+- 30-Day Cooling-Off Protection & optional built-in privileged shell service (with isolated loopback-only StudyHelper Link companion)
+- Dark "Study" theme & Light pastel theme, English and Tamil support, local JSON backup

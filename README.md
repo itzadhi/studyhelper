@@ -23,11 +23,11 @@ StudyHelper helps you break doomscrolling habits with consecutive-use cooldowns,
 - [x] **Milestone 4:** Anti-Doom Scrolling (Consecutive-use limit → forced cooldown)
 - [x] **Milestone 5:** Block All Apps Now (Timed focus session + emergency whitelist)
 - [x] **Milestone 6:** Overnight Block + Night Streak Counter
-- [ ] **Milestone 7:** Daily Check-in & Goal System
+- [x] **Milestone 7:** Daily Check-in & Goal System
 - [x] **Milestone 8:** "Time Detoxed" Stats & Area Charts
 - [x] **Milestone 9:** Native Block Overlay (Countdown, breathing prompt, quotes, no easy dismiss)
 - [x] **Milestone 10:** Friction Guard (Settings guard, 30-day cooling-off unlock, trusted clock, Keystore PIN)
-- [ ] **Milestone 11:** Settings, Dark/Light Themes, Local Backup/Export, Localization (`en`, `ta`)
+- [x] **Milestone 11:** Settings, Dark/Light Themes, Local Backup/Export, Localization (`en`, `ta`)
 
 ## Tech Stack
 

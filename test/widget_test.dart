@@ -679,4 +679,41 @@ void main() {
       ProtectionLevel.protected,
     );
   });
+
+  testWidgets('Daily check-in goal picker updates Home GoalBar', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: const StudyHelperApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Continue to StudyHelper'), 200);
+    await tester.ensureVisible(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Choose a goal'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Study 2h uninterrupted'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Study 2h uninterrupted'), findsOneWidget);
+  });
 }

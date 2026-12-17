@@ -429,7 +429,7 @@ void main() {
     await tester.tap(find.text('Block All Apps\nNow'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Always Whitelisted'), findsOneWidget);
+    expect(find.text('Focus Duration'), findsOneWidget);
     await tester.ensureVisible(find.text('Start 25 min Focus'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start 25 min Focus'));

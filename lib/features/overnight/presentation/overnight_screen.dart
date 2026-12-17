@@ -100,48 +100,68 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
             ),
             sliver: SliverList.list(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  decoration: BoxDecoration(
-                    color: colors.cardLavender,
-                    borderRadius: BorderRadius.circular(AppRadii.card),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Current Streak',
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    color: colors.textPrimary.withValues(
-                                      alpha: 0.8,
-                                    ),
-                                  ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              '$streak Night Streak',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w800,
-                                color: colors.textPrimary,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ],
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadii.card),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: colors.cardLavender,
+                      borderRadius: BorderRadius.circular(AppRadii.card),
+                    ),
+                    child: Stack(
+                      children: [
+                        DoodleBackground(
+                          kind: DoodleKind.cloud,
+                          size: 108,
+                          left: -12,
+                          bottom: -20,
+                          opacity:
+                              Theme.of(context).brightness == Brightness.dark
+                              ? 0.35
+                              : 0.38,
                         ),
-                      ),
-                      Icon(
-                        Icons.nights_stay_rounded,
-                        size: 38,
-                        color: colors.textPrimary,
-                      ),
-                    ],
+                        Padding(
+                          padding: const EdgeInsets.all(AppSpacing.xl),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Current Streak',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: colors.textPrimary
+                                                .withValues(alpha: 0.8),
+                                          ),
+                                    ),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Text(
+                                      '$streak Night Streak',
+                                      style: TextStyle(
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.w800,
+                                        color: colors.textPrimary,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.nights_stay_rounded,
+                                size: 38,
+                                color: colors.textPrimary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),

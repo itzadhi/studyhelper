@@ -149,22 +149,6 @@ class SettingsTab extends ConsumerWidget {
                     onTap: () =>
                         ref.read(hostApiProvider).openOemBatterySettings(),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
-                  _SettingsRow(
-                    icon: Icons.lock_outline_rounded,
-                    title: 'Offline Privacy',
-                    trailingText: '100% local',
-                    colors: colors,
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Zero INTERNET permission. Accessibility reads foreground package names only.',
-                          ),
-                        ),
-                      );
-                    },
-                  ),
                 ],
               ),
             ],

@@ -8,6 +8,7 @@ import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/stat_card.dart';
+import 'package:studyhelper/shared/widgets/tick_slider.dart';
 
 class CooldownScreen extends ConsumerStatefulWidget {
   const CooldownScreen({super.key});
@@ -140,7 +141,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                           : 'Custom Block Duration',
                       initialMinutes: activeMinutes,
                       minMinutes: 1,
-                      maxMinutes: 720,
+                      maxMinutes: 1440,
                     );
                     if (custom != null) {
                       setState(() {
@@ -182,7 +183,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                _RulerTickSlider(
+                RulerTickSlider(
                   count: _presets.length,
                   selectedIndex: sliderIndex,
                   thumbColor: _editingUsage

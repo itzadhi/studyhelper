@@ -7,6 +7,8 @@ import 'package:studyhelper/shared/widgets/custom_minutes_dialog.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
+import 'package:studyhelper/shared/widgets/stat_card.dart';
+import 'package:studyhelper/shared/widgets/tick_slider.dart';
 
 class FocusSessionScreen extends ConsumerStatefulWidget {
   const FocusSessionScreen({super.key});
@@ -16,7 +18,7 @@ class FocusSessionScreen extends ConsumerStatefulWidget {
 }
 
 class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
-  static const _durations = [15, 25, 45, 60, 90, 120];
+  static const _presets = [5, 10, 15, 25, 45, 60, 90, 120, 240, 480];
   int _selectedMinutes = 25;
 
   @override
@@ -25,6 +27,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
     final focusAsync = ref.watch(focusSessionProvider);
     final focusState = focusAsync.valueOrNull;
     final isActive = focusState?.active ?? false;
+    final sliderIndex = _nearestPresetIndex(_selectedMinutes);
 
     return Scaffold(
       body: CustomScrollView(
@@ -91,123 +94,117 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
             sliver: SliverList.list(
               children: [
                 if (isActive && focusState != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.xxl),
-                    decoration: BoxDecoration(
-                      color: colors.bgSurface,
-                      borderRadius: BorderRadius.circular(AppRadii.card),
-                      border: Border.all(
-                        color: colors.accentPeriwinkle,
-                        width: 2,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadii.card),
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpacing.xxl),
+                      decoration: BoxDecoration(
+                        color: colors.bgSurface,
+                        borderRadius: BorderRadius.circular(AppRadii.card),
+                        border: Border.all(
+                          color: colors.accentPeriwinkle,
+                          width: 2,
+                        ),
+                      ),
+                      child: Stack(
+                        children: [
+                          DoodleBackground(
+                            kind: DoodleKind.bunnyMushroom,
+                            size: 110,
+                            left: -18,
+                            bottom: -24,
+                            opacity: 0.25,
+                          ),
+                          Center(
+                            child: Column(
+                              children: [
+                                Text(
+                                  'FOCUS SESSION RUNNING',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.1,
+                                    color: colors.accentPeriwinkle,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.md),
+                                Text(
+                                  formatCountdownMmSs(
+                                    focusState.remainingSeconds,
+                                  ),
+                                  style: TextStyle(
+                                    fontSize: 44,
+                                    fontWeight: FontWeight.w800,
+                                    color: colors.textPrimary,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: Column(
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                ] else ...[
+                  StatCard(
+                    label: 'Focus Duration',
+                    value: formatMinutesLabel(_selectedMinutes),
+                    accentColor: colors.accentPeriwinkle,
+                    selected: true,
+                    onTap: () => _pickCustom(context),
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  GestureDetector(
+                    onTap: () => _pickCustom(context),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'FOCUS SESSION RUNNING',
+                          formatMinutesLabel(_selectedMinutes),
                           style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.1,
-                            color: colors.accentPeriwinkle,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          formatCountdownMmSs(focusState.remainingSeconds),
-                          style: TextStyle(
-                            fontSize: 44,
+                            fontSize: 30,
                             fontWeight: FontWeight.w800,
                             color: colors.textPrimary,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          'Only essential apps are accessible',
-                          style: Theme.of(context).textTheme.bodyMedium,
+                        const SizedBox(width: AppSpacing.xs),
+                        Icon(
+                          Icons.edit_rounded,
+                          size: 16,
+                          color: colors.textSecondary,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                ] else ...[
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Choose Duration',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      for (final mins in _durations)
-                        ChoiceChip(
-                          label: Text('$mins min'),
-                          selected: _selectedMinutes == mins,
-                          onSelected: (_) =>
-                              setState(() => _selectedMinutes = mins),
-                        ),
-                      ActionChip(
-                        avatar: const Icon(Icons.edit_rounded, size: 15),
-                        label: Text(
-                          _durations.contains(_selectedMinutes)
-                              ? 'Custom'
-                              : formatMinutesLabel(_selectedMinutes),
-                        ),
-                        onPressed: () async {
-                          final custom = await showCustomMinutesDialog(
-                            context: context,
-                            title: 'Custom Focus Duration',
-                            initialMinutes: _selectedMinutes,
-                            minMinutes: 1,
-                            maxMinutes: 720,
-                          );
-                          if (custom != null) {
-                            setState(() => _selectedMinutes = custom);
-                          }
-                        },
-                      ),
-                    ],
+                    'of distraction-free focus (tap number for custom hr/min)',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.xl),
+                  RulerTickSlider(
+                    count: _presets.length,
+                    selectedIndex: sliderIndex,
+                    thumbColor: colors.accentPeriwinkle,
+                    ringColor: colors.bgSurface,
+                    tickColor: colors.textSecondary.withValues(alpha: 0.45),
+                    onChanged: (idx) =>
+                        setState(() => _selectedMinutes = _presets[idx]),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    'Distracting apps will be blocked for ${formatMinutesLabel(_selectedMinutes)}.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
                 ],
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(
-                    color: colors.bgSurface,
-                    borderRadius: BorderRadius.circular(AppRadii.card),
-                    border: Border.all(color: colors.borderSubtle),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.verified_user_outlined,
-                        color: colors.accentMint,
-                        size: 22,
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Always Whitelisted',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              'Phone dialer, Messages, Maps, and Emergency calls stay accessible so you are never stranded.',
-                              style: Theme.of(context).textTheme.bodyMedium,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xxl),
                 FilledButton(
                   onPressed: () async {
                     if (isActive) {
@@ -223,7 +220,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                           content: Text(
                             isActive
                                 ? 'Focus session ended.'
-                                : 'Focus session started for $_selectedMinutes min.',
+                                : 'Focus session started for ${formatMinutesLabel(_selectedMinutes)}.',
                           ),
                         ),
                       );
@@ -257,5 +254,31 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _pickCustom(BuildContext context) async {
+    final custom = await showCustomMinutesDialog(
+      context: context,
+      title: 'Custom Focus Duration',
+      initialMinutes: _selectedMinutes,
+      minMinutes: 1,
+      maxMinutes: 1440,
+    );
+    if (custom != null) {
+      setState(() => _selectedMinutes = custom);
+    }
+  }
+
+  int _nearestPresetIndex(int minutes) {
+    var bestIdx = 0;
+    var bestDiff = (minutes - _presets[0]).abs();
+    for (var i = 1; i < _presets.length; i++) {
+      final diff = (minutes - _presets[i]).abs();
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
   }
 }

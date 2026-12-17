@@ -107,30 +107,30 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color navInactiveBg;
   final Color navInactiveFg;
 
-  /// Cool tinted-glass dark palette — deep obsidian-indigo with translucent surfaces.
+  /// Translucent tinted black-glass dark palette.
   static const dark = AppColors(
-    bgCanvas: Color(0xFF0D0F17),
-    bgSurface: Color(0xFF171B2A),
-    bgSurfaceAlt: Color(0xFF21263B),
-    textPrimary: Color(0xFFF1F3F9),
-    textSecondary: Color(0xFFA0A8C0),
-    borderSubtle: Color(0xFF2D344E),
-    cardLavender: Color(0xFF2E264D),
-    cardSky: Color(0xFF193247),
-    cardPink: Color(0xFF452436),
-    cardPeriwinkle: Color(0xFF232C52),
-    accentLavender: Color(0xFFC4B5FD),
-    accentSky: Color(0xFF7DD3FC),
-    accentBlush: Color(0xFFF9A8D4),
-    accentPeriwinkle: Color(0xFFA5B4FC),
-    accentMint: Color(0xFF86EFAC),
-    onAccent: Color(0xFF121024),
-    circleButtonBg: Color(0xFFF1F3F9),
-    circleButtonFg: Color(0xFF0D0F17),
-    navBg: Color(0xFF1D2235),
-    navBorder: Color(0xFF343C5C),
-    navInactiveBg: Color(0xFF262C44),
-    navInactiveFg: Color(0xFFA0A8C0),
+    bgCanvas: Color(0xFF0A0A0D),
+    bgSurface: Color(0xFF141418),
+    bgSurfaceAlt: Color(0xFF1D1D24),
+    textPrimary: Color(0xFFF3F3F7),
+    textSecondary: Color(0xFFA2A2B0),
+    borderSubtle: Color(0xFF2A2A34),
+    cardLavender: Color(0xFF231C33),
+    cardSky: Color(0xFF162734),
+    cardPink: Color(0xFF301B25),
+    cardPeriwinkle: Color(0xFF1B2138),
+    accentLavender: Color(0xFFCBB6F8),
+    accentSky: Color(0xFF8CD3F5),
+    accentBlush: Color(0xFFF5B0C7),
+    accentPeriwinkle: Color(0xFFB3BDF7),
+    accentMint: Color(0xFF8CE6B0),
+    onAccent: Color(0xFF100E18),
+    circleButtonBg: Color(0xFFF3F3F7),
+    circleButtonFg: Color(0xFF0A0A0D),
+    navBg: Color(0xFF16161C),
+    navBorder: Color(0xFF2E2E3A),
+    navInactiveBg: Color(0xFF22222B),
+    navInactiveFg: Color(0xFFA2A2B0),
   );
 
   /// Reference-matched pastel Light palette.

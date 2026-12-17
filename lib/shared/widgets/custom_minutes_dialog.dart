@@ -7,7 +7,7 @@ Future<int?> showCustomMinutesDialog({
   required String title,
   required int initialMinutes,
   int minMinutes = 1,
-  int maxMinutes = 720,
+  int maxMinutes = 1440,
 }) async {
   final hoursCtrl = TextEditingController(
     text: (initialMinutes ~/ 60).toString(),

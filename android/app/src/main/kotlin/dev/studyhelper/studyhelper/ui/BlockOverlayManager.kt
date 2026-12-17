@@ -1,7 +1,9 @@
 package dev.studyhelper.studyhelper.ui
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -62,8 +64,14 @@ class BlockOverlayManager(
             val root = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setBackgroundColor(Color.parseColor("#14100F"))
-                setPadding(72, 96, 72, 96)
+                setBackgroundColor(Color.parseColor("#E60A0A0D"))
+                setPadding(72, 84, 72, 84)
+            }
+
+            val doodle = _BlockDoodleView(context).apply {
+                layoutParams = LinearLayout.LayoutParams(220, 220).apply {
+                    bottomMargin = 20
+                }
             }
 
             val badge = TextView(context).apply {
@@ -143,6 +151,7 @@ class BlockOverlayManager(
                 }
             }
 
+            root.addView(doodle)
             root.addView(badge)
             root.addView(title)
             root.addView(sub)
@@ -216,5 +225,39 @@ class BlockOverlayManager(
 
     companion object {
         private const val TAG = "StudyHelperEngine"
+    }
+
+    private class _BlockDoodleView(context: Context) : View(context) {
+        private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#231C33")
+            style = Paint.Style.FILL
+        }
+        private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#CBB6F8")
+            style = Paint.Style.STROKE
+            strokeWidth = 6f
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        private val eyePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#F3F3F7")
+            style = Paint.Style.FILL
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            val cx = width / 2f
+            val cy = height / 2f
+            val r = minOf(width, height) * 0.34f
+            canvas.drawCircle(cx, cy, r, bodyPaint)
+            canvas.drawCircle(cx, cy, r, strokePaint)
+            // Calm closed eyes & smile
+            canvas.drawArc(cx - r * 0.45f, cy - r * 0.12f, cx - r * 0.12f, cy + r * 0.12f, 15f, 150f, false, strokePaint)
+            canvas.drawArc(cx + r * 0.12f, cy - r * 0.12f, cx + r * 0.45f, cy + r * 0.12f, 15f, 150f, false, strokePaint)
+            canvas.drawArc(cx - r * 0.22f, cy + r * 0.18f, cx + r * 0.22f, cy + r * 0.42f, 15f, 150f, false, strokePaint)
+            // Sparkles around doodle
+            canvas.drawCircle(cx - r * 1.15f, cy - r * 0.85f, 5f, eyePaint)
+            canvas.drawCircle(cx + r * 1.15f, cy - r * 0.65f, 4f, eyePaint)
+        }
     }
 }

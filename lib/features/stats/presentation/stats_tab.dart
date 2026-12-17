@@ -3,18 +3,11 @@ import 'dart:async';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
-import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
-import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
-import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
-import 'package:studyhelper/features/home/presentation/home_screen.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
-import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
 import 'package:studyhelper/features/stats/application/usage_stats_controller.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
-import 'package:studyhelper/shared/widgets/block_card.dart';
 import 'package:studyhelper/shared/widgets/chart_card.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
 
@@ -64,63 +57,22 @@ class _StatsTabState extends ConsumerState<StatsTab>
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final statsAsync = ref.watch(usageStatsProvider);
-    final monitoredApps = ref.watch(monitoredAppsProvider);
-    final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
-    final antiDoomChip = (antiDoom != null && antiDoom.enabled)
-        ? '${antiDoom.usageMinutes}m → ${antiDoom.blockMinutes}m'
-        : '5m limit';
-    final focus = ref.watch(focusSessionProvider).valueOrNull;
-    final focusChip = (focus != null && focus.active)
-        ? formatCountdownMmSs(focus.remainingSeconds)
-        : null;
-    final overnight = ref.watch(overnightConfigProvider).valueOrNull;
-    final nightStreak = overnight?.nightStreak ?? 0;
 
     return CustomScrollView(
       slivers: [
         SliverPadding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.xl,
-            AppSpacing.md,
+            AppSpacing.lg,
             AppSpacing.xl,
             108 + MediaQuery.paddingOf(context).bottom,
           ),
           sliver: SliverList.list(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: BlockCard(
-                      title: 'Set Anti-Doom\nScrolling',
-                      cardColor: colors.cardPink,
-                      accentColor: colors.accentBlush,
-                      doodleKind: DoodleKind.flower,
-                      chipLabel: antiDoomChip,
-                      onTap: () => context.push('/cooldown'),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: BlockCard(
-                      title: 'Block All Apps\nNow',
-                      cardColor: colors.cardPeriwinkle,
-                      accentColor: colors.accentPeriwinkle,
-                      doodleKind: DoodleKind.bunnyMushroom,
-                      chipLabel: focusChip,
-                      onTap: () => context.push('/focus'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              StreakCard(
-                streakCount: nightStreak,
-                onTap: () => context.push('/overnight'),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppMonitoringRow(
-                monitoredApps: monitoredApps,
-                onAddTap: () => context.push('/apps'),
+              Text(
+                'Stats',
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.lg),
               statsAsync.when(
@@ -371,8 +323,8 @@ class _WeeklyBarCard extends StatelessWidget {
                         BarChartRodData(
                           toY: points[i].totalMinutes.toDouble(),
                           color: i == points.length - 1
-                              ? colors.accentBlush
-                              : colors.accentSky,
+                              ? colors.accentLavender
+                              : colors.accentLavender.withValues(alpha: 0.42),
                           width: 18,
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(8),

@@ -7,7 +7,9 @@ import 'package:studyhelper/features/onboarding/application/onboarding_controlle
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({super.key, this.isSettingsMode = false});
+
+  final bool isSettingsMode;
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -54,6 +56,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
               sliver: SliverList.list(
                 children: [
                   _TopBar(
+                    isSettingsMode: widget.isSettingsMode,
                     isDark: themeMode == ThemeMode.dark,
                     onToggleTheme: () {
                       ref
@@ -64,8 +67,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                     },
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  _HeroBanner(colors: colors),
-                  const SizedBox(height: AppSpacing.lg),
+                  if (!widget.isSettingsMode) ...[
+                    _HeroBanner(colors: colors),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
                   _PrivacyDisclosureCard(colors: colors),
                   const SizedBox(height: AppSpacing.xl),
                   statusAsync.when(
@@ -84,12 +89,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                       style: TextStyle(color: colors.accentBlush),
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  _ContinueSection(
-                    coreGranted: statusAsync.valueOrNull?.coreGranted ?? false,
-                    grantedCount: statusAsync.valueOrNull?.grantedCount ?? 0,
-                    onContinue: () => context.go('/home'),
-                  ),
+                  if (!widget.isSettingsMode) ...[
+                    const SizedBox(height: AppSpacing.xl),
+                    _ContinueSection(
+                      coreGranted:
+                          statusAsync.valueOrNull?.coreGranted ?? false,
+                      grantedCount: statusAsync.valueOrNull?.grantedCount ?? 0,
+                      onContinue: () => context.go('/home'),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -101,15 +109,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.isDark, required this.onToggleTheme});
+  const _TopBar({
+    required this.isSettingsMode,
+    required this.isDark,
+    required this.onToggleTheme,
+  });
 
+  final bool isSettingsMode;
   final bool isDark;
   final VoidCallback onToggleTheme;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final canPop = context.canPop();
+    final canPop = isSettingsMode || context.canPop();
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -124,7 +137,7 @@ class _TopBar extends StatelessWidget {
               const SizedBox(width: AppSpacing.xs),
             ],
             Text(
-              canPop ? 'Permissions' : 'StudyHelper',
+              isSettingsMode ? 'Permissions' : 'StudyHelper',
               style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.w500),
             ),

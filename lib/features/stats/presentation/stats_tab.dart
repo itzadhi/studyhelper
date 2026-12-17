@@ -190,6 +190,25 @@ class _WeeklyBarCard extends StatelessWidget {
             child: BarChart(
               BarChartData(
                 maxY: (maxMinutes * 1.15).toDouble(),
+                barTouchData: BarTouchData(
+                  touchTooltipData: BarTouchTooltipData(
+                    getTooltipColor: (_) => colors.bgSurfaceAlt,
+                    getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                      final mins = rod.toY.round();
+                      final h = mins ~/ 60;
+                      final m = mins % 60;
+                      final label = h > 0 ? '${h}h ${m}m' : '${m}m';
+                      return BarTooltipItem(
+                        '${points[groupIndex].dayLabel}: $label',
+                        TextStyle(
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12,
+                        ),
+                      );
+                    },
+                  ),
+                ),
                 gridData: const FlGridData(show: false),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
@@ -205,7 +224,11 @@ class _WeeklyBarCard extends StatelessWidget {
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
+                      interval: 1,
                       getTitlesWidget: (value, _) {
+                        if (value != value.roundToDouble()) {
+                          return const SizedBox.shrink();
+                        }
                         final idx = value.toInt();
                         if (idx < 0 || idx >= points.length) {
                           return const SizedBox.shrink();

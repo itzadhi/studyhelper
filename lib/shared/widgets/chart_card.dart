@@ -99,6 +99,27 @@ class ChartCard extends StatelessWidget {
                 maxX: (spots.length - 1).toDouble().clamp(1, 23),
                 minY: 0,
                 maxY: 4,
+                lineTouchData: LineTouchData(
+                  touchTooltipData: LineTouchTooltipData(
+                    getTooltipColor: (_) => colors.bgSurfaceAlt,
+                    getTooltipItems: (touchedSpots) {
+                      return touchedSpots.map((spot) {
+                        final mins = (spot.y * 60).round();
+                        final h = mins ~/ 60;
+                        final m = mins % 60;
+                        final label = h > 0 ? '${h}h ${m}m' : '${m}m';
+                        return LineTooltipItem(
+                          '${spot.x.toInt()}:00 • $label',
+                          TextStyle(
+                            color: colors.textPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        );
+                      }).toList();
+                    },
+                  ),
+                ),
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,

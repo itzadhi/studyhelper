@@ -33,6 +33,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             if (_tabIndex == 0)
               _DailyCheckInBody(
                 isDark: themeMode == ThemeMode.dark,
+                onOpenSettings: () => setState(() => _tabIndex = 2),
                 onToggleTheme: () {
                   ref
                       .read(themeModeProvider.notifier)
@@ -64,9 +65,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 class _DailyCheckInBody extends ConsumerWidget {
-  const _DailyCheckInBody({required this.isDark, required this.onToggleTheme});
+  const _DailyCheckInBody({
+    required this.isDark,
+    required this.onOpenSettings,
+    required this.onToggleTheme,
+  });
 
   final bool isDark;
+  final VoidCallback onOpenSettings;
   final VoidCallback onToggleTheme;
 
   @override
@@ -89,13 +95,13 @@ class _DailyCheckInBody extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton.filledTonal(
-                    tooltip: 'Permission Wizard',
+                    tooltip: 'Settings',
                     style: IconButton.styleFrom(
                       backgroundColor: colors.bgSurfaceAlt,
                       foregroundColor: colors.textPrimary,
                     ),
-                    onPressed: () => context.push('/onboarding'),
-                    icon: const Icon(Icons.verified_user_outlined, size: 20),
+                    onPressed: onOpenSettings,
+                    icon: const Icon(Icons.tune_rounded, size: 20),
                   ),
                   Text(
                     'Daily check in',

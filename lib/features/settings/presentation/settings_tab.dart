@@ -82,7 +82,7 @@ class SettingsTab extends ConsumerWidget {
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push('/onboarding'),
+                    onTap: () => context.push('/permissions'),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   ListTile(

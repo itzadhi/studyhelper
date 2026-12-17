@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import android.os.SystemClock
 
 /**
  * Lightweight native SQLite store for the Kotlin engine so monitoring/blocking
@@ -24,10 +25,31 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
             )
             """.trimIndent(),
         )
+        createEngineStateTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Future migrations will be added here.
+        if (oldVersion < 2) {
+            createEngineStateTable(db)
+        }
+    }
+
+    private fun createEngineStateTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_ENGINE_STATE (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                anti_doom_enabled INTEGER NOT NULL DEFAULT 0,
+                usage_minutes INTEGER NOT NULL DEFAULT 5,
+                block_minutes INTEGER NOT NULL DEFAULT 5,
+                cooldown_until_elapsed_ms INTEGER NOT NULL DEFAULT 0,
+                cooldown_package TEXT
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            "INSERT OR IGNORE INTO $TABLE_ENGINE_STATE (id) VALUES (1)",
+        )
     }
 
     fun getMonitoredPackages(): Set<String> {
@@ -85,9 +107,70 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         }
     }
 
+    data class AntiDoomState(
+        val enabled: Boolean,
+        val usageMinutes: Int,
+        val blockMinutes: Int,
+        val cooldownUntilElapsedMs: Long,
+        val cooldownPackage: String?,
+    ) {
+        fun cooldownRemainingSeconds(nowElapsedMs: Long = SystemClock.elapsedRealtime()): Long {
+            val remainingMs = cooldownUntilElapsedMs - nowElapsedMs
+            return if (remainingMs > 0L) (remainingMs + 999L) / 1000L else 0L
+        }
+    }
+
+    fun getAntiDoomState(): AntiDoomState {
+        readableDatabase.rawQuery(
+            """
+            SELECT anti_doom_enabled, usage_minutes, block_minutes,
+                   cooldown_until_elapsed_ms, cooldown_package
+            FROM $TABLE_ENGINE_STATE WHERE id = 1
+            """.trimIndent(),
+            null,
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                return AntiDoomState(
+                    enabled = cursor.getInt(0) == 1,
+                    usageMinutes = cursor.getInt(1).coerceAtLeast(1),
+                    blockMinutes = cursor.getInt(2).coerceAtLeast(1),
+                    cooldownUntilElapsedMs = cursor.getLong(3),
+                    cooldownPackage = cursor.getString(4),
+                )
+            }
+        }
+        return AntiDoomState(false, 5, 5, 0L, null)
+    }
+
+    fun setAntiDoomConfig(enabled: Boolean, usageMinutes: Int, blockMinutes: Int) {
+        val values = ContentValues().apply {
+            put("anti_doom_enabled", if (enabled) 1 else 0)
+            put("usage_minutes", usageMinutes.coerceIn(1, 120))
+            put("block_minutes", blockMinutes.coerceIn(1, 120))
+            if (!enabled) {
+                put("cooldown_until_elapsed_ms", 0L)
+                putNull("cooldown_package")
+            }
+        }
+        writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
+    }
+
+    fun setCooldownUntil(elapsedMs: Long, packageName: String?) {
+        val values = ContentValues().apply {
+            put("cooldown_until_elapsed_ms", elapsedMs)
+            if (packageName != null) {
+                put("cooldown_package", packageName)
+            } else {
+                putNull("cooldown_package")
+            }
+        }
+        writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
+    }
+
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
         private const val TABLE_MONITORED_APPS = "monitored_apps"
+        private const val TABLE_ENGINE_STATE = "engine_state"
     }
 }

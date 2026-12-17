@@ -27,3 +27,10 @@ All notable changes to StudyHelper will be documented in this file.
 - Implemented `SettingsTab` with theme switch, Permissions Manager link (with back navigation), App Monitoring shortcut, and OEM Battery settings link.
 - Implemented `UsageTracker.kt` using `UsageStatsManager.queryEvents()` for accurate foreground intervals, 24-hour distribution, 7-day history, and per-app totals.
 - Built `ChartCard` (`fl_chart` area chart) and `StatsTab` (today's screen time, 7-day bar chart, and per-app usage breakdown).
+
+### Milestone 4 — Anti-Doom Scrolling & Native Blocking Engine
+- Extended Pigeon bridge with `AntiDoomConfig` (`getAntiDoomConfig`, `setAntiDoomConfig`).
+- Upgraded `EngineDatabaseHelper` (v2) to store Anti-Doom config and monotonic `elapsedRealtime()` cooldown timestamps.
+- Implemented `EngineForegroundService`, `BootReceiver`, and native `BlockActivity` (instantaneous dark-mode block screen with countdown & breathing prompt).
+- Wired `StudyHelperAccessibilityService` to track consecutive monitored-app usage and trigger `BlockActivity` when the limit is reached.
+- Built `StatCard` and `CooldownScreen` (Usage/Block selector, preset tick-slider, Activate/Deactivate).

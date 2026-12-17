@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
+import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
 import 'package:studyhelper/features/stats/presentation/stats_tab.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
@@ -79,6 +80,10 @@ class _DailyCheckInBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
     final monitoredApps = ref.watch(monitoredAppsProvider);
+    final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
+    final antiDoomChip = (antiDoom != null && antiDoom.enabled)
+        ? '${antiDoom.usageMinutes}m → ${antiDoom.blockMinutes}m'
+        : 'Tap to set';
 
     return CustomScrollView(
       slivers: [
@@ -140,11 +145,8 @@ class _DailyCheckInBody extends ConsumerWidget {
                       title: 'Set Anti-Doom\nScrolling',
                       accentColor: colors.accentBlush,
                       icon: Icons.hourglass_bottom_rounded,
-                      chipLabel: '5m limit',
-                      onTap: () => _showComingSoon(
-                        context,
-                        'Anti-Doom Scrolling cooldown slider arrives in Milestone 4.',
-                      ),
+                      chipLabel: antiDoomChip,
+                      onTap: () => context.push('/cooldown'),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),

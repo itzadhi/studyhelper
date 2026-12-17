@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/features/app_picker/presentation/app_picker_screen.dart';
+import 'package:studyhelper/features/cooldown/presentation/cooldown_screen.dart';
 import 'package:studyhelper/features/home/presentation/home_screen.dart';
 import 'package:studyhelper/features/onboarding/presentation/onboarding_screen.dart';
 
@@ -21,6 +22,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/apps',
         builder: (context, state) => const AppPickerScreen(),
+      ),
+      GoRoute(
+        path: '/cooldown',
+        builder: (context, state) => const CooldownScreen(),
       ),
     ],
   );

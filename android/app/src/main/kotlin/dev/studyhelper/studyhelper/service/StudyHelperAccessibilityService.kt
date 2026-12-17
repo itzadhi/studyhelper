@@ -1,20 +1,53 @@
 package dev.studyhelper.studyhelper.service
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
+import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.ui.BlockActivity
 
 /**
- * Foreground-package detector & Settings Guard.
+ * Foreground-package detector & Anti-Doom enforcement engine.
  *
  * Privacy invariant: `canRetrieveWindowContent="false"` in XML config.
- * This service ONLY reads `event.packageName` and `event.className` on
- * `TYPE_WINDOW_STATE_CHANGED`. It never reads or stores screen text.
+ * Only inspects `event.packageName` on `TYPE_WINDOW_STATE_CHANGED`.
  */
 class StudyHelperAccessibilityService : AccessibilityService() {
 
+    private lateinit var dbHelper: EngineDatabaseHelper
+    private val handler = Handler(Looper.getMainLooper())
+
+    private var currentForegroundPkg: String? = null
+    private var consecutiveStartElapsedMs: Long = 0L
+
+    private val limitRunnable = Runnable {
+        val pkg = currentForegroundPkg ?: return@Runnable
+        val state = dbHelper.getAntiDoomState()
+        val monitored = dbHelper.getMonitoredPackages()
+        if (!state.enabled || !monitored.contains(pkg)) return@Runnable
+
+        val now = SystemClock.elapsedRealtime()
+        val blockUntil = now + state.blockMinutes * 60_000L
+        dbHelper.setCooldownUntil(blockUntil, pkg)
+        consecutiveStartElapsedMs = 0L
+        Log.i(TAG, "Anti-Doom limit reached on $pkg; blocking for ${state.blockMinutes}m")
+        launchBlockScreen(pkg)
+    }
+
+    private val resetGraceRunnable = Runnable {
+        consecutiveStartElapsedMs = 0L
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
+        dbHelper = EngineDatabaseHelper(this)
+        EngineForegroundService.sync(this)
         Log.i(TAG, "StudyHelperAccessibilityService connected")
     }
 
@@ -23,15 +56,96 @@ class StudyHelperAccessibilityService : AccessibilityService() {
             return
         }
         val pkg = event.packageName?.toString() ?: return
-        // Milestone 4+ will dispatch foreground package changes to the native blocking engine.
-        Log.v(TAG, "Foreground window: $pkg")
+        if (pkg == packageName || IGNORED_SYSTEM_PACKAGES.contains(pkg)) {
+            return
+        }
+
+        currentForegroundPkg = pkg
+        val state = dbHelper.getAntiDoomState()
+        if (!state.enabled) {
+            handler.removeCallbacks(limitRunnable)
+            handler.removeCallbacks(resetGraceRunnable)
+            consecutiveStartElapsedMs = 0L
+            return
+        }
+
+        val monitored = dbHelper.getMonitoredPackages()
+        val now = SystemClock.elapsedRealtime()
+
+        if (monitored.contains(pkg)) {
+            handler.removeCallbacks(resetGraceRunnable)
+
+            if (state.cooldownRemainingSeconds(now) > 0L) {
+                Log.i(TAG, "Blocked $pkg during active cooldown")
+                launchBlockScreen(pkg)
+                return
+            }
+
+            if (consecutiveStartElapsedMs == 0L) {
+                consecutiveStartElapsedMs = now
+            }
+
+            val limitMs = state.usageMinutes * 60_000L
+            val elapsed = now - consecutiveStartElapsedMs
+            val remainingMs = (limitMs - elapsed).coerceAtLeast(0L)
+
+            handler.removeCallbacks(limitRunnable)
+            handler.postDelayed(limitRunnable, remainingMs)
+        } else {
+            handler.removeCallbacks(limitRunnable)
+            if (consecutiveStartElapsedMs > 0L) {
+                handler.removeCallbacks(resetGraceRunnable)
+                handler.postDelayed(resetGraceRunnable, GRACE_RESET_MS)
+            }
+        }
     }
 
     override fun onInterrupt() {
+        handler.removeCallbacks(limitRunnable)
+        handler.removeCallbacks(resetGraceRunnable)
         Log.w(TAG, "StudyHelperAccessibilityService interrupted")
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(limitRunnable)
+        handler.removeCallbacks(resetGraceRunnable)
+        super.onDestroy()
+    }
+
+    private fun launchBlockScreen(pkg: String) {
+        val appName = resolveAppName(pkg)
+        val intent = Intent(this, BlockActivity::class.java).apply {
+            putExtra(BlockActivity.EXTRA_APP_NAME, appName)
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP,
+            )
+        }
+        startActivity(intent)
+    }
+
+    private fun resolveAppName(pkg: String): String {
+        return try {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getApplicationInfo(pkg, 0)
+            }
+            packageManager.getApplicationLabel(info)?.toString()?.trim()
+                .takeUnless { it.isNullOrEmpty() } ?: pkg
+        } catch (_: Exception) {
+            pkg
+        }
     }
 
     companion object {
         private const val TAG = "StudyHelperEngine"
+        private const val GRACE_RESET_MS = 15_000L
+        private val IGNORED_SYSTEM_PACKAGES = setOf(
+            "com.android.systemui",
+            "com.google.android.inputmethod.latin",
+        )
     }
 }

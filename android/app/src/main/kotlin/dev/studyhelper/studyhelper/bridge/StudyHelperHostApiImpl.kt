@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import dev.studyhelper.studyhelper.admin.StudyHelperDeviceAdminReceiver
 import dev.studyhelper.studyhelper.apps.InstalledAppsRepository
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.service.EngineForegroundService
 import dev.studyhelper.studyhelper.service.StudyHelperAccessibilityService
 import dev.studyhelper.studyhelper.usage.UsageTracker
 import java.util.concurrent.Executors
@@ -103,6 +104,25 @@ class StudyHelperHostApiImpl(
             }
             mainHandler.post { callback(result) }
         }
+    }
+
+    override fun getAntiDoomConfig(): AntiDoomConfig {
+        val state = dbHelper.getAntiDoomState()
+        return AntiDoomConfig(
+            enabled = state.enabled,
+            usageMinutes = state.usageMinutes.toLong(),
+            blockMinutes = state.blockMinutes.toLong(),
+            cooldownRemainingSeconds = state.cooldownRemainingSeconds(),
+        )
+    }
+
+    override fun setAntiDoomConfig(enabled: Boolean, usageMinutes: Long, blockMinutes: Long) {
+        dbHelper.setAntiDoomConfig(
+            enabled = enabled,
+            usageMinutes = usageMinutes.toInt(),
+            blockMinutes = blockMinutes.toInt(),
+        )
+        EngineForegroundService.sync(activity)
     }
 
     private fun hasUsageStatsPermission(): Boolean {

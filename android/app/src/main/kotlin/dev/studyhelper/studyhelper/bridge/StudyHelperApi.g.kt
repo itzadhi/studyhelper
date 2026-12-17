@@ -329,6 +329,43 @@ data class UsageStatsSnapshot (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class AntiDoomConfig (
+  val enabled: Boolean,
+  val usageMinutes: Long,
+  val blockMinutes: Long,
+  val cooldownRemainingSeconds: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): AntiDoomConfig {
+      val enabled = pigeonVar_list[0] as Boolean
+      val usageMinutes = pigeonVar_list[1] as Long
+      val blockMinutes = pigeonVar_list[2] as Long
+      val cooldownRemainingSeconds = pigeonVar_list[3] as Long
+      return AntiDoomConfig(enabled, usageMinutes, blockMinutes, cooldownRemainingSeconds)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      enabled,
+      usageMinutes,
+      blockMinutes,
+      cooldownRemainingSeconds,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is AntiDoomConfig) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -367,6 +404,11 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
           UsageStatsSnapshot.fromList(it)
         }
       }
+      136.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          AntiDoomConfig.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -400,6 +442,10 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(135)
         writeValue(stream, value.toList())
       }
+      is AntiDoomConfig -> {
+        stream.write(136)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -416,6 +462,8 @@ interface StudyHelperHostApi {
   fun setAppMonitored(packageName: String, monitored: Boolean)
   fun setMonitoredPackages(packages: List<String>)
   fun getUsageStats(callback: (Result<UsageStatsSnapshot>) -> Unit)
+  fun getAntiDoomConfig(): AntiDoomConfig
+  fun setAntiDoomConfig(enabled: Boolean, usageMinutes: Long, blockMinutes: Long)
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -560,6 +608,41 @@ interface StudyHelperHostApi {
                 reply.reply(StudyHelperApiPigeonUtils.wrapResult(data))
               }
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getAntiDoomConfig$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getAntiDoomConfig())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setAntiDoomConfig$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val usageMinutesArg = args[1] as Long
+            val blockMinutesArg = args[2] as Long
+            val wrapped: List<Any?> = try {
+              api.setAntiDoomConfig(enabledArg, usageMinutesArg, blockMinutesArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

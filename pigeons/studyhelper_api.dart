@@ -109,6 +109,20 @@ class UsageStatsSnapshot {
   final List<UsageSession> todaySessions;
 }
 
+class AntiDoomConfig {
+  const AntiDoomConfig({
+    required this.enabled,
+    required this.usageMinutes,
+    required this.blockMinutes,
+    required this.cooldownRemainingSeconds,
+  });
+
+  final bool enabled;
+  final int usageMinutes;
+  final int blockMinutes;
+  final int cooldownRemainingSeconds;
+}
+
 @HostApi()
 abstract class StudyHelperHostApi {
   PermissionStatus getPermissionStatus();
@@ -123,4 +137,7 @@ abstract class StudyHelperHostApi {
 
   @async
   UsageStatsSnapshot getUsageStats();
+
+  AntiDoomConfig getAntiDoomConfig();
+  void setAntiDoomConfig(bool enabled, int usageMinutes, int blockMinutes);
 }

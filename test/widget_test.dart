@@ -12,6 +12,12 @@ class _FakeHostApi extends StudyHelperHostApi {
   final List<AppInfo> _apps;
   final List<PermissionType> requested = [];
   final Map<String, bool> toggledApps = {};
+  AntiDoomConfig antiDoomConfig = AntiDoomConfig(
+    enabled: false,
+    usageMinutes: 5,
+    blockMinutes: 5,
+    cooldownRemainingSeconds: 0,
+  );
 
   @override
   Future<PermissionStatus> getPermissionStatus() async => _status;
@@ -66,6 +72,23 @@ class _FakeHostApi extends StudyHelperHostApi {
       ),
     ],
   );
+
+  @override
+  Future<AntiDoomConfig> getAntiDoomConfig() async => antiDoomConfig;
+
+  @override
+  Future<void> setAntiDoomConfig(
+    bool enabled,
+    int usageMinutes,
+    int blockMinutes,
+  ) async {
+    antiDoomConfig = AntiDoomConfig(
+      enabled: enabled,
+      usageMinutes: usageMinutes,
+      blockMinutes: blockMinutes,
+      cooldownRemainingSeconds: 0,
+    );
+  }
 }
 
 void main() {
@@ -262,5 +285,47 @@ void main() {
 
     expect(find.text('Study Dark Theme'), findsOneWidget);
     expect(find.text('Permissions & Engine Setup'), findsOneWidget);
+  });
+
+  testWidgets('CooldownScreen activates Anti-Doom Scrolling config', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: const StudyHelperApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Continue to StudyHelper'), 200);
+    await tester.ensureVisible(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Set Anti-Doom\nScrolling'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Control Your Scroll,\nNot Algorithms'), findsOneWidget);
+    await tester.ensureVisible(find.text('Activate'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Activate'));
+    await tester.pumpAndSettle();
+
+    expect(fakeApi.antiDoomConfig.enabled, isTrue);
+    expect(fakeApi.antiDoomConfig.usageMinutes, 5);
+    expect(fakeApi.antiDoomConfig.blockMinutes, 5);
   });
 }

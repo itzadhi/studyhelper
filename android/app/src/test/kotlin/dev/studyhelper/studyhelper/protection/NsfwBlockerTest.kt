@@ -19,11 +19,15 @@ class NsfwBlockerTest {
     }
 
     @Test
-    fun `blocks known NSFW domains and keywords in browsers`() {
+    fun `blocks known NSFW domains, mirrors, adult TLDs, and keywords in browsers`() {
         val blocker = loadBlocker()
         assertTrue(blocker.shouldBlock("com.android.chrome", listOf("https://www.pornhub.com")))
         assertTrue(blocker.shouldBlock("com.sec.android.app.sbrowser", listOf("xvideos.com - free")))
         assertTrue(blocker.shouldBlock("org.mozilla.firefox", listOf("Search: nsfw art")))
+        // Regex mirror & adult TLD tests
+        assertTrue(blocker.shouldBlock("com.android.chrome", listOf("https://xvideos99.net/watch")))
+        assertTrue(blocker.shouldBlock("com.android.chrome", listOf("https://example.xxx")))
+        assertTrue(blocker.shouldBlock("com.android.chrome", listOf("https://mirror-xhamster12.org")))
     }
 
     @Test
@@ -31,6 +35,8 @@ class NsfwBlockerTest {
         val blocker = loadBlocker()
         assertFalse(blocker.shouldBlock("com.android.chrome", listOf("https://en.wikipedia.org/wiki/Calculus")))
         assertFalse(blocker.shouldBlock("com.android.chrome", listOf("https://github.com/itzadhi/studyhelper")))
+        assertFalse(blocker.shouldBlock("com.android.chrome", listOf("https://dictionary.cambridge.org")))
+        assertFalse(blocker.shouldBlock("com.android.chrome", listOf("https://www.expert.com")))
         assertFalse(blocker.shouldBlock("com.google.android.youtube", listOf("pornhub.com")))
     }
 }

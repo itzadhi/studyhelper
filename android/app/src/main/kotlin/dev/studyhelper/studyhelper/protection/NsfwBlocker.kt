@@ -5,14 +5,20 @@ import org.json.JSONObject
 
 /**
  * 100% offline NSFW / adult website blocker for Android browsers.
- * Evaluates only a local boolean from `packageName` + top-level `eventTexts`;
- * never logs, stores, or transmits browsing history.
+ * Combines curated domain lists (inspired by StevenBlack/hosts, HaGeZi NSFW,
+ * BlockListProject, Energized, and bon-appetit/porn-domains) with Pi-hole/AdGuard
+ * style regex patterns. Evaluates only a local boolean; never logs or stores history.
  */
 class NsfwBlocker(
     private val browserPackages: Set<String>,
     private val blockedDomains: List<String>,
     private val blockedKeywords: List<String>,
+    private val blockedRegexes: List<Regex> = emptyList(),
 ) {
+    private val keywordRegexes: List<Regex> = blockedKeywords.map { kw ->
+        Regex("""\b${Regex.escape(kw)}\b""", RegexOption.IGNORE_CASE)
+    }
+
     fun isBrowser(packageName: String?): Boolean {
         return packageName != null && browserPackages.contains(packageName)
     }
@@ -26,10 +32,10 @@ class NsfwBlocker(
         if (blockedDomains.any { domain -> combined.contains(domain) }) {
             return true
         }
-        return blockedKeywords.any { kw ->
-            val regex = Regex("""\b${Regex.escape(kw)}\b""", RegexOption.IGNORE_CASE)
-            regex.containsMatchIn(combined)
+        if (blockedRegexes.any { regex -> regex.containsMatchIn(combined) }) {
+            return true
         }
+        return keywordRegexes.any { regex -> regex.containsMatchIn(combined) }
     }
 
     companion object {
@@ -38,7 +44,14 @@ class NsfwBlocker(
             val browsers = obj.getJSONArray("browserPackages").toList().toSet()
             val domains = obj.getJSONArray("blockedDomains").toList().map { it.lowercase() }
             val keywords = obj.getJSONArray("blockedKeywords").toList().map { it.lowercase() }
-            return NsfwBlocker(browsers, domains, keywords)
+            val regexes = if (obj.has("blockedRegexes")) {
+                obj.getJSONArray("blockedRegexes").toList().mapNotNull { pattern ->
+                    runCatching { Regex(pattern, RegexOption.IGNORE_CASE) }.getOrNull()
+                }
+            } else {
+                emptyList()
+            }
+            return NsfwBlocker(browsers, domains, keywords, regexes)
         }
 
         fun loadFromAssets(context: Context): NsfwBlocker {
@@ -59,7 +72,8 @@ class NsfwBlocker(
         {
           "browserPackages": ["com.android.chrome", "com.sec.android.app.sbrowser", "org.mozilla.firefox"],
           "blockedDomains": ["pornhub.com", "xvideos.com", "xnxx.com", "xhamster.com", "redtube.com"],
-          "blockedKeywords": ["pornhub", "xvideos", "xnxx", "xhamster", "nsfw"]
+          "blockedKeywords": ["pornhub", "xvideos", "xnxx", "xhamster", "nsfw"],
+          "blockedRegexes": ["[a-z0-9-]+\\.(xxx|porn|sex|adult|webcam)\\b"]
         }
         """
     }

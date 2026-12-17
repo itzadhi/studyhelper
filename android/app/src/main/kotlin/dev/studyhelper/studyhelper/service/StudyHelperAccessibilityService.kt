@@ -41,7 +41,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     private var currentForegroundPkg: String? = null
     private var consecutiveStartElapsedMs: Long = 0L
     private var lastGuardTriggerElapsedMs: Long = 0L
-    private var lastReelScrollElapsedMs: Long = 0L
+    private val reelDetector = ReelScrollDetector()
 
     private val limitRunnable = Runnable {
         val pkg = currentForegroundPkg ?: return@Runnable
@@ -64,6 +64,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
     private val resetGraceRunnable = Runnable {
         consecutiveStartElapsedMs = 0L
+        reelDetector.reset()
         dbHelper.setReelCount(0)
         reelsIsland.dismiss()
     }
@@ -206,7 +207,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         } else {
             reelsIsland.dismiss()
             handler.removeCallbacks(limitRunnable)
-            if (consecutiveStartElapsedMs > 0L) {
+            if (consecutiveStartElapsedMs > 0L || state.reelLimitEnabled) {
                 handler.removeCallbacks(resetGraceRunnable)
                 handler.postDelayed(resetGraceRunnable, GRACE_RESET_MS)
             }
@@ -223,29 +224,31 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         val monitored = dbHelper.getMonitoredPackages()
         if (!monitored.contains(pkg)) return
 
-        if (isContentChange) {
-            val cls = event.className?.toString() ?: ""
-            val isPagerOrList = cls.contains("ViewPager", ignoreCase = true) ||
-                cls.contains("RecyclerView", ignoreCase = true) ||
-                cls.contains("Reel", ignoreCase = true) ||
-                cls.contains("Shorts", ignoreCase = true)
-            if (!isPagerOrList) return
-        }
-
         val now = SystemClock.elapsedRealtime()
         if (state.cooldownRemainingSeconds(now) > 0L) return
 
-        val debounce = if (isContentChange) REEL_CONTENT_DEBOUNCE_MS else REEL_SCROLL_DEBOUNCE_MS
-        if (now - lastReelScrollElapsedMs < debounce) return
+        val counted = reelDetector.shouldCountEvent(
+            isScrollEvent = !isContentChange,
+            isContentChangeEvent = isContentChange,
+            className = event.className?.toString(),
+            contentChangeTypes = event.contentChangeTypes,
+            fromIndex = event.fromIndex,
+            nowElapsedMs = now,
+        )
+        if (!counted) return
 
-        lastReelScrollElapsedMs = now
         val nextCount = state.currentReelCount + 1
         dbHelper.setReelCount(nextCount)
-        Log.i(TAG, "Reel scroll counted ($nextCount/${state.maxReels}) on $pkg [contentChange=$isContentChange]")
+        Log.i(
+            TAG,
+            "Reel counted ($nextCount/${state.maxReels}) on $pkg " +
+                "[contentChange=$isContentChange, cls=${event.className}, types=${event.contentChangeTypes}]",
+        )
         reelsIsland.showOrUpdate(nextCount, state.maxReels)
 
         if (nextCount >= state.maxReels) {
             reelsIsland.dismiss()
+            reelDetector.reset()
             dbHelper.setReelCount(0)
             val blockUntil = now + state.blockMinutes * 60_000L
             dbHelper.setCooldownUntil(blockUntil, pkg)

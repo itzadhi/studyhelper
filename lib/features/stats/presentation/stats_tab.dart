@@ -8,11 +8,18 @@ import 'package:studyhelper/features/stats/application/usage_stats_controller.da
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/chart_card.dart';
 
-class StatsTab extends ConsumerWidget {
+class StatsTab extends ConsumerStatefulWidget {
   const StatsTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StatsTab> createState() => _StatsTabState();
+}
+
+class _StatsTabState extends ConsumerState<StatsTab> {
+  bool _showTimeline = true;
+
+  @override
+  Widget build(BuildContext context) {
     final colors = context.appColors;
     final statsAsync = ref.watch(usageStatsProvider);
 
@@ -79,21 +86,61 @@ class StatsTab extends ConsumerWidget {
                         ),
                         const SizedBox(height: AppSpacing.lg),
                       ],
-                      Text(
-                        'App Breakdown',
-                        style: Theme.of(context).textTheme.titleLarge,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _showTimeline
+                                  ? "Today's Timeline"
+                                  : 'App Breakdown',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ),
+                          SegmentedButton<bool>(
+                            segments: const [
+                              ButtonSegment<bool>(
+                                value: true,
+                                label: Text('Timeline'),
+                              ),
+                              ButtonSegment<bool>(
+                                value: false,
+                                label: Text('Apps'),
+                              ),
+                            ],
+                            selected: {_showTimeline},
+                            onSelectionChanged: (set) =>
+                                setState(() => _showTimeline = set.first),
+                            showSelectedIcon: false,
+                          ),
+                        ],
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      if (snapshot.appUsages.isEmpty)
-                        Text(
-                          'No foreground app usage recorded yet today.',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        )
-                      else
-                        for (final app in snapshot.appUsages) ...[
-                          _AppUsageTile(app: app, colors: colors),
-                          const SizedBox(height: AppSpacing.sm),
-                        ],
+                      if (_showTimeline) ...[
+                        if (snapshot.todaySessions.isEmpty)
+                          Text(
+                            'No app sessions recorded yet today.',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          )
+                        else
+                          for (final session in snapshot.todaySessions) ...[
+                            _TimelineSessionTile(
+                              session: session,
+                              colors: colors,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                      ] else ...[
+                        if (snapshot.appUsages.isEmpty)
+                          Text(
+                            'No foreground app usage recorded yet today.',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          )
+                        else
+                          for (final app in snapshot.appUsages) ...[
+                            _AppUsageTile(app: app, colors: colors),
+                            const SizedBox(height: AppSpacing.sm),
+                          ],
+                      ],
                     ],
                   );
                 },
@@ -271,6 +318,83 @@ class _WeeklyBarCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _TimelineSessionTile extends StatelessWidget {
+  const _TimelineSessionTile({required this.session, required this.colors});
+
+  final UsageSession session;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final start = DateTime.fromMillisecondsSinceEpoch(session.startMillis);
+    final end = DateTime.fromMillisecondsSinceEpoch(session.endMillis);
+    final durationSec = ((session.endMillis - session.startMillis) ~/ 1000)
+        .clamp(1, 86400);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: colors.bgSurface,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(
+          color: session.isMonitored
+              ? colors.accentLavender.withValues(alpha: 0.45)
+              : colors.borderSubtle,
+        ),
+      ),
+      child: Row(
+        children: [
+          AppIconBadge(
+            iconBytes: session.iconBytes,
+            size: 38,
+            label: session.appName,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  session.appName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text(
+                  '${_formatTime(start)} – ${_formatTime(end)}',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 12,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            formatDurationSeconds(durationSec),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatTime(DateTime dt) {
+    final hour12 = dt.hour == 0 ? 12 : (dt.hour > 12 ? dt.hour - 12 : dt.hour);
+    final min = dt.minute.toString().padLeft(2, '0');
+    final amPm = dt.hour < 12 ? 'AM' : 'PM';
+    return '$hour12:$min $amPm';
   }
 }
 

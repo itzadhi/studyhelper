@@ -73,6 +73,24 @@ class DailyUsagePoint {
   final int totalMinutes;
 }
 
+class UsageSession {
+  const UsageSession({
+    required this.packageName,
+    required this.appName,
+    required this.startMillis,
+    required this.endMillis,
+    required this.isMonitored,
+    this.iconBytes,
+  });
+
+  final String packageName;
+  final String appName;
+  final int startMillis;
+  final int endMillis;
+  final bool isMonitored;
+  final Uint8List? iconBytes;
+}
+
 class UsageStatsSnapshot {
   const UsageStatsSnapshot({
     required this.hasUsageAccess,
@@ -80,6 +98,7 @@ class UsageStatsSnapshot {
     required this.todayHourlyMinutes,
     required this.weeklyPoints,
     required this.appUsages,
+    required this.todaySessions,
   });
 
   final bool hasUsageAccess;
@@ -87,6 +106,7 @@ class UsageStatsSnapshot {
   final List<int> todayHourlyMinutes;
   final List<DailyUsagePoint> weeklyPoints;
   final List<AppUsageSummary> appUsages;
+  final List<UsageSession> todaySessions;
 }
 
 @HostApi()

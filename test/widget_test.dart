@@ -56,6 +56,15 @@ class _FakeHostApi extends StudyHelperHostApi {
         isMonitored: true,
       ),
     ],
+    todaySessions: [
+      UsageSession(
+        packageName: 'com.example.social',
+        appName: 'SocialScroll',
+        startMillis: 1700000000000,
+        endMillis: 1700000900000,
+        isMonitored: true,
+      ),
+    ],
   );
 }
 
@@ -237,8 +246,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Screen Time Today'), findsOneWidget);
-    expect(find.text('1h 13m'), findsNWidgets(2));
+    expect(find.text("Today's Timeline"), findsOneWidget);
     expect(find.text('SocialScroll'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Apps'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apps'));
+    await tester.pumpAndSettle();
+    expect(find.text('App Breakdown'), findsOneWidget);
+    expect(find.text('1h 13m'), findsNWidgets(2));
 
     // Switch to Settings tab
     await tester.tap(find.byIcon(Icons.person_outline_rounded));

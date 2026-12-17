@@ -260,6 +260,72 @@ class DailyUsagePoint {
   int get hashCode => Object.hashAll(_toList());
 }
 
+class UsageSession {
+  UsageSession({
+    required this.packageName,
+    required this.appName,
+    required this.startMillis,
+    required this.endMillis,
+    required this.isMonitored,
+    this.iconBytes,
+  });
+
+  String packageName;
+
+  String appName;
+
+  int startMillis;
+
+  int endMillis;
+
+  bool isMonitored;
+
+  Uint8List? iconBytes;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      packageName,
+      appName,
+      startMillis,
+      endMillis,
+      isMonitored,
+      iconBytes,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static UsageSession decode(Object result) {
+    result as List<Object?>;
+    return UsageSession(
+      packageName: result[0]! as String,
+      appName: result[1]! as String,
+      startMillis: result[2]! as int,
+      endMillis: result[3]! as int,
+      isMonitored: result[4]! as bool,
+      iconBytes: result[5] as Uint8List?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! UsageSession || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
 class UsageStatsSnapshot {
   UsageStatsSnapshot({
     required this.hasUsageAccess,
@@ -267,6 +333,7 @@ class UsageStatsSnapshot {
     required this.todayHourlyMinutes,
     required this.weeklyPoints,
     required this.appUsages,
+    required this.todaySessions,
   });
 
   bool hasUsageAccess;
@@ -279,6 +346,8 @@ class UsageStatsSnapshot {
 
   List<AppUsageSummary> appUsages;
 
+  List<UsageSession> todaySessions;
+
   List<Object?> _toList() {
     return <Object?>[
       hasUsageAccess,
@@ -286,6 +355,7 @@ class UsageStatsSnapshot {
       todayHourlyMinutes,
       weeklyPoints,
       appUsages,
+      todaySessions,
     ];
   }
 
@@ -301,6 +371,7 @@ class UsageStatsSnapshot {
       todayHourlyMinutes: (result[2] as List<Object?>?)!.cast<int>(),
       weeklyPoints: (result[3] as List<Object?>?)!.cast<DailyUsagePoint>(),
       appUsages: (result[4] as List<Object?>?)!.cast<AppUsageSummary>(),
+      todaySessions: (result[5] as List<Object?>?)!.cast<UsageSession>(),
     );
   }
 
@@ -343,8 +414,11 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is DailyUsagePoint) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is UsageStatsSnapshot) {
+    } else if (value is UsageSession) {
       buffer.putUint8(134);
+      writeValue(buffer, value.encode());
+    } else if (value is UsageStatsSnapshot) {
+      buffer.putUint8(135);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -366,6 +440,8 @@ class _PigeonCodec extends StandardMessageCodec {
       case 133:
         return DailyUsagePoint.decode(readValue(buffer)!);
       case 134:
+        return UsageSession.decode(readValue(buffer)!);
+      case 135:
         return UsageStatsSnapshot.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);

@@ -245,12 +245,56 @@ data class DailyUsagePoint (
 }
 
 /** Generated class from Pigeon that represents data sent in messages. */
+data class UsageSession (
+  val packageName: String,
+  val appName: String,
+  val startMillis: Long,
+  val endMillis: Long,
+  val isMonitored: Boolean,
+  val iconBytes: ByteArray? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): UsageSession {
+      val packageName = pigeonVar_list[0] as String
+      val appName = pigeonVar_list[1] as String
+      val startMillis = pigeonVar_list[2] as Long
+      val endMillis = pigeonVar_list[3] as Long
+      val isMonitored = pigeonVar_list[4] as Boolean
+      val iconBytes = pigeonVar_list[5] as ByteArray?
+      return UsageSession(packageName, appName, startMillis, endMillis, isMonitored, iconBytes)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      packageName,
+      appName,
+      startMillis,
+      endMillis,
+      isMonitored,
+      iconBytes,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is UsageSession) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
 data class UsageStatsSnapshot (
   val hasUsageAccess: Boolean,
   val todayTotalSeconds: Long,
   val todayHourlyMinutes: List<Long>,
   val weeklyPoints: List<DailyUsagePoint>,
-  val appUsages: List<AppUsageSummary>
+  val appUsages: List<AppUsageSummary>,
+  val todaySessions: List<UsageSession>
 )
  {
   companion object {
@@ -260,7 +304,8 @@ data class UsageStatsSnapshot (
       val todayHourlyMinutes = pigeonVar_list[2] as List<Long>
       val weeklyPoints = pigeonVar_list[3] as List<DailyUsagePoint>
       val appUsages = pigeonVar_list[4] as List<AppUsageSummary>
-      return UsageStatsSnapshot(hasUsageAccess, todayTotalSeconds, todayHourlyMinutes, weeklyPoints, appUsages)
+      val todaySessions = pigeonVar_list[5] as List<UsageSession>
+      return UsageStatsSnapshot(hasUsageAccess, todayTotalSeconds, todayHourlyMinutes, weeklyPoints, appUsages, todaySessions)
     }
   }
   fun toList(): List<Any?> {
@@ -270,6 +315,7 @@ data class UsageStatsSnapshot (
       todayHourlyMinutes,
       weeklyPoints,
       appUsages,
+      todaySessions,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -313,6 +359,11 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
       }
       134.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
+          UsageSession.fromList(it)
+        }
+      }
+      135.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
           UsageStatsSnapshot.fromList(it)
         }
       }
@@ -341,8 +392,12 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is UsageStatsSnapshot -> {
+      is UsageSession -> {
         stream.write(134)
+        writeValue(stream, value.toList())
+      }
+      is UsageStatsSnapshot -> {
+        stream.write(135)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)

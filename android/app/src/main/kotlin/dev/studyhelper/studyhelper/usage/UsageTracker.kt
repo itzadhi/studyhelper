@@ -11,6 +11,7 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import dev.studyhelper.studyhelper.bridge.AppUsageSummary
 import dev.studyhelper.studyhelper.bridge.DailyUsagePoint
+import dev.studyhelper.studyhelper.bridge.UsageSession
 import dev.studyhelper.studyhelper.bridge.UsageStatsSnapshot
 import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
@@ -32,6 +33,7 @@ class UsageTracker(private val context: Context) {
                 todayHourlyMinutes = List(24) { 0L },
                 weeklyPoints = emptyList(),
                 appUsages = emptyList(),
+                todaySessions = emptyList(),
             )
         }
 
@@ -61,29 +63,54 @@ class UsageTracker(private val context: Context) {
         }
 
         val pm = context.packageManager
+        val appMetaCache = HashMap<String, Pair<String, ByteArray?>>()
+        fun resolveMeta(pkg: String): Pair<String, ByteArray?>? {
+            appMetaCache[pkg]?.let { return it }
+            val appInfo = try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    pm.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
+                } else {
+                    @Suppress("DEPRECATION")
+                    pm.getApplicationInfo(pkg, 0)
+                }
+            } catch (_: PackageManager.NameNotFoundException) {
+                return null
+            }
+            val label = pm.getApplicationLabel(appInfo)?.toString()?.trim()
+                .takeUnless { it.isNullOrEmpty() } ?: pkg
+            val meta = Pair(label, drawableToPngBytes(pm.getApplicationIcon(appInfo)))
+            appMetaCache[pkg] = meta
+            return meta
+        }
+
         val summaries = todayResult.perPackageMs.entries
             .filter { it.value >= 1_000L }
             .sortedByDescending { it.value }
             .take(30)
             .mapNotNull { (pkg, ms) ->
-                val appInfo = try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        pm.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
-                    } else {
-                        @Suppress("DEPRECATION")
-                        pm.getApplicationInfo(pkg, 0)
-                    }
-                } catch (_: PackageManager.NameNotFoundException) {
-                    return@mapNotNull null
-                }
-                val label = pm.getApplicationLabel(appInfo)?.toString()?.trim()
-                    .takeUnless { it.isNullOrEmpty() } ?: pkg
+                val (label, icon) = resolveMeta(pkg) ?: return@mapNotNull null
                 AppUsageSummary(
                     packageName = pkg,
                     appName = label,
                     totalSeconds = ms / 1_000L,
                     isMonitored = monitoredPackages.contains(pkg),
-                    iconBytes = drawableToPngBytes(pm.getApplicationIcon(appInfo)),
+                    iconBytes = icon,
+                )
+            }
+
+        val mergedSessions = mergeSessions(todayResult.rawSessions)
+            .filter { (it.endMillis - it.startMillis) >= 15_000L }
+            .sortedByDescending { it.startMillis }
+            .take(60)
+            .mapNotNull { raw ->
+                val (label, icon) = resolveMeta(raw.packageName) ?: return@mapNotNull null
+                UsageSession(
+                    packageName = raw.packageName,
+                    appName = label,
+                    startMillis = raw.startMillis,
+                    endMillis = raw.endMillis,
+                    isMonitored = monitoredPackages.contains(raw.packageName),
+                    iconBytes = icon,
                 )
             }
 
@@ -93,13 +120,21 @@ class UsageTracker(private val context: Context) {
             todayHourlyMinutes = todayResult.hourlyMs.map { it / 60_000L },
             weeklyPoints = weeklyPoints,
             appUsages = summaries,
+            todaySessions = mergedSessions,
         )
     }
+
+    private data class RawSession(
+        val packageName: String,
+        val startMillis: Long,
+        var endMillis: Long,
+    )
 
     private data class DayUsageResult(
         val totalMs: Long,
         val hourlyMs: LongArray,
         val perPackageMs: Map<String, Long>,
+        val rawSessions: List<RawSession>,
     )
 
     private fun computeDayUsage(
@@ -112,6 +147,7 @@ class UsageTracker(private val context: Context) {
         val activeStarts = HashMap<String, Long>()
         val perPackageMs = HashMap<String, Long>()
         val hourlyMs = LongArray(24)
+        val rawSessions = ArrayList<RawSession>()
 
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
@@ -131,17 +167,35 @@ class UsageTracker(private val context: Context) {
                 activeStarts[pkg] = event.timeStamp
             } else if (isPause) {
                 val startedAt = activeStarts.remove(pkg) ?: continue
-                recordInterval(startedAt, event.timeStamp, startMs, pkg, perPackageMs, hourlyMs)
+                recordInterval(startedAt, event.timeStamp, startMs, pkg, perPackageMs, hourlyMs, rawSessions)
             }
         }
 
         // Close any app still in the foreground at endMs
         for ((pkg, startedAt) in activeStarts) {
-            recordInterval(startedAt, endMs, startMs, pkg, perPackageMs, hourlyMs)
+            recordInterval(startedAt, endMs, startMs, pkg, perPackageMs, hourlyMs, rawSessions)
         }
 
         val totalMs = perPackageMs.values.sum()
-        return DayUsageResult(totalMs, hourlyMs, perPackageMs)
+        return DayUsageResult(totalMs, hourlyMs, perPackageMs, rawSessions)
+    }
+
+    private fun mergeSessions(raw: List<RawSession>): List<RawSession> {
+        if (raw.isEmpty()) return emptyList()
+        val sorted = raw.sortedBy { it.startMillis }
+        val merged = ArrayList<RawSession>()
+        for (item in sorted) {
+            val last = merged.lastOrNull()
+            if (last != null &&
+                last.packageName == item.packageName &&
+                item.startMillis - last.endMillis <= 15_000L
+            ) {
+                last.endMillis = max(last.endMillis, item.endMillis)
+            } else {
+                merged.add(item.copy())
+            }
+        }
+        return merged
     }
 
     private fun recordInterval(
@@ -151,6 +205,7 @@ class UsageTracker(private val context: Context) {
         pkg: String,
         perPackageMs: MutableMap<String, Long>,
         hourlyMs: LongArray,
+        rawSessions: MutableList<RawSession>,
     ) {
         val start = max(rawStart, dayStartMs)
         val end = max(start, rawEnd)
@@ -158,6 +213,7 @@ class UsageTracker(private val context: Context) {
         if (duration <= 0L || duration > MAX_SINGLE_SESSION_MS) return
 
         perPackageMs[pkg] = (perPackageMs[pkg] ?: 0L) + duration
+        rawSessions.add(RawSession(pkg, start, end))
 
         var cursor = start
         while (cursor < end) {

@@ -38,6 +38,25 @@ class _FakeHostApi extends StudyHelperHostApi {
 
   @override
   Future<void> setMonitoredPackages(List<String> packages) async {}
+
+  @override
+  Future<UsageStatsSnapshot> getUsageStats() async => UsageStatsSnapshot(
+    hasUsageAccess: true,
+    todayTotalSeconds: 4380,
+    todayHourlyMinutes: List.generate(24, (i) => i == 10 ? 45 : 5),
+    weeklyPoints: [
+      DailyUsagePoint(dayLabel: 'Mon', totalMinutes: 90),
+      DailyUsagePoint(dayLabel: 'Tue', totalMinutes: 73),
+    ],
+    appUsages: [
+      AppUsageSummary(
+        packageName: 'com.example.social',
+        appName: 'SocialScroll',
+        totalSeconds: 4380,
+        isMonitored: true,
+      ),
+    ],
+  );
 }
 
 void main() {
@@ -183,5 +202,49 @@ void main() {
 
     expect(fakeApi.toggledApps['com.example.social'], isTrue);
     expect(find.text('2 selected'), findsOneWidget);
+  });
+
+  testWidgets('Stats and Settings tabs render with UsageStatsSnapshot', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: const StudyHelperApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Continue to StudyHelper'), 200);
+    await tester.ensureVisible(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+
+    // Switch to Stats tab
+    await tester.tap(find.byIcon(Icons.bar_chart_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Screen Time Today'), findsOneWidget);
+    expect(find.text('1h 13m'), findsNWidgets(2));
+    expect(find.text('SocialScroll'), findsOneWidget);
+
+    // Switch to Settings tab
+    await tester.tap(find.byIcon(Icons.person_outline_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Study Dark Theme'), findsOneWidget);
+    expect(find.text('Permissions & Engine Setup'), findsOneWidget);
   });
 }

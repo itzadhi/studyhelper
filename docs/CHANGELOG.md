@@ -21,3 +21,9 @@ All notable changes to StudyHelper will be documented in this file.
 - Implemented `EngineDatabaseHelper` (native SQLite store) and `InstalledAppsRepository` (launchable apps + PNG icons on background thread).
 - Added shared design-system widgets: `AppIconBadge`, `GoalBar`, `BlockCard`, `StreakCard`, and floating `PillNav`.
 - Built `HomeScreen` (Daily check-in hero, App Monitoring row, Anti-Doom / Block All / Overnight cards) and `AppPickerScreen` (search, monitored filter, live toggle).
+
+### Milestone 3 — Accurate Usage Tracking (`UsageEvents`) & Daily/Weekly Stats
+- Improved Light-mode contrast on `BlockCard`, `StreakCard`, `OnboardingScreen` permission badges, and `AppPickerScreen` selection chip.
+- Implemented `SettingsTab` with theme switch, Permissions Manager link (with back navigation), App Monitoring shortcut, and OEM Battery settings link.
+- Implemented `UsageTracker.kt` using `UsageStatsManager.queryEvents()` for accurate foreground intervals, 24-hour distribution, 7-day history, and per-app totals.
+- Built `ChartCard` (`fl_chart` area chart) and `StatsTab` (today's screen time, 7-day bar chart, and per-app usage breakdown).

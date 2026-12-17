@@ -159,6 +159,168 @@ class AppInfo {
   int get hashCode => Object.hashAll(_toList());
 }
 
+class AppUsageSummary {
+  AppUsageSummary({
+    required this.packageName,
+    required this.appName,
+    required this.totalSeconds,
+    required this.isMonitored,
+    this.iconBytes,
+  });
+
+  String packageName;
+
+  String appName;
+
+  int totalSeconds;
+
+  bool isMonitored;
+
+  Uint8List? iconBytes;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      packageName,
+      appName,
+      totalSeconds,
+      isMonitored,
+      iconBytes,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static AppUsageSummary decode(Object result) {
+    result as List<Object?>;
+    return AppUsageSummary(
+      packageName: result[0]! as String,
+      appName: result[1]! as String,
+      totalSeconds: result[2]! as int,
+      isMonitored: result[3]! as bool,
+      iconBytes: result[4] as Uint8List?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! AppUsageSummary || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class DailyUsagePoint {
+  DailyUsagePoint({required this.dayLabel, required this.totalMinutes});
+
+  String dayLabel;
+
+  int totalMinutes;
+
+  List<Object?> _toList() {
+    return <Object?>[dayLabel, totalMinutes];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static DailyUsagePoint decode(Object result) {
+    result as List<Object?>;
+    return DailyUsagePoint(
+      dayLabel: result[0]! as String,
+      totalMinutes: result[1]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! DailyUsagePoint || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
+class UsageStatsSnapshot {
+  UsageStatsSnapshot({
+    required this.hasUsageAccess,
+    required this.todayTotalSeconds,
+    required this.todayHourlyMinutes,
+    required this.weeklyPoints,
+    required this.appUsages,
+  });
+
+  bool hasUsageAccess;
+
+  int todayTotalSeconds;
+
+  List<int> todayHourlyMinutes;
+
+  List<DailyUsagePoint> weeklyPoints;
+
+  List<AppUsageSummary> appUsages;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      hasUsageAccess,
+      todayTotalSeconds,
+      todayHourlyMinutes,
+      weeklyPoints,
+      appUsages,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static UsageStatsSnapshot decode(Object result) {
+    result as List<Object?>;
+    return UsageStatsSnapshot(
+      hasUsageAccess: result[0]! as bool,
+      todayTotalSeconds: result[1]! as int,
+      todayHourlyMinutes: (result[2] as List<Object?>?)!.cast<int>(),
+      weeklyPoints: (result[3] as List<Object?>?)!.cast<DailyUsagePoint>(),
+      appUsages: (result[4] as List<Object?>?)!.cast<AppUsageSummary>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! UsageStatsSnapshot || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -175,6 +337,15 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is AppInfo) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
+    } else if (value is AppUsageSummary) {
+      buffer.putUint8(132);
+      writeValue(buffer, value.encode());
+    } else if (value is DailyUsagePoint) {
+      buffer.putUint8(133);
+      writeValue(buffer, value.encode());
+    } else if (value is UsageStatsSnapshot) {
+      buffer.putUint8(134);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -190,6 +361,12 @@ class _PigeonCodec extends StandardMessageCodec {
         return PermissionStatus.decode(readValue(buffer)!);
       case 131:
         return AppInfo.decode(readValue(buffer)!);
+      case 132:
+        return AppUsageSummary.decode(readValue(buffer)!);
+      case 133:
+        return DailyUsagePoint.decode(readValue(buffer)!);
+      case 134:
+        return UsageStatsSnapshot.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -408,6 +585,36 @@ class StudyHelperHostApi {
       );
     } else {
       return;
+    }
+  }
+
+  Future<UsageStatsSnapshot> getUsageStats() async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getUsageStats$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as UsageStatsSnapshot?)!;
     }
   }
 }

@@ -1,0 +1,322 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
+import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
+import 'package:studyhelper/features/stats/application/usage_stats_controller.dart';
+import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
+import 'package:studyhelper/shared/widgets/chart_card.dart';
+
+class StatsTab extends ConsumerWidget {
+  const StatsTab({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
+    final statsAsync = ref.watch(usageStatsProvider);
+
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.lg,
+            AppSpacing.xl,
+            108,
+          ),
+          sliver: SliverList.list(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Usage & Stats',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  IconButton.filledTonal(
+                    tooltip: 'Refresh usage stats',
+                    style: IconButton.styleFrom(
+                      backgroundColor: colors.bgSurfaceAlt,
+                      foregroundColor: colors.textPrimary,
+                    ),
+                    onPressed: () =>
+                        ref.read(usageStatsProvider.notifier).refresh(),
+                    icon: const Icon(Icons.refresh_rounded, size: 20),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              statsAsync.when(
+                data: (snapshot) {
+                  if (!snapshot.hasUsageAccess) {
+                    return _GrantUsageAccessCard(
+                      colors: colors,
+                      onGrant: () => ref
+                          .read(permissionStatusProvider.notifier)
+                          .request(PermissionType.usageAccess),
+                    );
+                  }
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ChartCard(
+                        title: 'Screen Time Today',
+                        headlineValue: formatDurationSeconds(
+                          snapshot.todayTotalSeconds,
+                        ),
+                        headlineSuffix: 'today',
+                        hourlyMinutes: snapshot.todayHourlyMinutes,
+                        onActionTap: () =>
+                            ref.read(usageStatsProvider.notifier).refresh(),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      if (snapshot.weeklyPoints.isNotEmpty) ...[
+                        _WeeklyBarCard(
+                          points: snapshot.weeklyPoints,
+                          colors: colors,
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                      ],
+                      Text(
+                        'App Breakdown',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      if (snapshot.appUsages.isEmpty)
+                        Text(
+                          'No foreground app usage recorded yet today.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        )
+                      else
+                        for (final app in snapshot.appUsages) ...[
+                          _AppUsageTile(app: app, colors: colors),
+                          const SizedBox(height: AppSpacing.sm),
+                        ],
+                    ],
+                  );
+                },
+                loading: () => const Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                error: (err, _) => Text(
+                  'Failed to load usage stats: $err',
+                  style: TextStyle(color: colors.accentBlush),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _GrantUsageAccessCard extends StatelessWidget {
+  const _GrantUsageAccessCard({required this.colors, required this.onGrant});
+
+  final AppColors colors;
+  final VoidCallback onGrant;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xxl),
+      decoration: BoxDecoration(
+        color: colors.bgSurface,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(color: colors.borderSubtle),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.bar_chart_rounded, size: 42, color: colors.accentSky),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            'Usage Access Required',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'Grant Usage Access so StudyHelper can read local UsageEvents and build your daily and weekly charts.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton(
+            onPressed: onGrant,
+            style: FilledButton.styleFrom(
+              backgroundColor: colors.accentLavender,
+              foregroundColor: colors.bgCanvas,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+              ),
+            ),
+            child: const Text('Grant Usage Access'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeeklyBarCard extends StatelessWidget {
+  const _WeeklyBarCard({required this.points, required this.colors});
+
+  final List<DailyUsagePoint> points;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxMinutes = points
+        .map((p) => p.totalMinutes)
+        .fold<int>(60, (a, b) => a > b ? a : b);
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: colors.bgSurface,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(color: colors.borderSubtle),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Last 7 Days', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.lg),
+          SizedBox(
+            height: 140,
+            child: BarChart(
+              BarChartData(
+                maxY: (maxMinutes * 1.15).toDouble(),
+                gridData: const FlGridData(show: false),
+                borderData: FlBorderData(show: false),
+                titlesData: FlTitlesData(
+                  leftTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      getTitlesWidget: (value, _) {
+                        final idx = value.toInt();
+                        if (idx < 0 || idx >= points.length) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            points[idx].dayLabel,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                barGroups: [
+                  for (var i = 0; i < points.length; i++)
+                    BarChartGroupData(
+                      x: i,
+                      barRods: [
+                        BarChartRodData(
+                          toY: points[i].totalMinutes.toDouble(),
+                          color: i == points.length - 1
+                              ? colors.accentLavender
+                              : colors.accentSky.withValues(alpha: 0.7),
+                          width: 18,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(8),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AppUsageTile extends StatelessWidget {
+  const _AppUsageTile({required this.app, required this.colors});
+
+  final AppUsageSummary app;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: colors.bgSurface,
+        borderRadius: BorderRadius.circular(AppRadii.card),
+        border: Border.all(
+          color: app.isMonitored
+              ? colors.accentLavender.withValues(alpha: 0.45)
+              : colors.borderSubtle,
+        ),
+      ),
+      child: Row(
+        children: [
+          AppIconBadge(iconBytes: app.iconBytes, size: 38, label: app.appName),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  app.appName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (app.isMonitored)
+                  Text(
+                    'Monitored',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? colors.accentLavender
+                          : Color.lerp(
+                              colors.accentLavender,
+                              colors.textPrimary,
+                              0.58,
+                            ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Text(
+            formatDurationSeconds(app.totalSeconds),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

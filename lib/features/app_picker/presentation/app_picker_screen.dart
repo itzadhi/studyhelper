@@ -36,7 +36,11 @@ class _AppPickerScreenState extends ConsumerState<AppPickerScreen> {
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: colors.accentLavender.withValues(alpha: 0.18),
+                  color: colors.accentLavender.withValues(
+                    alpha: Theme.of(context).brightness == Brightness.dark
+                        ? 0.18
+                        : 0.45,
+                  ),
                   borderRadius: BorderRadius.circular(AppRadii.pill),
                 ),
                 child: Text(
@@ -44,7 +48,9 @@ class _AppPickerScreenState extends ConsumerState<AppPickerScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: colors.accentLavender,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? colors.accentLavender
+                        : colors.textPrimary,
                   ),
                 ),
               ),

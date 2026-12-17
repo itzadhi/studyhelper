@@ -62,8 +62,8 @@ class BlockCard extends StatelessWidget {
                     icon,
                     size: 40,
                     color: isDark
-                        ? accentColor.withValues(alpha: 0.7)
-                        : colors.textPrimary.withValues(alpha: 0.35),
+                        ? accentColor.withValues(alpha: 0.78)
+                        : Color.lerp(accentColor, colors.textPrimary, 0.55),
                   ),
                   if (chipLabel != null)
                     Container(
@@ -171,8 +171,12 @@ class StreakCard extends StatelessWidget {
                       Icons.nights_stay_outlined,
                       size: 36,
                       color: isDark
-                          ? colors.accentLavender.withValues(alpha: 0.75)
-                          : colors.textPrimary.withValues(alpha: 0.4),
+                          ? colors.accentLavender.withValues(alpha: 0.82)
+                          : Color.lerp(
+                              colors.accentLavender,
+                              colors.textPrimary,
+                              0.55,
+                            ),
                     ),
                   ],
                 ),

@@ -109,13 +109,26 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final canPop = context.canPop();
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          'StudyHelper',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w500),
+        Row(
+          children: [
+            if (canPop) ...[
+              IconButton(
+                tooltip: 'Back',
+                onPressed: () => context.pop(),
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+            ],
+            Text(
+              canPop ? 'Permissions' : 'StudyHelper',
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w500),
+            ),
+          ],
         ),
         IconButton.filledTonal(
           tooltip: isDark
@@ -330,9 +343,16 @@ class _PermissionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final badgeColor = granted
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final rawBadgeColor = granted
         ? colors.accentMint
         : (optional ? colors.accentSky : colors.accentBlush);
+    final badgeFg = isDark
+        ? rawBadgeColor
+        : Color.lerp(rawBadgeColor, colors.textPrimary, 0.62)!;
+    final badgeBg = isDark
+        ? rawBadgeColor.withValues(alpha: 0.16)
+        : rawBadgeColor.withValues(alpha: 0.42);
     final badgeText = granted
         ? 'Granted'
         : (optional ? 'Optional' : 'Required');
@@ -384,7 +404,7 @@ class _PermissionTile extends StatelessWidget {
                             vertical: AppSpacing.xs,
                           ),
                           decoration: BoxDecoration(
-                            color: badgeColor.withValues(alpha: 0.16),
+                            color: badgeBg,
                             borderRadius: BorderRadius.circular(AppRadii.pill),
                           ),
                           child: Text(
@@ -392,7 +412,7 @@ class _PermissionTile extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: badgeColor,
+                              color: badgeFg,
                             ),
                           ),
                         ),

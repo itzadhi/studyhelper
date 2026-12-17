@@ -172,6 +172,117 @@ data class AppInfo (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class AppUsageSummary (
+  val packageName: String,
+  val appName: String,
+  val totalSeconds: Long,
+  val isMonitored: Boolean,
+  val iconBytes: ByteArray? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): AppUsageSummary {
+      val packageName = pigeonVar_list[0] as String
+      val appName = pigeonVar_list[1] as String
+      val totalSeconds = pigeonVar_list[2] as Long
+      val isMonitored = pigeonVar_list[3] as Boolean
+      val iconBytes = pigeonVar_list[4] as ByteArray?
+      return AppUsageSummary(packageName, appName, totalSeconds, isMonitored, iconBytes)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      packageName,
+      appName,
+      totalSeconds,
+      isMonitored,
+      iconBytes,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is AppUsageSummary) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class DailyUsagePoint (
+  val dayLabel: String,
+  val totalMinutes: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): DailyUsagePoint {
+      val dayLabel = pigeonVar_list[0] as String
+      val totalMinutes = pigeonVar_list[1] as Long
+      return DailyUsagePoint(dayLabel, totalMinutes)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      dayLabel,
+      totalMinutes,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is DailyUsagePoint) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class UsageStatsSnapshot (
+  val hasUsageAccess: Boolean,
+  val todayTotalSeconds: Long,
+  val todayHourlyMinutes: List<Long>,
+  val weeklyPoints: List<DailyUsagePoint>,
+  val appUsages: List<AppUsageSummary>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): UsageStatsSnapshot {
+      val hasUsageAccess = pigeonVar_list[0] as Boolean
+      val todayTotalSeconds = pigeonVar_list[1] as Long
+      val todayHourlyMinutes = pigeonVar_list[2] as List<Long>
+      val weeklyPoints = pigeonVar_list[3] as List<DailyUsagePoint>
+      val appUsages = pigeonVar_list[4] as List<AppUsageSummary>
+      return UsageStatsSnapshot(hasUsageAccess, todayTotalSeconds, todayHourlyMinutes, weeklyPoints, appUsages)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      hasUsageAccess,
+      todayTotalSeconds,
+      todayHourlyMinutes,
+      weeklyPoints,
+      appUsages,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is UsageStatsSnapshot) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -188,6 +299,21 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
       131.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           AppInfo.fromList(it)
+        }
+      }
+      132.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          AppUsageSummary.fromList(it)
+        }
+      }
+      133.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          DailyUsagePoint.fromList(it)
+        }
+      }
+      134.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          UsageStatsSnapshot.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -207,6 +333,18 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(131)
         writeValue(stream, value.toList())
       }
+      is AppUsageSummary -> {
+        stream.write(132)
+        writeValue(stream, value.toList())
+      }
+      is DailyUsagePoint -> {
+        stream.write(133)
+        writeValue(stream, value.toList())
+      }
+      is UsageStatsSnapshot -> {
+        stream.write(134)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -222,6 +360,7 @@ interface StudyHelperHostApi {
   fun getMonitoredPackages(): List<String>
   fun setAppMonitored(packageName: String, monitored: Boolean)
   fun setMonitoredPackages(packages: List<String>)
+  fun getUsageStats(callback: (Result<UsageStatsSnapshot>) -> Unit)
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -348,6 +487,24 @@ interface StudyHelperHostApi {
               StudyHelperApiPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getUsageStats$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            api.getUsageStats{ result: Result<UsageStatsSnapshot> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(StudyHelperApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(StudyHelperApiPigeonUtils.wrapResult(data))
+              }
+            }
           }
         } else {
           channel.setMessageHandler(null)

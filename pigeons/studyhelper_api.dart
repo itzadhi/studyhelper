@@ -50,6 +50,45 @@ class AppInfo {
   final Uint8List? iconBytes;
 }
 
+class AppUsageSummary {
+  const AppUsageSummary({
+    required this.packageName,
+    required this.appName,
+    required this.totalSeconds,
+    required this.isMonitored,
+    this.iconBytes,
+  });
+
+  final String packageName;
+  final String appName;
+  final int totalSeconds;
+  final bool isMonitored;
+  final Uint8List? iconBytes;
+}
+
+class DailyUsagePoint {
+  const DailyUsagePoint({required this.dayLabel, required this.totalMinutes});
+
+  final String dayLabel;
+  final int totalMinutes;
+}
+
+class UsageStatsSnapshot {
+  const UsageStatsSnapshot({
+    required this.hasUsageAccess,
+    required this.todayTotalSeconds,
+    required this.todayHourlyMinutes,
+    required this.weeklyPoints,
+    required this.appUsages,
+  });
+
+  final bool hasUsageAccess;
+  final int todayTotalSeconds;
+  final List<int> todayHourlyMinutes;
+  final List<DailyUsagePoint> weeklyPoints;
+  final List<AppUsageSummary> appUsages;
+}
+
 @HostApi()
 abstract class StudyHelperHostApi {
   PermissionStatus getPermissionStatus();
@@ -61,4 +100,7 @@ abstract class StudyHelperHostApi {
   List<String> getMonitoredPackages();
   void setAppMonitored(String packageName, bool monitored);
   void setMonitoredPackages(List<String> packages);
+
+  @async
+  UsageStatsSnapshot getUsageStats();
 }

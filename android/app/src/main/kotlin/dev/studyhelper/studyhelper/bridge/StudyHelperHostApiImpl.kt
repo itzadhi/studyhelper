@@ -24,6 +24,7 @@ import dev.studyhelper.studyhelper.admin.StudyHelperDeviceAdminReceiver
 import dev.studyhelper.studyhelper.apps.InstalledAppsRepository
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
 import dev.studyhelper.studyhelper.service.StudyHelperAccessibilityService
+import dev.studyhelper.studyhelper.usage.UsageTracker
 import java.util.concurrent.Executors
 
 class StudyHelperHostApiImpl(
@@ -33,6 +34,7 @@ class StudyHelperHostApiImpl(
     private var askedNotificationOnce = false
     private val dbHelper = EngineDatabaseHelper(activity)
     private val appsRepository = InstalledAppsRepository(activity)
+    private val usageTracker = UsageTracker(activity)
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -90,6 +92,17 @@ class StudyHelperHostApiImpl(
 
     override fun setMonitoredPackages(packages: List<String>) {
         dbHelper.setMonitoredPackages(packages)
+    }
+
+    override fun getUsageStats(callback: (Result<UsageStatsSnapshot>) -> Unit) {
+        ioExecutor.execute {
+            val result = runCatching {
+                val hasAccess = hasUsageStatsPermission()
+                val monitored = dbHelper.getMonitoredPackages()
+                usageTracker.collectSnapshot(hasAccess, monitored)
+            }
+            mainHandler.post { callback(result) }
+        }
     }
 
     private fun hasUsageStatsPermission(): Boolean {

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
+import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
+import 'package:studyhelper/features/stats/presentation/stats_tab.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/block_card.dart';
 import 'package:studyhelper/shared/widgets/goal_bar.dart';
@@ -39,16 +41,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       : ThemeMode.dark;
                 },
               )
+            else if (_tabIndex == 1)
+              const StatsTab()
             else
-              _TabStub(
-                title: _tabIndex == 1
-                    ? 'Your Time Detoxed'
-                    : 'Settings & Backup',
-                subtitle: _tabIndex == 1
-                    ? 'Accurate UsageEvents stats and the 0h–4h area chart arrive in Milestones 3 & 8.'
-                    : 'Theme, PIN friction guard, local export, and en/ta localization arrive in Milestones 10–11.',
-                colors: colors,
-              ),
+              const SettingsTab(),
             Positioned(
               left: 0,
               right: 0,
@@ -98,7 +94,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                       backgroundColor: colors.bgSurfaceAlt,
                       foregroundColor: colors.textPrimary,
                     ),
-                    onPressed: () => context.go('/onboarding'),
+                    onPressed: () => context.push('/onboarding'),
                     icon: const Icon(Icons.verified_user_outlined, size: 20),
                   ),
                   Text(

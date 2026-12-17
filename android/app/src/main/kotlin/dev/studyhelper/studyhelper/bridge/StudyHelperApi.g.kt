@@ -135,6 +135,43 @@ data class PermissionStatus (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class AppInfo (
+  val packageName: String,
+  val appName: String,
+  val isMonitored: Boolean,
+  val iconBytes: ByteArray? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): AppInfo {
+      val packageName = pigeonVar_list[0] as String
+      val appName = pigeonVar_list[1] as String
+      val isMonitored = pigeonVar_list[2] as Boolean
+      val iconBytes = pigeonVar_list[3] as ByteArray?
+      return AppInfo(packageName, appName, isMonitored, iconBytes)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      packageName,
+      appName,
+      isMonitored,
+      iconBytes,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is AppInfo) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -146,6 +183,11 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
       130.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           PermissionStatus.fromList(it)
+        }
+      }
+      131.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          AppInfo.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -161,16 +203,25 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.toList())
       }
+      is AppInfo -> {
+        stream.write(131)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
 }
+
 
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface StudyHelperHostApi {
   fun getPermissionStatus(): PermissionStatus
   fun requestPermission(type: PermissionType)
   fun openOemBatterySettings()
+  fun getInstalledApps(includeIcons: Boolean, callback: (Result<List<AppInfo>>) -> Unit)
+  fun getMonitoredPackages(): List<String>
+  fun setAppMonitored(packageName: String, monitored: Boolean)
+  fun setMonitoredPackages(packages: List<String>)
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -220,6 +271,78 @@ interface StudyHelperHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               api.openOemBatterySettings()
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getInstalledApps$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val includeIconsArg = args[0] as Boolean
+            api.getInstalledApps(includeIconsArg) { result: Result<List<AppInfo>> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(StudyHelperApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(StudyHelperApiPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getMonitoredPackages$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getMonitoredPackages())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setAppMonitored$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packageNameArg = args[0] as String
+            val monitoredArg = args[1] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setAppMonitored(packageNameArg, monitoredArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setMonitoredPackages$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packagesArg = args[0] as List<String>
+            val wrapped: List<Any?> = try {
+              api.setMonitoredPackages(packagesArg)
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)

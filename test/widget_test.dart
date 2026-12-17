@@ -6,10 +6,12 @@ import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 
 class _FakeHostApi extends StudyHelperHostApi {
-  _FakeHostApi(this._status);
+  _FakeHostApi(this._status, [List<AppInfo>? apps]) : _apps = apps ?? [];
 
   final PermissionStatus _status;
+  final List<AppInfo> _apps;
   final List<PermissionType> requested = [];
+  final Map<String, bool> toggledApps = {};
 
   @override
   Future<PermissionStatus> getPermissionStatus() async => _status;
@@ -21,6 +23,21 @@ class _FakeHostApi extends StudyHelperHostApi {
 
   @override
   Future<void> openOemBatterySettings() async {}
+
+  @override
+  Future<List<AppInfo>> getInstalledApps(bool includeIcons) async => _apps;
+
+  @override
+  Future<List<String>> getMonitoredPackages() async =>
+      _apps.where((a) => a.isMonitored).map((a) => a.packageName).toList();
+
+  @override
+  Future<void> setAppMonitored(String packageName, bool monitored) async {
+    toggledApps[packageName] = monitored;
+  }
+
+  @override
+  Future<void> setMonitoredPackages(List<String> packages) async {}
 }
 
 void main() {
@@ -109,5 +126,62 @@ void main() {
     await tester.tap(find.byIcon(Icons.light_mode_outlined));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
+  });
+
+  testWidgets('Home navigates to App Picker and toggles monitored app', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: false,
+      ),
+      [
+        AppInfo(
+          packageName: 'com.example.social',
+          appName: 'SocialScroll',
+          isMonitored: false,
+        ),
+        AppInfo(
+          packageName: 'com.example.video',
+          appName: 'VideoStream',
+          isMonitored: true,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: const StudyHelperApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Continue to StudyHelper'), 200);
+    await tester.ensureVisible(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('What is your\ngoal for today?'), findsOneWidget);
+    expect(find.text('App Monitoring'), findsOneWidget);
+
+    // Tap '+' to open App Picker
+    await tester.tap(find.byIcon(Icons.add_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SocialScroll'), findsOneWidget);
+    expect(find.text('1 selected'), findsOneWidget);
+
+    await tester.tap(find.text('SocialScroll'));
+    await tester.pumpAndSettle();
+
+    expect(fakeApi.toggledApps['com.example.social'], isTrue);
+    expect(find.text('2 selected'), findsOneWidget);
   });
 }

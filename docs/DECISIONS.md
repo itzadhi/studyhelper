@@ -19,3 +19,7 @@
 ## ADR-005: `elapsedRealtime()` for Cooldown & Lock Timers
 - **Decision:** Store monotonic `SystemClock.elapsedRealtime()` deltas (with boot-count awareness) for active cooldowns and friction-guard delays.
 - **Reasoning:** Prevents casual bypass by changing the device's wall-clock time in Android Settings.
+
+## ADR-006: Native `SQLiteOpenHelper` (`EngineDatabaseHelper`) for Kotlin Engine State
+- **Decision:** Use Android's built-in `SQLiteOpenHelper` (`studyhelper_engine.db`) in Kotlin instead of Room/KSP.
+- **Reasoning:** Provides zero-dependency, fast builds with AGP 9.3 / Kotlin 2.4 without KSP/annotation-processor version churn, while keeping engine state 100% independent of Flutter.

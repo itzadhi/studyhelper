@@ -36,9 +36,29 @@ class PermissionStatus {
   final bool deviceAdmin;
 }
 
+class AppInfo {
+  const AppInfo({
+    required this.packageName,
+    required this.appName,
+    required this.isMonitored,
+    this.iconBytes,
+  });
+
+  final String packageName;
+  final String appName;
+  final bool isMonitored;
+  final Uint8List? iconBytes;
+}
+
 @HostApi()
 abstract class StudyHelperHostApi {
   PermissionStatus getPermissionStatus();
   void requestPermission(PermissionType type);
   void openOemBatterySettings();
+
+  @async
+  List<AppInfo> getInstalledApps(bool includeIcons);
+  List<String> getMonitoredPackages();
+  void setAppMonitored(String packageName, bool monitored);
+  void setMonitoredPackages(List<String> packages);
 }

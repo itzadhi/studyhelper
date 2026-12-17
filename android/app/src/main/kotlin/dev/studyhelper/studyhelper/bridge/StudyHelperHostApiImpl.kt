@@ -10,6 +10,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
@@ -19,13 +21,20 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import dev.studyhelper.studyhelper.admin.StudyHelperDeviceAdminReceiver
+import dev.studyhelper.studyhelper.apps.InstalledAppsRepository
+import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
 import dev.studyhelper.studyhelper.service.StudyHelperAccessibilityService
+import java.util.concurrent.Executors
 
 class StudyHelperHostApiImpl(
     private val activity: Activity,
 ) : StudyHelperHostApi {
 
     private var askedNotificationOnce = false
+    private val dbHelper = EngineDatabaseHelper(activity)
+    private val appsRepository = InstalledAppsRepository(activity)
+    private val ioExecutor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun getPermissionStatus(): PermissionStatus {
         return PermissionStatus(
@@ -56,6 +65,31 @@ class StudyHelperHostApiImpl(
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         startActivitySafely(intent)
+    }
+
+    override fun getInstalledApps(
+        includeIcons: Boolean,
+        callback: (Result<List<AppInfo>>) -> Unit,
+    ) {
+        ioExecutor.execute {
+            val result = runCatching {
+                val monitored = dbHelper.getMonitoredPackages()
+                appsRepository.loadLaunchableApps(monitored, includeIcons)
+            }
+            mainHandler.post { callback(result) }
+        }
+    }
+
+    override fun getMonitoredPackages(): List<String> {
+        return dbHelper.getMonitoredPackages().toList()
+    }
+
+    override fun setAppMonitored(packageName: String, monitored: Boolean) {
+        dbHelper.setAppMonitored(packageName, monitored)
+    }
+
+    override fun setMonitoredPackages(packages: List<String>) {
+        dbHelper.setMonitoredPackages(packages)
     }
 
     private fun hasUsageStatsPermission(): Boolean {

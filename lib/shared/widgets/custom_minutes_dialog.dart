@@ -7,30 +7,60 @@ Future<int?> showCustomMinutesDialog({
   required String title,
   required int initialMinutes,
   int minMinutes = 1,
-  int maxMinutes = 480,
+  int maxMinutes = 720,
 }) async {
-  final controller = TextEditingController(text: initialMinutes.toString());
+  final hoursCtrl = TextEditingController(
+    text: (initialMinutes ~/ 60).toString(),
+  );
+  final minsCtrl = TextEditingController(
+    text: (initialMinutes % 60).toString(),
+  );
+
   return showDialog<int>(
     context: context,
     builder: (ctx) {
       final colors = ctx.appColors;
       return AlertDialog(
         title: Text(title),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(
-            suffixText: 'min',
-            hintText: '$minMinutes – $maxMinutes',
-            filled: true,
-            fillColor: colors.bgSurfaceAlt,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadii.tile),
-              borderSide: BorderSide(color: colors.borderSubtle),
+        content: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: hoursCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  labelText: 'Hours',
+                  suffixText: 'hr',
+                  filled: true,
+                  fillColor: colors.bgSurfaceAlt,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.tile),
+                    borderSide: BorderSide(color: colors.borderSubtle),
+                  ),
+                ),
+              ),
             ),
-          ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: TextField(
+                controller: minsCtrl,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  labelText: 'Minutes',
+                  suffixText: 'min',
+                  filled: true,
+                  fillColor: colors.bgSurfaceAlt,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.tile),
+                    borderSide: BorderSide(color: colors.borderSubtle),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -42,12 +72,14 @@ Future<int?> showCustomMinutesDialog({
           ),
           FilledButton(
             onPressed: () {
-              final parsed = int.tryParse(controller.text.trim());
-              if (parsed == null) {
-                Navigator.of(ctx).pop();
+              final h = int.tryParse(hoursCtrl.text.trim()) ?? 0;
+              final m = int.tryParse(minsCtrl.text.trim()) ?? 0;
+              final total = (h * 60) + m;
+              if (total <= 0) {
+                Navigator.of(ctx).pop(minMinutes);
                 return;
               }
-              Navigator.of(ctx).pop(parsed.clamp(minMinutes, maxMinutes));
+              Navigator.of(ctx).pop(total.clamp(minMinutes, maxMinutes));
             },
             style: FilledButton.styleFrom(
               backgroundColor: colors.accentLavender,
@@ -59,4 +91,12 @@ Future<int?> showCustomMinutesDialog({
       );
     },
   );
+}
+
+String formatMinutesLabel(int totalMinutes) {
+  final h = totalMinutes ~/ 60;
+  final m = totalMinutes % 60;
+  if (h == 0) return '$m min';
+  if (m == 0) return '$h hr';
+  return '${h}h ${m}m';
 }

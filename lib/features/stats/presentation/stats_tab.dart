@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,8 +27,38 @@ class StatsTab extends ConsumerStatefulWidget {
   ConsumerState<StatsTab> createState() => _StatsTabState();
 }
 
-class _StatsTabState extends ConsumerState<StatsTab> {
+class _StatsTabState extends ConsumerState<StatsTab>
+    with WidgetsBindingObserver {
   bool _showTimeline = true;
+  Timer? _autoRefreshTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Refresh silently when Stats opens and every 15s while visible.
+    Future.microtask(
+      () => ref.read(usageStatsProvider.notifier).refreshSilently(),
+    );
+    _autoRefreshTimer = Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => ref.read(usageStatsProvider.notifier).refreshSilently(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _autoRefreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(usageStatsProvider.notifier).refreshSilently();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -339,8 +371,8 @@ class _WeeklyBarCard extends StatelessWidget {
                         BarChartRodData(
                           toY: points[i].totalMinutes.toDouble(),
                           color: i == points.length - 1
-                              ? colors.accentLavender
-                              : colors.accentSky.withValues(alpha: 0.7),
+                              ? colors.accentBlush
+                              : colors.accentSky,
                           width: 18,
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(8),

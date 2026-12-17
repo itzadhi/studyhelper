@@ -25,7 +25,7 @@ class MainActivity : FlutterActivity() {
 
         // Prevent white flash on cold start and configure edge-to-edge system bars.
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        val bgColor = if (isDark) Color.parseColor("#14100F") else Color.parseColor("#EFEFF4")
+        val bgColor = if (isDark) Color.parseColor("#0D0F17") else Color.parseColor("#EFEFF4")
         window.setBackgroundDrawable(ColorDrawable(bgColor))
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT

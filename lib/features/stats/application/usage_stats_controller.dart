@@ -19,6 +19,16 @@ class UsageStatsController extends AsyncNotifier<UsageStatsSnapshot> {
       () => ref.read(hostApiProvider).getUsageStats(),
     );
   }
+
+  /// Refreshes stats in place without flashing a loading spinner.
+  Future<void> refreshSilently() async {
+    final next = await AsyncValue.guard(
+      () => ref.read(hostApiProvider).getUsageStats(),
+    );
+    if (next.hasValue) {
+      state = next;
+    }
+  }
 }
 
 String formatDurationSeconds(int totalSeconds) {

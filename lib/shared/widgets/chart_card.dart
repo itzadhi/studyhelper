@@ -23,7 +23,7 @@ class ChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final lineColor = isDark ? colors.accentLavender : colors.accentSky;
+    final lineColor = isDark ? colors.accentSky : colors.accentSky;
 
     final spots = <FlSpot>[
       for (var i = 0; i < hourlyMinutes.length; i++)

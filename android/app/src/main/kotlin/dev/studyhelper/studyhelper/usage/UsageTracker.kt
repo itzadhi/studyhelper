@@ -99,9 +99,9 @@ class UsageTracker(private val context: Context) {
             }
 
         val mergedSessions = mergeSessions(todayResult.rawSessions)
-            .filter { (it.endMillis - it.startMillis) >= 15_000L }
+            .filter { (it.endMillis - it.startMillis) >= 3_000L }
             .sortedByDescending { it.startMillis }
-            .take(60)
+            .take(120)
             .mapNotNull { raw ->
                 val (label, icon) = resolveMeta(raw.packageName) ?: return@mapNotNull null
                 UsageSession(
@@ -164,6 +164,12 @@ class UsageTracker(private val context: Context) {
                 (type == UsageEvents.Event.MOVE_TO_BACKGROUND)
 
             if (isResume) {
+                // Close any previous foreground app if OEM skipped its pause event.
+                val prevEntries = activeStarts.entries.filter { it.key != pkg }.toList()
+                for ((prevPkg, prevStart) in prevEntries) {
+                    activeStarts.remove(prevPkg)
+                    recordInterval(prevStart, event.timeStamp, startMs, prevPkg, perPackageMs, hourlyMs, rawSessions)
+                }
                 activeStarts[pkg] = event.timeStamp
             } else if (isPause) {
                 val startedAt = activeStarts.remove(pkg) ?: continue

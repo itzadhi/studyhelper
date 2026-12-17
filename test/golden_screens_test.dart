@@ -201,7 +201,7 @@ void main() {
 
       await tester.pumpWidget(_wrapScreen(const HomeScreen(), mode));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.layers_rounded));
+      await tester.tap(find.byIcon(Icons.bar_chart_rounded));
       await tester.pumpAndSettle();
 
       await expectLater(

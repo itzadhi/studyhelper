@@ -153,7 +153,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                         label: Text(
                           _durations.contains(_selectedMinutes)
                               ? 'Custom'
-                              : '$_selectedMinutes min',
+                              : formatMinutesLabel(_selectedMinutes),
                         ),
                         onPressed: () async {
                           final custom = await showCustomMinutesDialog(
@@ -161,7 +161,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                             title: 'Custom Focus Duration',
                             initialMinutes: _selectedMinutes,
                             minMinutes: 1,
-                            maxMinutes: 480,
+                            maxMinutes: 720,
                           );
                           if (custom != null) {
                             setState(() => _selectedMinutes = custom);
@@ -244,7 +244,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                   child: Text(
                     isActive
                         ? 'End Focus Session'
-                        : 'Start $_selectedMinutes Min Focus',
+                        : 'Start ${formatMinutesLabel(_selectedMinutes)} Focus',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,

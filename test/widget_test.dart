@@ -334,7 +334,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Switch to Stats tab
-    await tester.tap(find.byIcon(Icons.layers_rounded));
+    await tester.tap(find.byIcon(Icons.bar_chart_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('Your Time Detoxed'), findsOneWidget);
@@ -430,9 +430,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Always Whitelisted'), findsOneWidget);
-    await tester.ensureVisible(find.text('Start 25 Min Focus'));
+    await tester.ensureVisible(find.text('Start 25 min Focus'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start 25 Min Focus'));
+    await tester.tap(find.text('Start 25 min Focus'));
     await tester.pump();
 
     expect((await fakeApi.getFocusSessionState()).active, isTrue);

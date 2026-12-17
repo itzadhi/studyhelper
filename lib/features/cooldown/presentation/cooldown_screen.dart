@@ -112,7 +112,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                     Expanded(
                       child: StatCard(
                         label: 'Usage',
-                        value: '$_usageMinutes min',
+                        value: formatMinutesLabel(_usageMinutes),
                         accentColor: colors.accentBlush,
                         selected: _editingUsage,
                         onTap: () => setState(() => _editingUsage = true),
@@ -122,7 +122,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                     Expanded(
                       child: StatCard(
                         label: 'Block',
-                        value: '$_blockMinutes min',
+                        value: formatMinutesLabel(_blockMinutes),
                         accentColor: colors.accentSky,
                         selected: !_editingUsage,
                         onTap: () => setState(() => _editingUsage = false),
@@ -140,7 +140,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                           : 'Custom Block Duration',
                       initialMinutes: activeMinutes,
                       minMinutes: 1,
-                      maxMinutes: 180,
+                      maxMinutes: 720,
                     );
                     if (custom != null) {
                       setState(() {
@@ -156,7 +156,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '$activeMinutes Min',
+                        formatMinutesLabel(activeMinutes),
                         style: TextStyle(
                           fontSize: 30,
                           fontWeight: FontWeight.w800,

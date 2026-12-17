@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/shared/widgets/circle_arrow_button.dart';
 
 class ChartCard extends StatelessWidget {
   const ChartCard({
@@ -21,6 +22,9 @@ class ChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final lineColor = isDark ? colors.accentLavender : colors.accentSky;
+
     final spots = <FlSpot>[
       for (var i = 0; i < hourlyMinutes.length; i++)
         FlSpot(i.toDouble(), (hourlyMinutes[i] / 60.0).clamp(0.0, 4.0)),
@@ -51,13 +55,22 @@ class ChartCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(
-                          headlineValue,
-                          style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.w600,
-                            color: colors.textPrimary,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              headlineValue,
+                              style: TextStyle(
+                                fontSize: 32,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.6,
+                                color: colors.textPrimary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
@@ -71,22 +84,9 @@ class ChartCard extends StatelessWidget {
                 ),
               ),
               if (onActionTap != null)
-                Material(
-                  color: colors.textPrimary,
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    onTap: onActionTap,
-                    customBorder: const CircleBorder(),
-                    child: SizedBox(
-                      width: 36,
-                      height: 36,
-                      child: Icon(
-                        Icons.refresh_rounded,
-                        size: 18,
-                        color: colors.bgCanvas,
-                      ),
-                    ),
-                  ),
+                CircleArrowButton(
+                  onTap: onActionTap,
+                  icon: Icons.north_east_rounded,
                 ),
             ],
           ),
@@ -128,12 +128,17 @@ class ChartCard extends StatelessWidget {
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
-                  horizontalInterval: 2,
-                  getDrawingHorizontalLine: (_) => FlLine(
-                    color: colors.borderSubtle,
-                    strokeWidth: 1,
-                    dashArray: [4, 4],
-                  ),
+                  horizontalInterval: 1,
+                  getDrawingHorizontalLine: (value) {
+                    if (value == 3) {
+                      return const FlLine(strokeWidth: 0);
+                    }
+                    return FlLine(
+                      color: colors.borderSubtle,
+                      strokeWidth: 1,
+                      dashArray: [4, 4],
+                    );
+                  },
                 ),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
@@ -150,10 +155,14 @@ class ChartCard extends StatelessWidget {
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 28,
-                      interval: 2,
+                      interval: 1,
                       getTitlesWidget: (value, _) {
+                        final v = value.toInt();
+                        if (v != 0 && v != 1 && v != 2 && v != 4) {
+                          return const SizedBox.shrink();
+                        }
                         return Text(
-                          '${value.toInt()}h',
+                          '${v}h',
                           style: TextStyle(
                             fontSize: 11,
                             color: colors.textSecondary,
@@ -168,8 +177,8 @@ class ChartCard extends StatelessWidget {
                     spots: spots,
                     isCurved: true,
                     preventCurveOverShooting: true,
-                    color: colors.accentSky,
-                    barWidth: 2.5,
+                    color: lineColor,
+                    barWidth: 2.2,
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
@@ -177,8 +186,8 @@ class ChartCard extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          colors.accentSky.withValues(alpha: 0.45),
-                          colors.accentSky.withValues(alpha: 0.04),
+                          lineColor.withValues(alpha: isDark ? 0.35 : 0.45),
+                          lineColor.withValues(alpha: 0.0),
                         ],
                       ),
                     ),

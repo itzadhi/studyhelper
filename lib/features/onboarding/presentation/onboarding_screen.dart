@@ -58,13 +58,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                   _TopBar(
                     isSettingsMode: widget.isSettingsMode,
                     isDark: themeMode == ThemeMode.dark,
-                    onToggleTheme: () {
-                      ref
-                          .read(themeModeProvider.notifier)
-                          .state = themeMode == ThemeMode.dark
-                          ? ThemeMode.light
-                          : ThemeMode.dark;
-                    },
+                    onToggleTheme: () =>
+                        ref.read(themeModeProvider.notifier).toggleDarkLight(),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   if (!widget.isSettingsMode) ...[

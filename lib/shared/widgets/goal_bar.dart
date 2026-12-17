@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/shared/widgets/circle_arrow_button.dart';
 
 class GoalBar extends StatelessWidget {
   const GoalBar({
@@ -27,13 +28,15 @@ class GoalBar extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.xl,
-            AppSpacing.sm,
-            AppSpacing.sm,
-            AppSpacing.sm,
+            AppSpacing.xs + 2,
+            AppSpacing.xs + 2,
+            AppSpacing.xs + 2,
           ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            border: Border.all(color: colors.borderSubtle),
+            border: Border.all(
+              color: colors.borderSubtle.withValues(alpha: 0.5),
+            ),
           ),
           child: Row(
             children: [
@@ -46,19 +49,7 @@ class GoalBar extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: colors.textPrimary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.north_east_rounded,
-                  size: 18,
-                  color: colors.bgCanvas,
-                ),
-              ),
+              const CircleArrowButton(size: 38),
             ],
           ),
         ),

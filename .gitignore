@@ -49,6 +49,7 @@ app.*.map.json
 
 # Local reference screenshots & signing secrets (never commit)
 Studyhelper.png
+shots/
 *.jks
 *.keystore
 android/key.properties

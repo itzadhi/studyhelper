@@ -89,6 +89,16 @@ class _FakeHostApi extends StudyHelperHostApi {
       cooldownRemainingSeconds: 0,
     );
   }
+
+  AppThemeMode _themeMode = AppThemeMode.dark;
+
+  @override
+  Future<AppThemeMode> getThemeMode() async => _themeMode;
+
+  @override
+  Future<void> setThemeMode(AppThemeMode mode) async {
+    _themeMode = mode;
+  }
 }
 
 void main() {
@@ -283,7 +293,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.person_outline_rounded));
     await tester.pumpAndSettle();
 
-    expect(find.text('Study Dark Theme'), findsOneWidget);
+    expect(find.text('Appearance'), findsOneWidget);
     expect(find.text('Permissions & Engine Setup'), findsOneWidget);
   });
 

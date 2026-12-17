@@ -10,6 +10,7 @@ import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/block_card.dart';
 import 'package:studyhelper/shared/widgets/goal_bar.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
+import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/pill_nav.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -24,20 +25,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeMode = ref.watch(themeModeProvider);
-
     return Scaffold(
       body: Stack(
         children: [
           if (_tabIndex == 0)
             _DailyCheckInBody(
-              isDark: themeMode == ThemeMode.dark,
               onOpenSettings: () => setState(() => _tabIndex = 2),
             )
           else if (_tabIndex == 1)
-            const SafeArea(child: StatsTab())
+            SafeArea(
+              bottom: false,
+              child: StatsTab(
+                onOpenSettings: () => setState(() => _tabIndex = 2),
+              ),
+            )
           else
-            const SafeArea(child: SettingsTab()),
+            const SafeArea(bottom: false, child: SettingsTab()),
           Positioned(
             left: 0,
             right: 0,
@@ -56,9 +59,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 class _DailyCheckInBody extends ConsumerWidget {
-  const _DailyCheckInBody({required this.isDark, required this.onOpenSettings});
+  const _DailyCheckInBody({required this.onOpenSettings});
 
-  final bool isDark;
   final VoidCallback onOpenSettings;
 
   @override
@@ -73,9 +75,72 @@ class _DailyCheckInBody extends ConsumerWidget {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
-          child: _FullBleedGreetingHero(
-            colors: colors,
-            onOpenSettings: onOpenSettings,
+          child: MascotHeader(
+            headerColor: colors.cardSky,
+            mascotAccent: colors.accentSky,
+            topBar: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: colors.bgCanvas.withValues(alpha: 0.18),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: LumiMascot(
+                      size: 30,
+                      accentColor: colors.accentLavender,
+                    ),
+                  ),
+                ),
+                Text(
+                  'Daily check in',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Material(
+                  color: colors.bgCanvas.withValues(alpha: 0.18),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: 'Settings',
+                    onPressed: onOpenSettings,
+                    icon: Icon(
+                      Icons.tune_rounded,
+                      color: colors.textPrimary,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            eyebrow: 'Hi, there',
+            heading: Text.rich(
+              TextSpan(
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 30),
+                children: const [
+                  TextSpan(text: 'What is your\n'),
+                  TextSpan(
+                    text: 'goal for today?',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+            bottomChild: GoalBar(
+              label: 'Choose a goal',
+              tintColor: colors.bgCanvas.withValues(alpha: 0.25),
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Daily check-in goal picker arrives in Milestone 7.',
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         ),
         SliverPadding(
@@ -87,7 +152,7 @@ class _DailyCheckInBody extends ConsumerWidget {
           ),
           sliver: SliverList.list(
             children: [
-              _AppMonitoringRow(
+              AppMonitoringRow(
                 monitoredApps: monitoredApps,
                 onAddTap: () => context.push('/apps'),
               ),
@@ -97,6 +162,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                   Expanded(
                     child: BlockCard(
                       title: 'Set Anti-Doom\nScrolling',
+                      cardColor: colors.cardPink,
                       accentColor: colors.accentBlush,
                       doodleVariant: 0,
                       chipLabel: antiDoomChip,
@@ -107,7 +173,8 @@ class _DailyCheckInBody extends ConsumerWidget {
                   Expanded(
                     child: BlockCard(
                       title: 'Block All Apps\nNow',
-                      accentColor: colors.accentSky,
+                      cardColor: colors.cardPeriwinkle,
+                      accentColor: colors.accentPeriwinkle,
                       doodleVariant: 1,
                       onTap: () => _showComingSoon(
                         context,
@@ -133,142 +200,14 @@ class _DailyCheckInBody extends ConsumerWidget {
   }
 
   void _showComingSoon(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
-class _FullBleedGreetingHero extends StatelessWidget {
-  const _FullBleedGreetingHero({
-    required this.colors,
-    required this.onOpenSettings,
-  });
-
-  final AppColors colors;
-  final VoidCallback onOpenSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final topPadding = MediaQuery.paddingOf(context).top;
-    final bg = isDark
-        ? Color.alphaBlend(
-            colors.accentSky.withValues(alpha: 0.16),
-            colors.bgSurface,
-          )
-        : colors.accentSky.withValues(alpha: 0.85);
-
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        topPadding + AppSpacing.md,
-        AppSpacing.xl,
-        AppSpacing.xl,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(AppRadii.hero),
-        ),
-        border: Border(
-          bottom: BorderSide(
-            color: isDark
-                ? colors.accentSky.withValues(alpha: 0.25)
-                : colors.borderSubtle,
-          ),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: colors.bgCanvas.withValues(alpha: 0.22),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: LumiMascot(
-                    size: 30,
-                    accentColor: colors.accentLavender,
-                  ),
-                ),
-              ),
-              Text(
-                'Daily check in',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Material(
-                color: colors.bgCanvas.withValues(alpha: 0.22),
-                shape: const CircleBorder(),
-                child: IconButton(
-                  tooltip: 'Settings',
-                  onPressed: onOpenSettings,
-                  icon: Icon(
-                    Icons.tune_rounded,
-                    color: colors.textPrimary,
-                    size: 20,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Ready to focus',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.textPrimary.withValues(alpha: 0.78),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'What is your\ngoal for today?',
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(fontSize: 30),
-                    ),
-                  ],
-                ),
-              ),
-              LumiMascot(size: 92, accentColor: colors.accentSky),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          GoalBar(
-            label: 'Choose a goal',
-            tintColor: isDark
-                ? colors.bgCanvas.withValues(alpha: 0.35)
-                : colors.bgCanvas.withValues(alpha: 0.35),
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Daily check-in goal picker arrives in Milestone 7.',
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AppMonitoringRow extends StatelessWidget {
-  const _AppMonitoringRow({
+class AppMonitoringRow extends StatelessWidget {
+  const AppMonitoringRow({
+    super.key,
     required this.monitoredApps,
     required this.onAddTap,
   });

@@ -23,16 +23,9 @@ class PillNav extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: const Color(0xFF18161B),
+        color: colors.navBg,
         borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: colors.borderSubtle),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.28),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        border: Border.all(color: colors.navBorder),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -54,15 +47,15 @@ class PillNav extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: selectedIndex == i
                           ? colors.accentLavender
-                          : const Color(0xFF28242C),
+                          : colors.navInactiveBg,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       items[i].icon,
                       size: 21,
                       color: selectedIndex == i
-                          ? const Color(0xFF18161B)
-                          : const Color(0xFFF5EFEA),
+                          ? colors.onAccent
+                          : colors.navInactiveFg,
                     ),
                   ),
                 ),

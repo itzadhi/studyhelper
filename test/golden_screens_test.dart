@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
+import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/features/cooldown/presentation/cooldown_screen.dart';
+import 'package:studyhelper/features/home/presentation/home_screen.dart';
+import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
+
+class _GoldenFakeApi extends StudyHelperHostApi {
+  @override
+  Future<PermissionStatus> getPermissionStatus() async => PermissionStatus(
+    usageAccess: true,
+    accessibility: true,
+    overlay: true,
+    notifications: true,
+    batteryOptimization: true,
+    deviceAdmin: false,
+  );
+
+  @override
+  Future<void> requestPermission(PermissionType type) async {}
+
+  @override
+  Future<void> openOemBatterySettings() async {}
+
+  @override
+  Future<List<AppInfo>> getInstalledApps(bool includeIcons) async => [
+    AppInfo(
+      packageName: 'com.example.social',
+      appName: 'SocialScroll',
+      isMonitored: true,
+    ),
+    AppInfo(
+      packageName: 'com.example.video',
+      appName: 'VideoStream',
+      isMonitored: true,
+    ),
+  ];
+
+  @override
+  Future<List<String>> getMonitoredPackages() async => [
+    'com.example.social',
+    'com.example.video',
+  ];
+
+  @override
+  Future<void> setAppMonitored(String packageName, bool monitored) async {}
+
+  @override
+  Future<void> setMonitoredPackages(List<String> packages) async {}
+
+  @override
+  Future<UsageStatsSnapshot> getUsageStats() async => UsageStatsSnapshot(
+    hasUsageAccess: true,
+    todayTotalSeconds: 4380,
+    todayHourlyMinutes: [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      15,
+      35,
+      10,
+      45,
+      70,
+      30,
+      85,
+      45,
+      120,
+      60,
+      20,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+    ],
+    weeklyPoints: [
+      DailyUsagePoint(dayLabel: 'Mon', totalMinutes: 90),
+      DailyUsagePoint(dayLabel: 'Tue', totalMinutes: 73),
+      DailyUsagePoint(dayLabel: 'Wed', totalMinutes: 50),
+    ],
+    appUsages: [
+      AppUsageSummary(
+        packageName: 'com.example.social',
+        appName: 'SocialScroll',
+        totalSeconds: 4380,
+        isMonitored: true,
+      ),
+    ],
+    todaySessions: [
+      UsageSession(
+        packageName: 'com.example.social',
+        appName: 'SocialScroll',
+        startMillis: 1700000000000,
+        endMillis: 1700000900000,
+        isMonitored: true,
+      ),
+    ],
+  );
+
+  @override
+  Future<AntiDoomConfig> getAntiDoomConfig() async => AntiDoomConfig(
+    enabled: true,
+    usageMinutes: 5,
+    blockMinutes: 5,
+    cooldownRemainingSeconds: 0,
+  );
+
+  @override
+  Future<void> setAntiDoomConfig(
+    bool enabled,
+    int usageMinutes,
+    int blockMinutes,
+  ) async {}
+
+  @override
+  Future<AppThemeMode> getThemeMode() async => AppThemeMode.dark;
+
+  @override
+  Future<void> setThemeMode(AppThemeMode mode) async {}
+}
+
+Widget _wrapScreen(Widget child, ThemeMode mode) {
+  return ProviderScope(
+    overrides: [
+      hostApiProvider.overrideWithValue(_GoldenFakeApi()),
+      initialThemeModeProvider.overrideWithValue(mode),
+    ],
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: mode,
+      home: child,
+    ),
+  );
+}
+
+void main() {
+  for (final entry in [('light', ThemeMode.light), ('dark', ThemeMode.dark)]) {
+    final label = entry.$1;
+    final mode = entry.$2;
+
+    testWidgets('Golden: HomeScreen ($label)', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(_wrapScreen(const HomeScreen(), mode));
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/home_$label.png'),
+      );
+    });
+
+    testWidgets('Golden: StatsTab ($label)', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(_wrapScreen(const HomeScreen(), mode));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.bar_chart_rounded));
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/stats_$label.png'),
+      );
+    });
+
+    testWidgets('Golden: CooldownScreen ($label)', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(_wrapScreen(const CooldownScreen(), mode));
+      await tester.pumpAndSettle();
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/cooldown_$label.png'),
+      );
+    });
+  }
+}

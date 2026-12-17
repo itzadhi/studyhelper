@@ -1,11 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
+import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 
-/// Tracks the active Material 3 theme mode (defaults to dark "Study" mood).
-final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.dark);
+/// Initial theme mode read synchronously before first frame (via main.dart).
+final initialThemeModeProvider = Provider<ThemeMode>((ref) => ThemeMode.dark);
+
+final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
+  ThemeModeController.new,
+);
+
+class ThemeModeController extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() => ref.read(initialThemeModeProvider);
+
+  Future<void> setMode(ThemeMode mode) async {
+    state = mode;
+    final pigeonMode = switch (mode) {
+      ThemeMode.system => AppThemeMode.system,
+      ThemeMode.light => AppThemeMode.light,
+      ThemeMode.dark => AppThemeMode.dark,
+    };
+    try {
+      await ref.read(hostApiProvider).setThemeMode(pigeonMode);
+    } catch (_) {
+      // Ignore in widget tests without a platform channel.
+    }
+  }
+
+  Future<void> toggleDarkLight() async {
+    await setMode(state == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark);
+  }
+}
 
 abstract final class AppRadii {
-  static const double card = 24.0;
+  static const double card = 28.0;
   static const double hero = 32.0;
   static const double tile = 16.0;
   static const double pill = 999.0;
@@ -29,11 +59,23 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.bgSurfaceAlt,
     required this.textPrimary,
     required this.textSecondary,
+    required this.borderSubtle,
+    required this.cardLavender,
+    required this.cardSky,
+    required this.cardPink,
+    required this.cardPeriwinkle,
     required this.accentLavender,
     required this.accentSky,
     required this.accentBlush,
+    required this.accentPeriwinkle,
     required this.accentMint,
-    required this.borderSubtle,
+    required this.onAccent,
+    required this.circleButtonBg,
+    required this.circleButtonFg,
+    required this.navBg,
+    required this.navBorder,
+    required this.navInactiveBg,
+    required this.navInactiveFg,
   });
 
   final Color bgCanvas;
@@ -41,36 +83,80 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color bgSurfaceAlt;
   final Color textPrimary;
   final Color textSecondary;
+  final Color borderSubtle;
+
+  // Card surfaces (flat pastel in Light, deep warm-tinted in Dark)
+  final Color cardLavender;
+  final Color cardSky;
+  final Color cardPink;
+  final Color cardPeriwinkle;
+
+  // High-contrast accents (for text/icons/borders/buttons)
   final Color accentLavender;
   final Color accentSky;
   final Color accentBlush;
+  final Color accentPeriwinkle;
   final Color accentMint;
-  final Color borderSubtle;
+  final Color onAccent;
 
+  final Color circleButtonBg;
+  final Color circleButtonFg;
+
+  final Color navBg;
+  final Color navBorder;
+  final Color navInactiveBg;
+  final Color navInactiveFg;
+
+  /// Calm warm "Study" dark palette — never pure #000 or pure #FFF.
   static const dark = AppColors(
-    bgCanvas: Color(0xFF12100E),
-    bgSurface: Color(0xFF1C1917),
-    bgSurfaceAlt: Color(0xFF25211E),
-    textPrimary: Color(0xFFF5EFEA),
-    textSecondary: Color(0xFFA89F96),
-    accentLavender: Color(0xFFC7B8EA),
-    accentSky: Color(0xFF9EC5E8),
-    accentBlush: Color(0xFFEBB4C0),
-    accentMint: Color(0xFFA8D5BA),
-    borderSubtle: Color(0xFF2E2925),
+    bgCanvas: Color(0xFF14100F),
+    bgSurface: Color(0xFF1E1917),
+    bgSurfaceAlt: Color(0xFF2A2321),
+    textPrimary: Color(0xFFF2EAE4),
+    textSecondary: Color(0xFFA89D96),
+    borderSubtle: Color(0xFF332B28),
+    cardLavender: Color(0xFF3B2F55),
+    cardSky: Color(0xFF1F3B4C),
+    cardPink: Color(0xFF4D2C38),
+    cardPeriwinkle: Color(0xFF2D3459),
+    accentLavender: Color(0xFFB79BE0),
+    accentSky: Color(0xFF8FCBE6),
+    accentBlush: Color(0xFFF5B8C8),
+    accentPeriwinkle: Color(0xFFB4BDF0),
+    accentMint: Color(0xFF8FD4AE),
+    onAccent: Color(0xFF1A1220),
+    circleButtonBg: Color(0xFFF2EAE4),
+    circleButtonFg: Color(0xFF14100F),
+    navBg: Color(0xFF2A2321),
+    navBorder: Color(0xFF332B28),
+    navInactiveBg: Color(0xFF1E1917),
+    navInactiveFg: Color(0xFFA89D96),
   );
 
+  /// Reference-matched pastel Light palette.
   static const light = AppColors(
-    bgCanvas: Color(0xFFF7F6FA),
+    bgCanvas: Color(0xFFEFEFF4),
     bgSurface: Color(0xFFFFFFFF),
-    bgSurfaceAlt: Color(0xFFEFEBF7),
-    textPrimary: Color(0xFF18161B),
-    textSecondary: Color(0xFF6B6573),
-    accentLavender: Color(0xFFD7C4F8),
-    accentSky: Color(0xFF9ED2F6),
-    accentBlush: Color(0xFFFBC4D0),
-    accentMint: Color(0xFFB5E5C8),
-    borderSubtle: Color(0xFFE4DFEC),
+    bgSurfaceAlt: Color(0xFFE6E4EE),
+    textPrimary: Color(0xFF1A1220),
+    textSecondary: Color(0xFF5E556B),
+    borderSubtle: Color(0xFFDCD9E6),
+    cardLavender: Color(0xFFD5B9F2),
+    cardSky: Color(0xFF9ED1EA),
+    cardPink: Color(0xFFFFC1D1),
+    cardPeriwinkle: Color(0xFFBFC6F2),
+    accentLavender: Color(0xFFD5B9F2),
+    accentSky: Color(0xFF5B9EC9),
+    accentBlush: Color(0xFFD96A88),
+    accentPeriwinkle: Color(0xFF6B77C9),
+    accentMint: Color(0xFF2E8B57),
+    onAccent: Color(0xFF1A1220),
+    circleButtonBg: Color(0xFF1A1220),
+    circleButtonFg: Color(0xFFFFFFFF),
+    navBg: Color(0xFF1A1220),
+    navBorder: Color(0xFF2D2536),
+    navInactiveBg: Color(0xFF2D2536),
+    navInactiveFg: Color(0xFFEFEFF4),
   );
 
   @override
@@ -80,11 +166,23 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? bgSurfaceAlt,
     Color? textPrimary,
     Color? textSecondary,
+    Color? borderSubtle,
+    Color? cardLavender,
+    Color? cardSky,
+    Color? cardPink,
+    Color? cardPeriwinkle,
     Color? accentLavender,
     Color? accentSky,
     Color? accentBlush,
+    Color? accentPeriwinkle,
     Color? accentMint,
-    Color? borderSubtle,
+    Color? onAccent,
+    Color? circleButtonBg,
+    Color? circleButtonFg,
+    Color? navBg,
+    Color? navBorder,
+    Color? navInactiveBg,
+    Color? navInactiveFg,
   }) {
     return AppColors(
       bgCanvas: bgCanvas ?? this.bgCanvas,
@@ -92,11 +190,23 @@ class AppColors extends ThemeExtension<AppColors> {
       bgSurfaceAlt: bgSurfaceAlt ?? this.bgSurfaceAlt,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
+      borderSubtle: borderSubtle ?? this.borderSubtle,
+      cardLavender: cardLavender ?? this.cardLavender,
+      cardSky: cardSky ?? this.cardSky,
+      cardPink: cardPink ?? this.cardPink,
+      cardPeriwinkle: cardPeriwinkle ?? this.cardPeriwinkle,
       accentLavender: accentLavender ?? this.accentLavender,
       accentSky: accentSky ?? this.accentSky,
       accentBlush: accentBlush ?? this.accentBlush,
+      accentPeriwinkle: accentPeriwinkle ?? this.accentPeriwinkle,
       accentMint: accentMint ?? this.accentMint,
-      borderSubtle: borderSubtle ?? this.borderSubtle,
+      onAccent: onAccent ?? this.onAccent,
+      circleButtonBg: circleButtonBg ?? this.circleButtonBg,
+      circleButtonFg: circleButtonFg ?? this.circleButtonFg,
+      navBg: navBg ?? this.navBg,
+      navBorder: navBorder ?? this.navBorder,
+      navInactiveBg: navInactiveBg ?? this.navInactiveBg,
+      navInactiveFg: navInactiveFg ?? this.navInactiveFg,
     );
   }
 
@@ -109,11 +219,27 @@ class AppColors extends ThemeExtension<AppColors> {
       bgSurfaceAlt: Color.lerp(bgSurfaceAlt, other.bgSurfaceAlt, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
+      borderSubtle: Color.lerp(borderSubtle, other.borderSubtle, t)!,
+      cardLavender: Color.lerp(cardLavender, other.cardLavender, t)!,
+      cardSky: Color.lerp(cardSky, other.cardSky, t)!,
+      cardPink: Color.lerp(cardPink, other.cardPink, t)!,
+      cardPeriwinkle: Color.lerp(cardPeriwinkle, other.cardPeriwinkle, t)!,
       accentLavender: Color.lerp(accentLavender, other.accentLavender, t)!,
       accentSky: Color.lerp(accentSky, other.accentSky, t)!,
       accentBlush: Color.lerp(accentBlush, other.accentBlush, t)!,
+      accentPeriwinkle: Color.lerp(
+        accentPeriwinkle,
+        other.accentPeriwinkle,
+        t,
+      )!,
       accentMint: Color.lerp(accentMint, other.accentMint, t)!,
-      borderSubtle: Color.lerp(borderSubtle, other.borderSubtle, t)!,
+      onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      circleButtonBg: Color.lerp(circleButtonBg, other.circleButtonBg, t)!,
+      circleButtonFg: Color.lerp(circleButtonFg, other.circleButtonFg, t)!,
+      navBg: Color.lerp(navBg, other.navBg, t)!,
+      navBorder: Color.lerp(navBorder, other.navBorder, t)!,
+      navInactiveBg: Color.lerp(navInactiveBg, other.navInactiveBg, t)!,
+      navInactiveFg: Color.lerp(navInactiveFg, other.navInactiveFg, t)!,
     );
   }
 }
@@ -128,20 +254,57 @@ abstract final class AppTheme {
   static ThemeData light() => _build(AppColors.light, Brightness.light);
 
   static ThemeData _build(AppColors colors, Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final colorScheme = ColorScheme(
+      brightness: brightness,
+      primary: colors.accentLavender,
+      onPrimary: colors.onAccent,
+      secondary: colors.accentSky,
+      onSecondary: colors.onAccent,
+      error: colors.accentBlush,
+      onError: colors.onAccent,
+      surface: colors.bgSurface,
+      onSurface: colors.textPrimary,
+      surfaceContainerHighest: colors.bgSurfaceAlt,
+      outline: colors.borderSubtle,
+    );
+
     final base = ThemeData(
       useMaterial3: true,
       brightness: brightness,
       scaffoldBackgroundColor: colors.bgCanvas,
-      colorScheme: ColorScheme(
-        brightness: brightness,
-        primary: colors.accentLavender,
-        onPrimary: colors.bgCanvas,
-        secondary: colors.accentSky,
-        onSecondary: colors.bgCanvas,
-        error: colors.accentBlush,
-        onError: colors.bgCanvas,
-        surface: colors.bgSurface,
-        onSurface: colors.textPrimary,
+      colorScheme: colorScheme,
+      splashColor: colors.accentLavender.withValues(alpha: 0.14),
+      highlightColor: colors.accentLavender.withValues(alpha: 0.08),
+      dividerColor: colors.borderSubtle,
+      appBarTheme: AppBarTheme(
+        backgroundColor: colors.bgCanvas,
+        foregroundColor: colors.textPrimary,
+        surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: isDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: colors.bgSurface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.card),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: colors.bgSurface,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadii.hero),
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colors.bgSurfaceAlt,
+        contentTextStyle: TextStyle(color: colors.textPrimary),
+        behavior: SnackBarBehavior.floating,
       ),
       extensions: [colors],
     );
@@ -150,14 +313,14 @@ abstract final class AppTheme {
       textTheme: base.textTheme.copyWith(
         headlineMedium: TextStyle(
           fontSize: 28,
-          fontWeight: FontWeight.w300,
+          fontWeight: FontWeight.w400,
           letterSpacing: -0.5,
           color: colors.textPrimary,
-          height: 1.2,
+          height: 1.18,
         ),
         titleLarge: TextStyle(
           fontSize: 20,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
           color: colors.textPrimary,
         ),
         titleMedium: TextStyle(

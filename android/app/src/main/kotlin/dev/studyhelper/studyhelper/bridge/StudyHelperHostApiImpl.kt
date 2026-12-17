@@ -20,6 +20,7 @@ import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import dev.studyhelper.studyhelper.MainActivity
 import dev.studyhelper.studyhelper.admin.StudyHelperDeviceAdminReceiver
 import dev.studyhelper.studyhelper.apps.InstalledAppsRepository
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
@@ -123,6 +124,17 @@ class StudyHelperHostApiImpl(
             blockMinutes = blockMinutes.toInt(),
         )
         EngineForegroundService.sync(activity)
+    }
+
+    override fun getThemeMode(): AppThemeMode {
+        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
+        val raw = prefs.getInt(MainActivity.KEY_THEME_MODE, AppThemeMode.DARK.raw)
+        return AppThemeMode.ofRaw(raw) ?: AppThemeMode.DARK
+    }
+
+    override fun setThemeMode(mode: AppThemeMode) {
+        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putInt(MainActivity.KEY_THEME_MODE, mode.raw).apply()
     }
 
     private fun hasUsageStatsPermission(): Boolean {

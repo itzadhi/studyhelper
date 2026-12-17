@@ -1,15 +1,22 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
+import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
+import 'package:studyhelper/features/home/presentation/home_screen.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/stats/application/usage_stats_controller.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
+import 'package:studyhelper/shared/widgets/block_card.dart';
 import 'package:studyhelper/shared/widgets/chart_card.dart';
 
 class StatsTab extends ConsumerStatefulWidget {
-  const StatsTab({super.key});
+  const StatsTab({super.key, this.onOpenSettings});
+
+  final VoidCallback? onOpenSettings;
 
   @override
   ConsumerState<StatsTab> createState() => _StatsTabState();
@@ -22,36 +29,72 @@ class _StatsTabState extends ConsumerState<StatsTab> {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final statsAsync = ref.watch(usageStatsProvider);
+    final monitoredApps = ref.watch(monitoredAppsProvider);
+    final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
+    final antiDoomChip = (antiDoom != null && antiDoom.enabled)
+        ? '${antiDoom.usageMinutes}m → ${antiDoom.blockMinutes}m'
+        : '5m limit';
 
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.xl,
-            AppSpacing.lg,
+            AppSpacing.md,
             AppSpacing.xl,
-            108,
+            108 + MediaQuery.paddingOf(context).bottom,
           ),
           sliver: SliverList.list(
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Usage & Stats',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  IconButton.filledTonal(
-                    tooltip: 'Refresh usage stats',
-                    style: IconButton.styleFrom(
-                      backgroundColor: colors.bgSurfaceAlt,
-                      foregroundColor: colors.textPrimary,
+                  Expanded(
+                    child: BlockCard(
+                      title: 'Set Anti-Doom\nScrolling',
+                      cardColor: colors.cardPink,
+                      accentColor: colors.accentBlush,
+                      doodleVariant: 0,
+                      chipLabel: antiDoomChip,
+                      onTap: () => context.push('/cooldown'),
                     ),
-                    onPressed: () =>
-                        ref.read(usageStatsProvider.notifier).refresh(),
-                    icon: const Icon(Icons.refresh_rounded, size: 20),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: BlockCard(
+                      title: 'Block All Apps\nNow',
+                      cardColor: colors.cardPeriwinkle,
+                      accentColor: colors.accentPeriwinkle,
+                      doodleVariant: 1,
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Block All Apps Now arrives in Milestone 5.',
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              StreakCard(
+                streakCount: 0,
+                onTap: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Overnight Block & Night Streak arrive in Milestone 6.',
+                      ),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              AppMonitoringRow(
+                monitoredApps: monitoredApps,
+                onAddTap: () => context.push('/apps'),
               ),
               const SizedBox(height: AppSpacing.lg),
               statsAsync.when(
@@ -195,7 +238,7 @@ class _GrantUsageAccessCard extends StatelessWidget {
             onPressed: onGrant,
             style: FilledButton.styleFrom(
               backgroundColor: colors.accentLavender,
-              foregroundColor: colors.bgCanvas,
+              foregroundColor: colors.onAccent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadii.pill),
               ),
@@ -344,7 +387,7 @@ class _TimelineSessionTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(
           color: session.isMonitored
-              ? colors.accentLavender.withValues(alpha: 0.45)
+              ? colors.accentLavender.withValues(alpha: 0.55)
               : colors.borderSubtle,
         ),
       ),
@@ -406,7 +449,6 @@ class _AppUsageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -417,7 +459,7 @@ class _AppUsageTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(
           color: app.isMonitored
-              ? colors.accentLavender.withValues(alpha: 0.45)
+              ? colors.accentLavender.withValues(alpha: 0.55)
               : colors.borderSubtle,
         ),
       ),
@@ -441,13 +483,7 @@ class _AppUsageTile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? colors.accentLavender
-                          : Color.lerp(
-                              colors.accentLavender,
-                              colors.textPrimary,
-                              0.58,
-                            ),
+                      color: colors.accentPeriwinkle,
                     ),
                   ),
               ],

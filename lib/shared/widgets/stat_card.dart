@@ -21,15 +21,18 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark
+        ? colors.bgSurface.withValues(alpha: selected ? 0.92 : 0.72)
+        : colors.bgSurface;
     final borderColor = selected
         ? accentColor
-        : accentColor.withValues(alpha: isDark ? 0.35 : 0.75);
+        : accentColor.withValues(alpha: isDark ? 0.45 : 0.85);
 
     return Material(
-      color: colors.bgSurface,
+      color: bg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(color: borderColor, width: selected ? 2 : 1.2),
+        side: BorderSide(color: borderColor, width: 2.0),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -37,39 +40,43 @@ class StatCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    width: 26,
-                    height: 26,
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
-                      color: colors.textPrimary,
+                      color: colors.circleButtonBg,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       Icons.access_time_filled_rounded,
-                      size: 14,
-                      color: colors.bgCanvas,
+                      size: 15,
+                      color: colors.circleButtonFg,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Text(
                     label,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: colors.textSecondary),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colors.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: colors.textPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              Center(
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ],

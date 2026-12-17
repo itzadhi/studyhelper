@@ -1,57 +1,24 @@
 # StudyHelper Design System (`DESIGN.md`)
 
 ## Aesthetic Direction
-- **Layout & Structure:** Soft rounded cards, pill navigation, generous whitespace, and playful-yet-calm hierarchy.
-- **Dark Theme (Default — "Study" Mood):** Deep charcoal / warm espresso-black backgrounds, warm off-white text, thin/light display typography, muted pastel-glow accents, subtle 1dp borders.
-- **Light Theme (Pastel Calm):** Soft off-white canvas, pastel lavender/sky-blue/blush-pink cards, crisp dark ink text.
-- **Original Mascots & Logo:** Custom vector illustrations (e.g., *Lumi* the calm study lantern/owl-sprout character, *Cloudy* the sleeping night cloud, *Sprout* the focus buddy) drawn in Flutter `CustomPainter` / SVG—never copied from third-party apps.
-
-## Color Tokens
-
-### Dark ("Study" Aesthetic)
-| Token | Hex | Usage |
-|---|---|---|
-| `bgCanvas` | `#12100E` | Main scaffold background |
-| `bgSurface` | `#1C1917` | Elevated cards & sheets |
-| `bgSurfaceAlt` | `#25211E` | Secondary containers / inputs |
-| `textPrimary` | `#F5EFEA` | Headings & primary numbers |
-| `textSecondary` | `#A89F96` | Subtitles & axis labels |
-| `accentLavender` | `#C7B8EA` | Cooldown / Overnight card glow |
-| `accentSky` | `#9EC5E8` | Daily goal / Detox chart glow |
-| `accentBlush` | `#EBB4C0` | Anti-doom scrolling card glow |
-| `accentMint` | `#A8D5BA` | Granted / Active state |
-| `borderSubtle` | `#2E2925` | 1px card & pill borders |
-
-### Light (Pastel Calm)
-| Token | Hex | Usage |
-|---|---|---|
-| `bgCanvas` | `#F7F6FA` | Main scaffold background |
-| `bgSurface` | `#FFFFFF` | Elevated cards & sheets |
-| `bgSurfaceAlt` | `#EFEBF7` | Secondary containers |
-| `textPrimary` | `#18161B` | Headings & primary numbers |
-| `textSecondary` | `#6B6573` | Subtitles & axis labels |
-| `accentLavender` | `#D7C4F8` | Cooldown / Overnight card fill |
-| `accentSky` | `#9ED2F6` | Daily goal / Detox chart fill |
-| `accentBlush` | `#FBC4D0` | Anti-doom scrolling card fill |
-| `accentMint` | `#B5E5C8` | Granted / Active state |
-| `borderSubtle` | `#E4DFEC` | 1px card & pill borders |
+- **Layout & Structure:** Reference-matched rounded cards (`28dp`), `32dp` header bottom radius, flat pastel cards in Light mode, floating capsule bottom nav (`PillNav`), and mixed-weight geometric headings.
+- **Dark Theme (Default — "Study" Mood):** Warm charcoal/espresso-black (`#14100F`), `#1E1917` surface, `#2A2321` surface-high, warm off-white text (`#F2EAE4`), muted secondary (`#A89D96`), `#332B28` divider, deep tinted cards (`#3B2F55` lavender, `#4D2C38` pink, `#2D3459` periwinkle, `#1F3B4C` sky), `#B79BE0` primary accent, and radial glow behind header mascots.
+- **Light Theme (Pastel Calm):** `#EFEFF4` canvas, `#FFFFFF` surface, `#1A1220` ink, flat pastel cards (`#D5B9F2` lavender, `#9ED1EA` sky, `#FFC1D1` pink, `#BFC6F2` periwinkle).
+- **Theme Persistence:** System / Light / Dark persisted via Android `SharedPreferences` and applied in `MainActivity.onCreate` before the first Flutter frame to prevent cold-start flashes.
 
 ## Radii & Spacing
 - **Spacing grid:** `4, 8, 12, 16, 20, 24, 32` dp
-- **Card radius:** `24.0` dp (`AppRadii.card`)
+- **Card radius:** `28.0` dp (`AppRadii.card`)
 - **Hero header radius:** `32.0` dp (`AppRadii.hero`)
 - **Pill / Chip radius:** `999.0` dp (`AppRadii.pill`)
 - **Small tile radius:** `16.0` dp (`AppRadii.tile`)
 
-## Typography
-- **Display / Hero:** Light-to-Regular weight (`w300`–`w400`), tight letter-spacing (`-0.5`), calm editorial feel.
-- **Numbers / Metrics:** `w600`, `tabularFigures` enabled for live countdowns and streaks.
-- **Body:** `14sp`–`16sp`, `w400`, line-height `1.4`.
-
 ## Reusable Components (`lib/shared/widgets/`)
-1. `StatCard`: Rounded metric card (e.g., Usage `5 min`, Block `5 min`) with icon badge and tabular value.
-2. `GoalBar`: Pill-shaped interactive prompt bar ("Choose a goal") with trailing circular action arrow.
-3. `PillNav`: Floating 3-tab pill navigation bar (Home, Stats, Settings/Profile).
-4. `BlockCard`: Tinted pastel/glow feature card with title, optional countdown chip, illustration slot, and action arrow.
-5. `StreakCard`: Full-width card for Overnight Block + Night Streak counter.
-6. `ChartCard`: "Your Time Detoxed" card with large total (`1h13 today`) and `fl_chart` smooth area chart (`0h`–`4h` axis).
+1. `CircleArrowButton`: High-contrast circular action button (`#1A1220` in Light, `#F2EAE4` in Dark).
+2. `TimerChip`: Pill countdown/limit chip (`14m 53s` / `5m limit`).
+3. `BlockCard` / `StreakCard`: Tinted pastel/dark-tinted cards with original line-art doodles (`CalmDoodle`, `CloudyDoodle`).
+4. `GoalBar`: Pill-shaped interactive prompt bar (`Choose a goal`) with `CircleArrowButton`.
+5. `PillNav`: Floating 3-tab capsule bottom nav (`Home`, `Stats`, `Settings`).
+6. `StatCard`: `2dp` pastel-bordered Usage/Block selector card with circular clock badge.
+7. `ChartCard`: `"Your Time Detoxed"` smooth area chart (`fl_chart`) with `0h, 1h, 2h, 4h` ascending right-side axis.
+8. `MascotHeader`: Full-bleed header with `LumiMascot` (and gradient fade + radial glow in Dark mode).

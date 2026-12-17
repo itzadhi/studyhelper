@@ -78,6 +78,18 @@ class FlutterError (
   val details: Any? = null
 ) : Throwable()
 
+enum class AppThemeMode(val raw: Int) {
+  SYSTEM(0),
+  LIGHT(1),
+  DARK(2);
+
+  companion object {
+    fun ofRaw(raw: Int): AppThemeMode? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
 enum class PermissionType(val raw: Int) {
   USAGE_ACCESS(0),
   ACCESSIBILITY(1),
@@ -371,40 +383,45 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
     return when (type) {
       129.toByte() -> {
         return (readValue(buffer) as Long?)?.let {
-          PermissionType.ofRaw(it.toInt())
+          AppThemeMode.ofRaw(it.toInt())
         }
       }
       130.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
-          PermissionStatus.fromList(it)
+        return (readValue(buffer) as Long?)?.let {
+          PermissionType.ofRaw(it.toInt())
         }
       }
       131.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AppInfo.fromList(it)
+          PermissionStatus.fromList(it)
         }
       }
       132.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AppUsageSummary.fromList(it)
+          AppInfo.fromList(it)
         }
       }
       133.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          DailyUsagePoint.fromList(it)
+          AppUsageSummary.fromList(it)
         }
       }
       134.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          UsageSession.fromList(it)
+          DailyUsagePoint.fromList(it)
         }
       }
       135.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          UsageStatsSnapshot.fromList(it)
+          UsageSession.fromList(it)
         }
       }
       136.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          UsageStatsSnapshot.fromList(it)
+        }
+      }
+      137.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           AntiDoomConfig.fromList(it)
         }
@@ -414,36 +431,40 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
   }
   override fun writeValue(stream: ByteArrayOutputStream, value: Any?)   {
     when (value) {
-      is PermissionType -> {
+      is AppThemeMode -> {
         stream.write(129)
         writeValue(stream, value.raw)
       }
-      is PermissionStatus -> {
+      is PermissionType -> {
         stream.write(130)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw)
       }
-      is AppInfo -> {
+      is PermissionStatus -> {
         stream.write(131)
         writeValue(stream, value.toList())
       }
-      is AppUsageSummary -> {
+      is AppInfo -> {
         stream.write(132)
         writeValue(stream, value.toList())
       }
-      is DailyUsagePoint -> {
+      is AppUsageSummary -> {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is UsageSession -> {
+      is DailyUsagePoint -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is UsageStatsSnapshot -> {
+      is UsageSession -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is AntiDoomConfig -> {
+      is UsageStatsSnapshot -> {
         stream.write(136)
+        writeValue(stream, value.toList())
+      }
+      is AntiDoomConfig -> {
+        stream.write(137)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -464,6 +485,8 @@ interface StudyHelperHostApi {
   fun getUsageStats(callback: (Result<UsageStatsSnapshot>) -> Unit)
   fun getAntiDoomConfig(): AntiDoomConfig
   fun setAntiDoomConfig(enabled: Boolean, usageMinutes: Long, blockMinutes: Long)
+  fun getThemeMode(): AppThemeMode
+  fun setThemeMode(mode: AppThemeMode)
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -638,6 +661,39 @@ interface StudyHelperHostApi {
             val blockMinutesArg = args[2] as Long
             val wrapped: List<Any?> = try {
               api.setAntiDoomConfig(enabledArg, usageMinutesArg, blockMinutesArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getThemeMode$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getThemeMode())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setThemeMode$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val modeArg = args[0] as AppThemeMode
+            val wrapped: List<Any?> = try {
+              api.setThemeMode(modeArg)
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)

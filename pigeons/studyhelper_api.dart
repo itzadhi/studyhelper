@@ -9,6 +9,8 @@ import 'package:pigeon/pigeon.dart';
     kotlinOptions: KotlinOptions(package: 'dev.studyhelper.studyhelper.bridge'),
   ),
 )
+enum AppThemeMode { system, light, dark }
+
 enum PermissionType {
   usageAccess,
   accessibility,
@@ -140,4 +142,7 @@ abstract class StudyHelperHostApi {
 
   AntiDoomConfig getAntiDoomConfig();
   void setAntiDoomConfig(bool enabled, int usageMinutes, int blockMinutes);
+
+  AppThemeMode getThemeMode();
+  void setThemeMode(AppThemeMode mode);
 }

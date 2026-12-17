@@ -33,6 +33,8 @@ bool _deepEquals(Object? a, Object? b) {
   return a == b;
 }
 
+enum AppThemeMode { system, light, dark }
+
 enum PermissionType {
   usageAccess,
   accessibility,
@@ -455,29 +457,32 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    } else if (value is PermissionType) {
+    } else if (value is AppThemeMode) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is PermissionStatus) {
+    } else if (value is PermissionType) {
       buffer.putUint8(130);
-      writeValue(buffer, value.encode());
-    } else if (value is AppInfo) {
+      writeValue(buffer, value.index);
+    } else if (value is PermissionStatus) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
-    } else if (value is AppUsageSummary) {
+    } else if (value is AppInfo) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    } else if (value is DailyUsagePoint) {
+    } else if (value is AppUsageSummary) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is UsageSession) {
+    } else if (value is DailyUsagePoint) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is UsageStatsSnapshot) {
+    } else if (value is UsageSession) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is AntiDoomConfig) {
+    } else if (value is UsageStatsSnapshot) {
       buffer.putUint8(136);
+      writeValue(buffer, value.encode());
+    } else if (value is AntiDoomConfig) {
+      buffer.putUint8(137);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -489,20 +494,23 @@ class _PigeonCodec extends StandardMessageCodec {
     switch (type) {
       case 129:
         final int? value = readValue(buffer) as int?;
-        return value == null ? null : PermissionType.values[value];
+        return value == null ? null : AppThemeMode.values[value];
       case 130:
-        return PermissionStatus.decode(readValue(buffer)!);
+        final int? value = readValue(buffer) as int?;
+        return value == null ? null : PermissionType.values[value];
       case 131:
-        return AppInfo.decode(readValue(buffer)!);
+        return PermissionStatus.decode(readValue(buffer)!);
       case 132:
-        return AppUsageSummary.decode(readValue(buffer)!);
+        return AppInfo.decode(readValue(buffer)!);
       case 133:
-        return DailyUsagePoint.decode(readValue(buffer)!);
+        return AppUsageSummary.decode(readValue(buffer)!);
       case 134:
-        return UsageSession.decode(readValue(buffer)!);
+        return DailyUsagePoint.decode(readValue(buffer)!);
       case 135:
-        return UsageStatsSnapshot.decode(readValue(buffer)!);
+        return UsageSession.decode(readValue(buffer)!);
       case 136:
+        return UsageStatsSnapshot.decode(readValue(buffer)!);
+      case 137:
         return AntiDoomConfig.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -800,6 +808,63 @@ class StudyHelperHostApi {
         );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[enabled, usageMinutes, blockMinutes],
+    );
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
+  Future<AppThemeMode> getThemeMode() async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getThemeMode$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as AppThemeMode?)!;
+    }
+  }
+
+  Future<void> setThemeMode(AppThemeMode mode) async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setThemeMode$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[mode],
     );
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;

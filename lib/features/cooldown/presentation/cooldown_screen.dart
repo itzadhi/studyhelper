@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
+import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/stat_card.dart';
 
 class CooldownScreen extends ConsumerStatefulWidget {
@@ -24,8 +25,6 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final topPadding = MediaQuery.paddingOf(context).top;
     final configAsync = ref.watch(antiDoomConfigProvider);
 
     configAsync.whenData((cfg) {
@@ -40,100 +39,59 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
     final activeMinutes = _editingUsage ? _usageMinutes : _blockMinutes;
     final sliderIndex = _nearestPresetIndex(activeMinutes);
 
-    final heroBg = isDark
-        ? Color.alphaBlend(
-            colors.accentLavender.withValues(alpha: 0.18),
-            colors.bgSurface,
-          )
-        : colors.accentLavender.withValues(alpha: 0.85);
-
     return Scaffold(
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: Container(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                topPadding + AppSpacing.md,
-                AppSpacing.xl,
-                AppSpacing.xxl,
-              ),
-              decoration: BoxDecoration(
-                color: heroBg,
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(AppRadii.hero),
-                ),
-                border: Border(
-                  bottom: BorderSide(
-                    color: isDark
-                        ? colors.accentLavender.withValues(alpha: 0.28)
-                        : colors.borderSubtle,
-                  ),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            child: MascotHeader(
+              headerColor: colors.cardLavender,
+              mascotAccent: Theme.of(context).brightness == Brightness.dark
+                  ? colors.accentLavender
+                  : colors.accentSky,
+              topBar: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Material(
-                        color: colors.bgCanvas.withValues(alpha: 0.22),
-                        shape: const CircleBorder(),
-                        child: IconButton(
-                          tooltip: 'Back',
-                          onPressed: () => context.pop(),
-                          icon: Icon(
-                            Icons.arrow_back_rounded,
-                            color: colors.textPrimary,
-                          ),
-                        ),
+                  Material(
+                    color: colors.bgCanvas.withValues(alpha: 0.18),
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: 'Back',
+                      onPressed: () => context.pop(),
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        color: colors.textPrimary,
                       ),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: colors.bgCanvas.withValues(alpha: 0.22),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: LumiMascot(
-                            size: 30,
-                            accentColor: colors.accentSky,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Keep your bad habits in check',
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    color: colors.textPrimary.withValues(
-                                      alpha: 0.78,
-                                    ),
-                                  ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              'Control Your Scroll,\nNot Algorithms',
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                          ],
-                        ),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: colors.bgCanvas.withValues(alpha: 0.18),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: LumiMascot(
+                        size: 30,
+                        accentColor: colors.accentSky,
                       ),
-                      LumiMascot(size: 86, accentColor: colors.accentLavender),
-                    ],
+                    ),
                   ),
                 ],
+              ),
+              eyebrow: 'Keep your bad habits in check',
+              heading: Text.rich(
+                TextSpan(
+                  style: Theme.of(context).textTheme.headlineMedium,
+                  children: const [
+                    TextSpan(text: 'Control '),
+                    TextSpan(
+                      text: 'Your Scroll,',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    TextSpan(text: '\nNot Algorithms'),
+                  ],
+                ),
               ),
             ),
           ),
@@ -174,8 +132,8 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                   '$activeMinutes Min',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
                     color: colors.textPrimary,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -195,6 +153,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                   thumbColor: _editingUsage
                       ? colors.accentBlush
                       : colors.accentSky,
+                  ringColor: colors.bgSurface,
                   tickColor: colors.textSecondary.withValues(alpha: 0.45),
                   onChanged: (idx) {
                     setState(() {
@@ -229,7 +188,6 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                           content: Text(
                             'Anti-Doom Scrolling active: ${_usageMinutes}m limit → ${_blockMinutes}m cooldown.',
                           ),
-                          behavior: SnackBarBehavior.floating,
                         ),
                       );
                       context.pop();
@@ -237,7 +195,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                   },
                   style: FilledButton.styleFrom(
                     backgroundColor: colors.accentLavender,
-                    foregroundColor: colors.bgCanvas,
+                    foregroundColor: colors.onAccent,
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.lg,
                     ),
@@ -296,12 +254,12 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
   }
 }
 
-/// Custom vertical tick-ruler slider matching the reference Cooldown screen.
 class _RulerTickSlider extends StatelessWidget {
   const _RulerTickSlider({
     required this.count,
     required this.selectedIndex,
     required this.thumbColor,
+    required this.ringColor,
     required this.tickColor,
     required this.onChanged,
   });
@@ -309,6 +267,7 @@ class _RulerTickSlider extends StatelessWidget {
   final int count;
   final int selectedIndex;
   final Color thumbColor;
+  final Color ringColor;
   final Color tickColor;
   final ValueChanged<int> onChanged;
 
@@ -368,12 +327,12 @@ class _RulerTickSlider extends StatelessWidget {
                     ),
                     child: Center(
                       child: Container(
-                        width: 20,
-                        height: 20,
+                        width: 22,
+                        height: 22,
                         decoration: BoxDecoration(
                           color: thumbColor,
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2.5),
+                          border: Border.all(color: ringColor, width: 3),
                         ),
                       ),
                     ),

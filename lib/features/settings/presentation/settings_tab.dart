@@ -11,17 +11,16 @@ class SettingsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
     final themeMode = ref.watch(themeModeProvider);
-    final isDark = themeMode == ThemeMode.dark;
     final perms = ref.watch(permissionStatusProvider).valueOrNull;
 
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.xl,
             AppSpacing.lg,
             AppSpacing.xl,
-            108,
+            108 + MediaQuery.paddingOf(context).bottom,
           ),
           sliver: SliverList.list(
             children: [
@@ -38,30 +37,47 @@ class SettingsTab extends ConsumerWidget {
               _SectionCard(
                 colors: colors,
                 children: [
-                  SwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
-                      vertical: AppSpacing.xs,
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Appearance',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'Study Dark (charcoal) or Pastel Calm Light',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<ThemeMode>(
+                            segments: const [
+                              ButtonSegment<ThemeMode>(
+                                value: ThemeMode.system,
+                                label: Text('System'),
+                              ),
+                              ButtonSegment<ThemeMode>(
+                                value: ThemeMode.light,
+                                label: Text('Light'),
+                              ),
+                              ButtonSegment<ThemeMode>(
+                                value: ThemeMode.dark,
+                                label: Text('Dark'),
+                              ),
+                            ],
+                            selected: {themeMode},
+                            onSelectionChanged: (set) => ref
+                                .read(themeModeProvider.notifier)
+                                .setMode(set.first),
+                            showSelectedIcon: false,
+                          ),
+                        ),
+                      ],
                     ),
-                    secondary: Icon(
-                      isDark
-                          ? Icons.dark_mode_outlined
-                          : Icons.light_mode_outlined,
-                      color: colors.textPrimary,
-                    ),
-                    title: const Text('Study Dark Theme'),
-                    subtitle: Text(
-                      isDark
-                          ? 'Warm charcoal aesthetic'
-                          : 'Pastel calm light theme',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    value: isDark,
-                    onChanged: (dark) {
-                      ref.read(themeModeProvider.notifier).state = dark
-                          ? ThemeMode.dark
-                          : ThemeMode.light;
-                    },
                   ),
                 ],
               ),

@@ -45,13 +45,13 @@ class BlockCard extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.hardEdge,
             children: [
-              // Layer 1: Cropped hand-drawn SVG doodle at bottom-left (~70% card height)
+              // Layer 1: Cropped hand-drawn SVG doodle at bottom-left, sized clear of title
               DoodleBackground(
                 kind: doodleKind,
-                size: 118,
-                left: -14,
-                bottom: -14,
-                opacity: isDark ? 0.40 : 0.42,
+                size: 94,
+                left: -10,
+                bottom: -12,
+                opacity: isDark ? 0.36 : 0.38,
               ),
               // Layer 2: Title + action chip / button above the doodle
               Padding(
@@ -115,10 +115,10 @@ class StreakCard extends StatelessWidget {
             children: [
               DoodleBackground(
                 kind: DoodleKind.cloud,
-                size: 102,
-                left: -10,
-                bottom: -16,
-                opacity: isDark ? 0.40 : 0.42,
+                size: 88,
+                left: -8,
+                bottom: -14,
+                opacity: isDark ? 0.36 : 0.38,
               ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.xl),

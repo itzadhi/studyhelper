@@ -120,7 +120,12 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
                               : 0.38,
                         ),
                         Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xl),
+                          padding: const EdgeInsets.fromLTRB(
+                            88,
+                            AppSpacing.xl,
+                            AppSpacing.xl,
+                            AppSpacing.xl,
+                          ),
                           child: Row(
                             children: [
                               Expanded(

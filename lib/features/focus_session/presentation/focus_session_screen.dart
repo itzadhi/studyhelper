@@ -110,10 +110,10 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                         children: [
                           DoodleBackground(
                             kind: DoodleKind.bunnyMushroom,
-                            size: 110,
-                            left: -18,
-                            bottom: -24,
-                            opacity: 0.25,
+                            size: 86,
+                            left: -14,
+                            bottom: -18,
+                            opacity: 0.22,
                           ),
                           Center(
                             child: Column(

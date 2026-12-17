@@ -92,7 +92,7 @@ class MascotHeader extends StatelessWidget {
                   topBar,
                   const SizedBox(height: AppSpacing.xl),
                   Padding(
-                    padding: const EdgeInsets.only(right: 108),
+                    padding: const EdgeInsets.only(right: 122),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

@@ -7,6 +7,9 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -177,6 +180,7 @@ class BlockOverlayManager(
             )
 
             try {
+                pauseBackgroundMedia()
                 windowManager.addView(root, params)
                 overlayView = root
                 handler.removeCallbacks(tickRunnable)
@@ -186,6 +190,36 @@ class BlockOverlayManager(
                 Log.w(TAG, "Failed to show overlay: ${e.message}")
                 overlayView = null
             }
+        }
+    }
+
+    /**
+     * Requests transient audio focus to immediately pause YouTube / Reels / media
+     * so Android does not shrink the video into Picture-in-Picture when going Home.
+     */
+    fun pauseBackgroundMedia() {
+        try {
+            val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build(),
+                    )
+                    .build()
+                am.requestAudioFocus(req)
+                handler.postDelayed({ am.abandonAudioFocusRequest(req) }, 400L)
+            } else {
+                @Suppress("DEPRECATION")
+                am.requestAudioFocus(
+                    null,
+                    AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT,
+                )
+            }
+        } catch (_: Exception) {
         }
     }
 

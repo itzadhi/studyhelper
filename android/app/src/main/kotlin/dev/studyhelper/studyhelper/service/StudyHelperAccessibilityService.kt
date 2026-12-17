@@ -1,6 +1,9 @@
 package dev.studyhelper.studyhelper.service
 
 import android.accessibilityservice.AccessibilityService
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -65,7 +68,13 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+        if (event == null) return
+        val eventType = event.eventType
+        if (eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            checkActiveResumedForPipOrSplitScreen()
+            return
+        }
+        if (eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             return
         }
         val pkg = event.packageName?.toString() ?: return
@@ -163,6 +172,57 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
+    private fun checkActiveResumedForPipOrSplitScreen() {
+        val now = SystemClock.elapsedRealtime()
+        val focusActive = dbHelper.getFocusState().isActive(now)
+        val overnightActive = dbHelper.getOvernightState().isCurrentlyBlocking()
+        val antiDoom = dbHelper.getAntiDoomState()
+        val cooldownActive = antiDoom.enabled && antiDoom.cooldownRemainingSeconds(now) > 0L
+        if (!focusActive && !overnightActive && !cooldownActive) return
+
+        val usm = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return
+        val endMs = System.currentTimeMillis()
+        val beginMs = endMs - 15_000L
+        val events = try {
+            usm.queryEvents(beginMs, endMs)
+        } catch (_: Exception) {
+            return
+        }
+        val ev = UsageEvents.Event()
+        val resumed = HashSet<String>()
+        while (events.hasNextEvent()) {
+            events.getNextEvent(ev)
+            val p = ev.packageName ?: continue
+            if (p == packageName || IGNORED_SYSTEM_PACKAGES.contains(p)) continue
+            when (ev.eventType) {
+                UsageEvents.Event.ACTIVITY_RESUMED -> resumed.add(p)
+                UsageEvents.Event.ACTIVITY_PAUSED,
+                UsageEvents.Event.ACTIVITY_STOPPED -> resumed.remove(p)
+            }
+        }
+        val monitored = dbHelper.getMonitoredPackages()
+        for (pkg in resumed) {
+            if ((focusActive || overnightActive) && !whitelistManager.isAlwaysAllowed(pkg)) {
+                triggerBlock(
+                    pkg = pkg,
+                    badgeLabel = if (focusActive) "FOCUS SESSION ACTIVE" else "OVERNIGHT BLOCK",
+                    subtitle = "${resolveAppName(pkg)} cannot stay open in Picture-in-Picture or Split Screen.",
+                    isFocusSession = true,
+                )
+                return
+            }
+            if (cooldownActive && monitored.contains(pkg)) {
+                triggerBlock(
+                    pkg = pkg,
+                    badgeLabel = "COOLDOWN ACTIVE",
+                    subtitle = "${resolveAppName(pkg)} is in cooldown.",
+                    isFocusSession = false,
+                )
+                return
+            }
+        }
+    }
+
     private fun triggerBlock(
         pkg: String,
         badgeLabel: String,
@@ -170,6 +230,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         isFocusSession: Boolean,
     ) {
         if (overlayManager.canDraw()) {
+            overlayManager.pauseBackgroundMedia()
             overlayManager.show(badgeLabel, subtitle)
             return
         }

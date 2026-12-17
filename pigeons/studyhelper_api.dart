@@ -137,6 +137,26 @@ class FocusSessionState {
   final int remainingSeconds;
 }
 
+class OvernightConfig {
+  const OvernightConfig({
+    required this.enabled,
+    required this.startHour,
+    required this.startMinute,
+    required this.endHour,
+    required this.endMinute,
+    required this.nightStreak,
+    required this.isCurrentlyBlocking,
+  });
+
+  final bool enabled;
+  final int startHour;
+  final int startMinute;
+  final int endHour;
+  final int endMinute;
+  final int nightStreak;
+  final bool isCurrentlyBlocking;
+}
+
 @HostApi()
 abstract class StudyHelperHostApi {
   PermissionStatus getPermissionStatus();
@@ -161,4 +181,13 @@ abstract class StudyHelperHostApi {
   FocusSessionState getFocusSessionState();
   void startFocusSession(int durationMinutes);
   void stopFocusSession();
+
+  OvernightConfig getOvernightConfig();
+  void setOvernightConfig(
+    bool enabled,
+    int startHour,
+    int startMinute,
+    int endHour,
+    int endMinute,
+  );
 }

@@ -5,6 +5,7 @@ import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
+import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
 import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
 import 'package:studyhelper/features/stats/presentation/stats_tab.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
@@ -77,6 +78,8 @@ class _DailyCheckInBody extends ConsumerWidget {
     final focusChip = (focus != null && focus.active)
         ? formatCountdownMmSs(focus.remainingSeconds)
         : null;
+    final overnight = ref.watch(overnightConfigProvider).valueOrNull;
+    final nightStreak = overnight?.nightStreak ?? 0;
 
     return CustomScrollView(
       slivers: [
@@ -191,11 +194,8 @@ class _DailyCheckInBody extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               StreakCard(
-                streakCount: 0,
-                onTap: () => _showComingSoon(
-                  context,
-                  'Overnight Block & Night Streak counter arrive in Milestone 6.',
-                ),
+                streakCount: nightStreak,
+                onTap: () => context.push('/overnight'),
               ),
             ],
           ),

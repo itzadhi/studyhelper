@@ -9,6 +9,7 @@ import 'package:studyhelper/features/cooldown/application/cooldown_controller.da
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
 import 'package:studyhelper/features/home/presentation/home_screen.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
+import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
 import 'package:studyhelper/features/stats/application/usage_stats_controller.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/block_card.dart';
@@ -40,6 +41,8 @@ class _StatsTabState extends ConsumerState<StatsTab> {
     final focusChip = (focus != null && focus.active)
         ? formatCountdownMmSs(focus.remainingSeconds)
         : null;
+    final overnight = ref.watch(overnightConfigProvider).valueOrNull;
+    final nightStreak = overnight?.nightStreak ?? 0;
 
     return CustomScrollView(
       slivers: [
@@ -79,16 +82,8 @@ class _StatsTabState extends ConsumerState<StatsTab> {
               ),
               const SizedBox(height: AppSpacing.md),
               StreakCard(
-                streakCount: 0,
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Overnight Block & Night Streak arrive in Milestone 6.',
-                      ),
-                    ),
-                  );
-                },
+                streakCount: nightStreak,
+                onTap: () => context.push('/overnight'),
               ),
               const SizedBox(height: AppSpacing.lg),
               AppMonitoringRow(

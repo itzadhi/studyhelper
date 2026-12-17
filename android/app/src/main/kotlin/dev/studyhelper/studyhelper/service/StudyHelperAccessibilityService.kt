@@ -76,6 +76,16 @@ class StudyHelperAccessibilityService : AccessibilityService() {
             }
         }
 
+        // 2. Overnight Block: block everything except essential whitelist during bedtime window.
+        val overnightState = dbHelper.getOvernightState()
+        if (overnightState.isCurrentlyBlocking()) {
+            if (!whitelistManager.isAlwaysAllowed(pkg)) {
+                Log.i(TAG, "Blocked $pkg during Overnight Block")
+                launchBlockScreen(pkg, isFocusSession = true)
+                return
+            }
+        }
+
         // 2. Anti-Doom Scrolling: consecutive-use timer -> cooldown block.
         val state = dbHelper.getAntiDoomState()
         if (!state.enabled) {

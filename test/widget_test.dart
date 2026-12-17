@@ -126,6 +126,38 @@ class _FakeHostApi extends StudyHelperHostApi {
       remainingSeconds: 0,
     );
   }
+
+  OvernightConfig _overnightConfig = OvernightConfig(
+    enabled: false,
+    startHour: 22,
+    startMinute: 0,
+    endHour: 7,
+    endMinute: 0,
+    nightStreak: 3,
+    isCurrentlyBlocking: false,
+  );
+
+  @override
+  Future<OvernightConfig> getOvernightConfig() async => _overnightConfig;
+
+  @override
+  Future<void> setOvernightConfig(
+    bool enabled,
+    int startHour,
+    int startMinute,
+    int endHour,
+    int endMinute,
+  ) async {
+    _overnightConfig = OvernightConfig(
+      enabled: enabled,
+      startHour: startHour,
+      startMinute: startMinute,
+      endHour: endHour,
+      endMinute: endMinute,
+      nightStreak: _overnightConfig.nightStreak,
+      isCurrentlyBlocking: false,
+    );
+  }
 }
 
 void main() {
@@ -405,5 +437,45 @@ void main() {
 
     expect((await fakeApi.getFocusSessionState()).active, isTrue);
     expect(find.text('FOCUS SESSION RUNNING'), findsOneWidget);
+  });
+
+  testWidgets('OvernightScreen displays streak and activates schedule', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: const StudyHelperApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Continue to StudyHelper'), 200);
+    await tester.ensureVisible(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Overnight Block'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 Night Streak'), findsOneWidget);
+    await tester.ensureVisible(find.text('Activate Overnight Block'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Activate Overnight Block'));
+    await tester.pumpAndSettle();
+
+    expect((await fakeApi.getOvernightConfig()).enabled, isTrue);
   });
 }

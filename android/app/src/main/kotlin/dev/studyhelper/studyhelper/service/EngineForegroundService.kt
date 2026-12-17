@@ -31,15 +31,20 @@ class EngineForegroundService : Service() {
         val db = EngineDatabaseHelper(this)
         val antiDoom = db.getAntiDoomState()
         val focus = db.getFocusState()
-        if (!antiDoom.enabled && !focus.isActive()) {
+        val overnight = db.getOvernightState()
+        if (!antiDoom.enabled && !focus.isActive() && !overnight.enabled) {
             stopSelf()
             return START_NOT_STICKY
         }
 
         val text = if (focus.isActive()) {
             "Focus Session active (${focus.durationMinutes}m — essential apps only)"
-        } else {
+        } else if (overnight.isCurrentlyBlocking()) {
+            "Overnight Block active (${overnight.nightStreak} Night Streak)"
+        } else if (antiDoom.enabled) {
             "Anti-Doom Scrolling active (${antiDoom.usageMinutes}m limit → ${antiDoom.blockMinutes}m cooldown)"
+        } else {
+            "Overnight Block scheduled (${overnight.nightStreak} Night Streak)"
         }
         val notification = buildNotification(text)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -98,8 +103,9 @@ class EngineForegroundService : Service() {
             val db = EngineDatabaseHelper(context)
             val antiDoom = db.getAntiDoomState()
             val focus = db.getFocusState()
+            val overnight = db.getOvernightState()
             val intent = Intent(context, EngineForegroundService::class.java)
-            if (antiDoom.enabled || focus.isActive()) {
+            if (antiDoom.enabled || focus.isActive() || overnight.enabled) {
                 ContextCompat.startForegroundService(context, intent)
             } else {
                 context.stopService(intent)

@@ -5,6 +5,9 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.os.SystemClock
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 /**
  * Lightweight native SQLite store for the Kotlin engine so monitoring/blocking
@@ -40,6 +43,23 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN focus_duration_minutes INTEGER NOT NULL DEFAULT 25",
             )
         }
+        if (oldVersion < 4) {
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN overnight_enabled INTEGER NOT NULL DEFAULT 0",
+            )
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN overnight_start_min INTEGER NOT NULL DEFAULT 1320",
+            )
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN overnight_end_min INTEGER NOT NULL DEFAULT 420",
+            )
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN night_streak INTEGER NOT NULL DEFAULT 0",
+            )
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN last_streak_date TEXT NOT NULL DEFAULT ''",
+            )
+        }
     }
 
     private fun createEngineStateTable(db: SQLiteDatabase) {
@@ -53,7 +73,12 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 cooldown_until_elapsed_ms INTEGER NOT NULL DEFAULT 0,
                 cooldown_package TEXT,
                 focus_until_elapsed_ms INTEGER NOT NULL DEFAULT 0,
-                focus_duration_minutes INTEGER NOT NULL DEFAULT 25
+                focus_duration_minutes INTEGER NOT NULL DEFAULT 25,
+                overnight_enabled INTEGER NOT NULL DEFAULT 0,
+                overnight_start_min INTEGER NOT NULL DEFAULT 1320,
+                overnight_end_min INTEGER NOT NULL DEFAULT 420,
+                night_streak INTEGER NOT NULL DEFAULT 0,
+                last_streak_date TEXT NOT NULL DEFAULT ''
             )
             """.trimIndent(),
         )
@@ -223,9 +248,108 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
     }
 
+    data class OvernightState(
+        val enabled: Boolean,
+        val startMinutesOfDay: Int,
+        val endMinutesOfDay: Int,
+        val nightStreak: Int,
+        val lastStreakDate: String,
+    ) {
+        val startHour: Int get() = startMinutesOfDay / 60
+        val startMinute: Int get() = startMinutesOfDay % 60
+        val endHour: Int get() = endMinutesOfDay / 60
+        val endMinute: Int get() = endMinutesOfDay % 60
+
+        fun isCurrentlyBlocking(cal: Calendar = Calendar.getInstance()): Boolean {
+            if (!enabled) return false
+            val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+            return if (startMinutesOfDay > endMinutesOfDay) {
+                // Wraps past midnight (e.g. 22:00 -> 07:00)
+                nowMin >= startMinutesOfDay || nowMin < endMinutesOfDay
+            } else if (startMinutesOfDay < endMinutesOfDay) {
+                nowMin in startMinutesOfDay until endMinutesOfDay
+            } else {
+                false
+            }
+        }
+
+        fun remainingSecondsUntilWake(cal: Calendar = Calendar.getInstance()): Long {
+            if (!isCurrentlyBlocking(cal)) return 0L
+            val nowSec = cal.get(Calendar.HOUR_OF_DAY) * 3600L +
+                cal.get(Calendar.MINUTE) * 60L +
+                cal.get(Calendar.SECOND)
+            val endSec = endMinutesOfDay * 60L
+            return if (endSec > nowSec) {
+                endSec - nowSec
+            } else {
+                (24L * 3600L - nowSec) + endSec
+            }
+        }
+    }
+
+    fun getOvernightState(): OvernightState {
+        readableDatabase.rawQuery(
+            """
+            SELECT overnight_enabled, overnight_start_min, overnight_end_min,
+                   night_streak, last_streak_date
+            FROM $TABLE_ENGINE_STATE WHERE id = 1
+            """.trimIndent(),
+            null,
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                val state = OvernightState(
+                    enabled = cursor.getInt(0) == 1,
+                    startMinutesOfDay = cursor.getInt(1),
+                    endMinutesOfDay = cursor.getInt(2),
+                    nightStreak = cursor.getInt(3),
+                    lastStreakDate = cursor.getString(4) ?: "",
+                )
+                return maybeIncrementNightStreak(state)
+            }
+        }
+        return OvernightState(false, 22 * 60, 7 * 60, 0, "")
+    }
+
+    private fun maybeIncrementNightStreak(state: OvernightState): OvernightState {
+        if (!state.enabled || state.isCurrentlyBlocking()) return state
+        val cal = Calendar.getInstance()
+        val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        if (nowMin < state.endMinutesOfDay) return state
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
+        if (state.lastStreakDate == today) return state
+
+        val nextStreak = state.nightStreak + 1
+        val values = ContentValues().apply {
+            put("night_streak", nextStreak)
+            put("last_streak_date", today)
+        }
+        writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
+        return state.copy(nightStreak = nextStreak, lastStreakDate = today)
+    }
+
+    fun setOvernightConfig(
+        enabled: Boolean,
+        startHour: Int,
+        startMinute: Int,
+        endHour: Int,
+        endMinute: Int,
+    ) {
+        val startMin = (startHour.coerceIn(0, 23) * 60) + startMinute.coerceIn(0, 59)
+        val endMin = (endHour.coerceIn(0, 23) * 60) + endMinute.coerceIn(0, 59)
+        val values = ContentValues().apply {
+            put("overnight_enabled", if (enabled) 1 else 0)
+            put("overnight_start_min", startMin)
+            put("overnight_end_min", endMin)
+            if (!enabled) {
+                put("night_streak", 0)
+            }
+        }
+        writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
+    }
+
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 3
+        private const val DATABASE_VERSION = 4
         private const val TABLE_MONITORED_APPS = "monitored_apps"
         private const val TABLE_ENGINE_STATE = "engine_state"
     }

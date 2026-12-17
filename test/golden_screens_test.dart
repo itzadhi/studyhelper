@@ -137,6 +137,26 @@ class _GoldenFakeApi extends StudyHelperHostApi {
 
   @override
   Future<void> stopFocusSession() async {}
+
+  @override
+  Future<OvernightConfig> getOvernightConfig() async => OvernightConfig(
+    enabled: false,
+    startHour: 22,
+    startMinute: 0,
+    endHour: 7,
+    endMinute: 0,
+    nightStreak: 0,
+    isCurrentlyBlocking: false,
+  );
+
+  @override
+  Future<void> setOvernightConfig(
+    bool enabled,
+    int startHour,
+    int startMinute,
+    int endHour,
+    int endMinute,
+  ) async {}
 }
 
 Widget _wrapScreen(Widget child, ThemeMode mode) {

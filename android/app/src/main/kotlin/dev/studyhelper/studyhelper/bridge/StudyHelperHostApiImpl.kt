@@ -157,6 +157,36 @@ class StudyHelperHostApiImpl(
         EngineForegroundService.sync(activity)
     }
 
+    override fun getOvernightConfig(): OvernightConfig {
+        val state = dbHelper.getOvernightState()
+        return OvernightConfig(
+            enabled = state.enabled,
+            startHour = state.startHour.toLong(),
+            startMinute = state.startMinute.toLong(),
+            endHour = state.endHour.toLong(),
+            endMinute = state.endMinute.toLong(),
+            nightStreak = state.nightStreak.toLong(),
+            isCurrentlyBlocking = state.isCurrentlyBlocking(),
+        )
+    }
+
+    override fun setOvernightConfig(
+        enabled: Boolean,
+        startHour: Long,
+        startMinute: Long,
+        endHour: Long,
+        endMinute: Long,
+    ) {
+        dbHelper.setOvernightConfig(
+            enabled = enabled,
+            startHour = startHour.toInt(),
+            startMinute = startMinute.toInt(),
+            endHour = endHour.toInt(),
+            endMinute = endMinute.toInt(),
+        )
+        EngineForegroundService.sync(activity)
+    }
+
     private fun hasUsageStatsPermission(): Boolean {
         val appOps = activity.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

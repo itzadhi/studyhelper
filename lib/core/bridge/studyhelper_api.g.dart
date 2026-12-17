@@ -497,6 +497,77 @@ class FocusSessionState {
   int get hashCode => Object.hashAll(_toList());
 }
 
+class OvernightConfig {
+  OvernightConfig({
+    required this.enabled,
+    required this.startHour,
+    required this.startMinute,
+    required this.endHour,
+    required this.endMinute,
+    required this.nightStreak,
+    required this.isCurrentlyBlocking,
+  });
+
+  bool enabled;
+
+  int startHour;
+
+  int startMinute;
+
+  int endHour;
+
+  int endMinute;
+
+  int nightStreak;
+
+  bool isCurrentlyBlocking;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      enabled,
+      startHour,
+      startMinute,
+      endHour,
+      endMinute,
+      nightStreak,
+      isCurrentlyBlocking,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static OvernightConfig decode(Object result) {
+    result as List<Object?>;
+    return OvernightConfig(
+      enabled: result[0]! as bool,
+      startHour: result[1]! as int,
+      startMinute: result[2]! as int,
+      endHour: result[3]! as int,
+      endMinute: result[4]! as int,
+      nightStreak: result[5]! as int,
+      isCurrentlyBlocking: result[6]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! OvernightConfig || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -534,6 +605,9 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is FocusSessionState) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
+    } else if (value is OvernightConfig) {
+      buffer.putUint8(139);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -564,6 +638,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return AntiDoomConfig.decode(readValue(buffer)!);
       case 138:
         return FocusSessionState.decode(readValue(buffer)!);
+      case 139:
+        return OvernightConfig.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -1000,6 +1076,69 @@ class StudyHelperHostApi {
           binaryMessenger: pigeonVar_binaryMessenger,
         );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
+  Future<OvernightConfig> getOvernightConfig() async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getOvernightConfig$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as OvernightConfig?)!;
+    }
+  }
+
+  Future<void> setOvernightConfig(
+    bool enabled,
+    int startHour,
+    int startMinute,
+    int endHour,
+    int endMinute,
+  ) async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setOvernightConfig$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled, startHour, startMinute, endHour, endMinute],
+    );
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {

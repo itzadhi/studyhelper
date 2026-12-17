@@ -138,14 +138,20 @@ class BlockActivity : Activity() {
         val now = SystemClock.elapsedRealtime()
         val focusRemaining = dbHelper.getFocusState().remainingSeconds(now)
         val cooldownRemaining = dbHelper.getAntiDoomState().cooldownRemainingSeconds(now)
-        val remaining = maxOf(focusRemaining, cooldownRemaining)
+        val overnightRemaining = dbHelper.getOvernightState().remainingSecondsUntilWake()
+        val remaining = maxOf(focusRemaining, cooldownRemaining, overnightRemaining)
         if (remaining <= 0L) {
             finish()
             return
         }
-        val mins = remaining / 60L
+        val hours = remaining / 3600L
+        val mins = (remaining % 3600L) / 60L
         val secs = remaining % 60L
-        timerView.text = String.format("%02d:%02d", mins, secs)
+        timerView.text = if (hours > 0L) {
+            String.format("%d:%02d:%02d", hours, mins, secs)
+        } else {
+            String.format("%02d:%02d", mins, secs)
+        }
     }
 
     private fun goHome() {

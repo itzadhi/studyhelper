@@ -412,6 +412,52 @@ data class FocusSessionState (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class OvernightConfig (
+  val enabled: Boolean,
+  val startHour: Long,
+  val startMinute: Long,
+  val endHour: Long,
+  val endMinute: Long,
+  val nightStreak: Long,
+  val isCurrentlyBlocking: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): OvernightConfig {
+      val enabled = pigeonVar_list[0] as Boolean
+      val startHour = pigeonVar_list[1] as Long
+      val startMinute = pigeonVar_list[2] as Long
+      val endHour = pigeonVar_list[3] as Long
+      val endMinute = pigeonVar_list[4] as Long
+      val nightStreak = pigeonVar_list[5] as Long
+      val isCurrentlyBlocking = pigeonVar_list[6] as Boolean
+      return OvernightConfig(enabled, startHour, startMinute, endHour, endMinute, nightStreak, isCurrentlyBlocking)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      enabled,
+      startHour,
+      startMinute,
+      endHour,
+      endMinute,
+      nightStreak,
+      isCurrentlyBlocking,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is OvernightConfig) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -465,6 +511,11 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
           FocusSessionState.fromList(it)
         }
       }
+      139.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          OvernightConfig.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -510,6 +561,10 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(138)
         writeValue(stream, value.toList())
       }
+      is OvernightConfig -> {
+        stream.write(139)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -533,6 +588,8 @@ interface StudyHelperHostApi {
   fun getFocusSessionState(): FocusSessionState
   fun startFocusSession(durationMinutes: Long)
   fun stopFocusSession()
+  fun getOvernightConfig(): OvernightConfig
+  fun setOvernightConfig(enabled: Boolean, startHour: Long, startMinute: Long, endHour: Long, endMinute: Long)
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -789,6 +846,43 @@ interface StudyHelperHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               api.stopFocusSession()
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getOvernightConfig$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getOvernightConfig())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setOvernightConfig$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val startHourArg = args[1] as Long
+            val startMinuteArg = args[2] as Long
+            val endHourArg = args[3] as Long
+            val endMinuteArg = args[4] as Long
+            val wrapped: List<Any?> = try {
+              api.setOvernightConfig(enabledArg, startHourArg, startMinuteArg, endHourArg, endMinuteArg)
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)

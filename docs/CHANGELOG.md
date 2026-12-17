@@ -47,3 +47,9 @@ All notable changes to StudyHelper will be documented in this file.
 - Added `WhitelistManager.kt` to dynamically preserve access to Phone dialer, default SMS/Messages, Maps, Launchers, and Emergency Dialer.
 - Updated `StudyHelperAccessibilityService` and `BlockActivity` to enforce active Focus Sessions.
 - Built `FocusSessionScreen` (`/focus`) and wired live countdown chips onto `HomeScreen` and `StatsTab`.
+
+### Milestone 6 — Overnight Block & Night Streak Counter
+- Extended Pigeon bridge with `OvernightConfig` (`getOvernightConfig`, `setOvernightConfig`).
+- Upgraded `EngineDatabaseHelper` (v4) to store Bedtime/Wake-up schedule and auto-increment `night_streak` once per completed night.
+- Wired `StudyHelperAccessibilityService`, `BlockActivity`, and `EngineForegroundService` to enforce Overnight Block while preserving the essential whitelist.
+- Built `OvernightScreen` (`/overnight`) with 12-hour `AM/PM` time pickers and live Night Streak display on `HomeScreen` & `StatsTab`.

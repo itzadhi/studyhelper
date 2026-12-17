@@ -117,75 +117,142 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
             ),
             sliver: SliverList.list(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: colors.bgSurface,
-                    borderRadius: BorderRadius.circular(AppRadii.pill),
-                    border: Border.all(color: colors.borderSubtle),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => setState(() {
-                            _reelLimitEnabled = false;
-                          }),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
+                Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() {
+                          _reelLimitEnabled = false;
+                        }),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.md,
+                          ),
+                          decoration: BoxDecoration(
+                            color: !_reelLimitEnabled
+                                ? colors.cardLavender
+                                : colors.bgSurface,
+                            borderRadius: BorderRadius.circular(AppRadii.tile),
+                            border: Border.all(
                               color: !_reelLimitEnabled
                                   ? colors.accentLavender
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(
-                                AppRadii.pill,
-                              ),
+                                  : colors.borderSubtle,
+                              width: !_reelLimitEnabled ? 1.8 : 1,
                             ),
-                            child: Text(
-                              'By Time',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
+                          ),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.timer_outlined,
+                                size: 20,
                                 color: !_reelLimitEnabled
-                                    ? colors.onAccent
+                                    ? colors.accentLavender
                                     : colors.textSecondary,
                               ),
-                            ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'By Time Usage',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => setState(() {
-                            _reelLimitEnabled = true;
-                            _editingUsage = true;
-                          }),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() {
+                          _reelLimitEnabled = true;
+                          _editingUsage = true;
+                        }),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.md,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _reelLimitEnabled
+                                ? colors.cardPink
+                                : colors.bgSurface,
+                            borderRadius: BorderRadius.circular(AppRadii.tile),
+                            border: Border.all(
                               color: _reelLimitEnabled
                                   ? colors.accentBlush
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(
-                                AppRadii.pill,
-                              ),
+                                  : colors.borderSubtle,
+                              width: _reelLimitEnabled ? 1.8 : 1,
                             ),
-                            child: Text(
-                              'By Reels',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
+                          ),
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.play_circle_outline_rounded,
+                                size: 20,
                                 color: _reelLimitEnabled
-                                    ? colors.onAccent
+                                    ? colors.accentBlush
                                     : colors.textSecondary,
                               ),
-                            ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'By Reel Count',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
+                if (_reelLimitEnabled) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xD90D0B0A),
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFCDB4F5),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Dynamic Island preview · Reels 0 / $_maxReels',
+                            style: const TextStyle(
+                              color: Color(0xFFF2EAE4),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 Row(
                   children: [

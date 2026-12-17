@@ -184,6 +184,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
             }
 
             if (state.reelLimitEnabled) {
+                Log.i(TAG, "Entered monitored app $pkg with reel limit ${state.currentReelCount}/${state.maxReels}")
                 reelsIsland.showOrUpdate(state.currentReelCount, state.maxReels)
             } else {
                 reelsIsland.dismiss()

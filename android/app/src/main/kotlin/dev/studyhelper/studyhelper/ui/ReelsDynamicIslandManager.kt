@@ -43,10 +43,11 @@ class ReelsDynamicIslandManager(private val context: Context) {
 
         if (rootView == null) {
             val pill = buildPillView()
-            val typesToTry = mutableListOf(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+            val typesToTry = mutableListOf<Int>()
             if (Settings.canDrawOverlays(context)) {
                 typesToTry.add(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
             }
+            typesToTry.add(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
 
             var added = false
             for (overlayType in typesToTry) {
@@ -56,12 +57,11 @@ class ReelsDynamicIslandManager(private val context: Context) {
                     overlayType,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                         WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                     PixelFormat.TRANSLUCENT,
                 ).apply {
                     gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                    y = dp(38)
+                    y = dp(42)
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                         layoutInDisplayCutoutMode =
                             WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -75,6 +75,7 @@ class ReelsDynamicIslandManager(private val context: Context) {
                 if (ok) {
                     rootView = pill
                     added = true
+                    Log.i(TAG, "Dynamic Island added (type=$overlayType, y=${params.y})")
                     break
                 }
             }

@@ -19,6 +19,13 @@ jobs:
             exit 1
           fi
           echo "OK: No INTERNET permission found in android/."
+      - name: Check companion/ has no non-loopback hosts
+        run: |
+          if grep -rnE "https?://" companion/app/src/main/ | grep -vE "schemas\.android\.com|127\.0\.0\.1|localhost"; then
+            echo "ERROR: Non-loopback URL found in companion/!"
+            exit 1
+          fi
+          echo "OK: companion/ uses loopback-only addresses."
 
   flutter-ci:
     name: Analyze, Test & Build APK

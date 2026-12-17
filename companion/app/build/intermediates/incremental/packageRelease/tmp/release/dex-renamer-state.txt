@@ -1,0 +1,4 @@
+#Thu Dec 17 20:25:27 IST 2026
+base.0=W\:\\Studyhelper App\\companion\\app\\build\\intermediates\\dex\\release\\minifyReleaseWithR8\\classes.dex
+renamed.0=classes.dex
+path.0=classes.dex

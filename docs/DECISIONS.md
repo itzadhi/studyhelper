@@ -23,3 +23,11 @@
 ## ADR-006: Native `SQLiteOpenHelper` (`EngineDatabaseHelper`) for Kotlin Engine State
 - **Decision:** Use Android's built-in `SQLiteOpenHelper` (`studyhelper_engine.db`) in Kotlin instead of Room/KSP.
 - **Reasoning:** Provides zero-dependency, fast builds with AGP 9.3 / Kotlin 2.4 without KSP/annotation-processor version churn, while keeping engine state 100% independent of Flutter.
+
+## ADR-007: Built-In Privileged Shell Service + Isolated `studyhelper-link` Companion
+- **Decision:** Implement a Shizuku-style privileged `shell-server` dex entry point inside the main APK (`app_process` running as UID 2000/0), delivering its `IBinder` via a signature-protected `ContentProvider.call()`, and isolate the local wireless-debugging ADB socket (`INTERNET` permission) into a separate companion APK (`companion/` -> `dev.studyhelper.link`, signed with the same key).
+- **License Compatibility Check (against GPL-3.0):**
+  - `RikkaApps/Shizuku` & `dev.rikka.shizuku:api` / `provider` (`13.1.5`): **Apache-2.0** — compatible with GPL-3.0.
+  - `MuntashirAkon/libadb-android` (`3.1.1`): **Dual GPL-3.0-or-later / Apache-2.0** — compatible with GPL-3.0.
+  - `LSPosed/AndroidHiddenApiBypass` (`org.lsposed.hiddenapibypass:hiddenapibypass:6.2`): **Apache-2.0** — compatible with GPL-3.0.
+- **Reasoning:** Keeps the main `studyhelper` APK 100% free of `android.permission.INTERNET` (preserving the CI invariant and offline trust guarantee), while allowing users to pair wireless debugging locally without needing a PC or third-party Shizuku install. External Shizuku remains supported as an optional fallback via `PrivilegedBackend`.

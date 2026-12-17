@@ -13,9 +13,12 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import dev.studyhelper.studyhelper.apps.WhitelistManager
+import dev.studyhelper.studyhelper.BuildConfig
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.protection.SettingsGuard
+import dev.studyhelper.studyhelper.shell.EnhancedLockdownPolicy
+import dev.studyhelper.studyhelper.shell.PrivilegedBackendManager
 import dev.studyhelper.studyhelper.ui.BlockActivity
 import dev.studyhelper.studyhelper.ui.BlockOverlayManager
 
@@ -97,7 +100,14 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         if (protection.guardsActive()) {
             val eventTexts = event.text?.map { it.toString() } ?: emptyList()
             val cls = event.className?.toString()
-            if (settingsGuard.shouldBlock(pkg, cls, eventTexts)) {
+            val devGuardActive = EnhancedLockdownPolicy.shouldEnforceDevOptionsGuard(
+                protectionStatus = protection.status,
+                devOptionsGuardEnabled = PrivilegedBackendManager(this, dbHelper).getConfig().devOptionsGuard,
+                isDevMode = BuildConfig.DEV_MODE,
+            )
+            val blockedByGuard = settingsGuard.shouldBlock(pkg, cls, eventTexts) ||
+                (devGuardActive && settingsGuard.shouldBlockDevOptions(pkg, cls, eventTexts))
+            if (blockedByGuard) {
                 if (now - lastGuardTriggerElapsedMs > GUARD_RATE_LIMIT_MS) {
                     lastGuardTriggerElapsedMs = now
                     protectionRepo.appendLog("tamper", "Blocked settings/uninstall access ($pkg).")

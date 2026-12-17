@@ -50,5 +50,15 @@
       "நிறுத்து",
       "முடக்கு"
     ]
-  }
+  },
+  "devOptionsKeywords": [
+    "Developer options",
+    "USB debugging",
+    "Wireless debugging",
+    "Revoke USB debugging authorizations",
+    "StudyHelper Link",
+    "டெவலப்பர் விருப்பங்கள்",
+    "USB பிழைத்திருத்தம்",
+    "வயர்லெஸ் பிழைத்திருத்தம்"
+  ]
 }

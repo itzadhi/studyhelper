@@ -26,6 +26,8 @@ import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
 import dev.studyhelper.studyhelper.protection.EngineHealthWorker
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.protection.ProtectionStatus
+import dev.studyhelper.studyhelper.shell.BackendKind
+import dev.studyhelper.studyhelper.shell.PrivilegedBackendManager
 
 /**
  * Lightweight foreground service keeping StudyHelper's blocking & protection
@@ -34,11 +36,13 @@ import dev.studyhelper.studyhelper.protection.ProtectionStatus
 class EngineForegroundService : Service() {
 
     private var accessibilityObserver: ContentObserver? = null
+    private var adbObserver: ContentObserver? = null
 
     override fun onCreate() {
         super.onCreate()
         ensureChannels()
         registerAccessibilityObserver()
+        registerAdbObserver()
         EngineHealthWorker.schedule(this)
     }
 
@@ -49,6 +53,8 @@ class EngineForegroundService : Service() {
         val antiDoom = db.getAntiDoomState()
         val focus = db.getFocusState()
         val overnight = db.getOvernightState()
+
+        PrivilegedBackendManager(this, db).enforcePolicy(protection.status)
 
         if (!antiDoom.enabled && !focus.isActive() && !overnight.enabled && !protection.guardsActive()) {
             stopSelf()
@@ -79,6 +85,7 @@ class EngineForegroundService : Service() {
 
     override fun onDestroy() {
         accessibilityObserver?.let { contentResolver.unregisterContentObserver(it) }
+        adbObserver?.let { contentResolver.unregisterContentObserver(it) }
         super.onDestroy()
     }
 
@@ -97,6 +104,25 @@ class EngineForegroundService : Service() {
             observer,
         )
         accessibilityObserver = observer
+    }
+
+    private fun registerAdbObserver() {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                super.onChange(selfChange)
+                val db = EngineDatabaseHelper(this@EngineForegroundService)
+                val (rec, _) = ProtectionRepository(this@EngineForegroundService).loadAndCheckpoint()
+                PrivilegedBackendManager(this@EngineForegroundService, db).enforcePolicy(rec.status)
+            }
+        }
+        listOf("adb_enabled", "adb_wifi_enabled", "development_settings_enabled").forEach { key ->
+            contentResolver.registerContentObserver(
+                Settings.Global.getUriFor(key),
+                false,
+                observer,
+            )
+        }
+        adbObserver = observer
     }
 
     private fun checkAndSelfHealAccessibility() {
@@ -128,6 +154,20 @@ class EngineForegroundService : Service() {
                 return
             } catch (e: Exception) {
                 Log.w(TAG, "Self-heal WRITE_SECURE_SETTINGS failed: ${e.message}")
+            }
+        }
+
+        // Privileged backend instant self-heal if active
+        val db = EngineDatabaseHelper(this)
+        val mgr = PrivilegedBackendManager(this, db)
+        val backend = mgr.activeBackend()
+        if (backend.isAvailable() && mgr.getConfig().selfHealA11y) {
+            backend.grantWriteSecureSettings()
+            val flat = ComponentName(this, StudyHelperAccessibilityService::class.java).flattenToString()
+            if (backend.setAccessibilityEnabled(flat, true)) {
+                mgr.logPrivilegedCall("selfHealA11y", "Instant restore after toggle off", backend.kind)
+                repo.appendLog("tamper", "Accessibility service was turned off and auto-restored (${backend.kind}).")
+                return
             }
         }
 

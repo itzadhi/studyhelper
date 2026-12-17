@@ -118,6 +118,18 @@ enum class ProtectionLevel(val raw: Int) {
   }
 }
 
+enum class PrivilegedBackendKind(val raw: Int) {
+  NONE(0),
+  BUILT_IN(1),
+  EXTERNAL_SHIZUKU(2);
+
+  companion object {
+    fun ofRaw(raw: Int): PrivilegedBackendKind? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class PermissionStatus (
   val usageAccess: Boolean,
@@ -514,6 +526,67 @@ data class ProtectionState (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class EnhancedBackendState (
+  val kind: PrivilegedBackendKind,
+  val isRunning: Boolean,
+  val uid: Long,
+  val isDevMode: Boolean,
+  val companionInstalled: Boolean,
+  val selfHealA11y: Boolean,
+  val adbLockdown: Boolean,
+  val devOptionsGuard: Boolean,
+  val appOpsKeeper: Boolean,
+  val adbStartCommand: String,
+  val sessionToken: String,
+  val restoreSettingsSummary: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): EnhancedBackendState {
+      val kind = pigeonVar_list[0] as PrivilegedBackendKind
+      val isRunning = pigeonVar_list[1] as Boolean
+      val uid = pigeonVar_list[2] as Long
+      val isDevMode = pigeonVar_list[3] as Boolean
+      val companionInstalled = pigeonVar_list[4] as Boolean
+      val selfHealA11y = pigeonVar_list[5] as Boolean
+      val adbLockdown = pigeonVar_list[6] as Boolean
+      val devOptionsGuard = pigeonVar_list[7] as Boolean
+      val appOpsKeeper = pigeonVar_list[8] as Boolean
+      val adbStartCommand = pigeonVar_list[9] as String
+      val sessionToken = pigeonVar_list[10] as String
+      val restoreSettingsSummary = pigeonVar_list[11] as String
+      return EnhancedBackendState(kind, isRunning, uid, isDevMode, companionInstalled, selfHealA11y, adbLockdown, devOptionsGuard, appOpsKeeper, adbStartCommand, sessionToken, restoreSettingsSummary)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      kind,
+      isRunning,
+      uid,
+      isDevMode,
+      companionInstalled,
+      selfHealA11y,
+      adbLockdown,
+      devOptionsGuard,
+      appOpsKeeper,
+      adbStartCommand,
+      sessionToken,
+      restoreSettingsSummary,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is EnhancedBackendState) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -533,53 +606,63 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         }
       }
       132.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
-          PermissionStatus.fromList(it)
+        return (readValue(buffer) as Long?)?.let {
+          PrivilegedBackendKind.ofRaw(it.toInt())
         }
       }
       133.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AppInfo.fromList(it)
+          PermissionStatus.fromList(it)
         }
       }
       134.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AppUsageSummary.fromList(it)
+          AppInfo.fromList(it)
         }
       }
       135.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          DailyUsagePoint.fromList(it)
+          AppUsageSummary.fromList(it)
         }
       }
       136.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          UsageSession.fromList(it)
+          DailyUsagePoint.fromList(it)
         }
       }
       137.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          UsageStatsSnapshot.fromList(it)
+          UsageSession.fromList(it)
         }
       }
       138.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AntiDoomConfig.fromList(it)
+          UsageStatsSnapshot.fromList(it)
         }
       }
       139.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          FocusSessionState.fromList(it)
+          AntiDoomConfig.fromList(it)
         }
       }
       140.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          OvernightConfig.fromList(it)
+          FocusSessionState.fromList(it)
         }
       }
       141.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
+          OvernightConfig.fromList(it)
+        }
+      }
+      142.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
           ProtectionState.fromList(it)
+        }
+      }
+      143.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          EnhancedBackendState.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -599,44 +682,52 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(131)
         writeValue(stream, value.raw)
       }
-      is PermissionStatus -> {
+      is PrivilegedBackendKind -> {
         stream.write(132)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw)
       }
-      is AppInfo -> {
+      is PermissionStatus -> {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is AppUsageSummary -> {
+      is AppInfo -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is DailyUsagePoint -> {
+      is AppUsageSummary -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is UsageSession -> {
+      is DailyUsagePoint -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is UsageStatsSnapshot -> {
+      is UsageSession -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is AntiDoomConfig -> {
+      is UsageStatsSnapshot -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is FocusSessionState -> {
+      is AntiDoomConfig -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is OvernightConfig -> {
+      is FocusSessionState -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is ProtectionState -> {
+      is OvernightConfig -> {
         stream.write(141)
+        writeValue(stream, value.toList())
+      }
+      is ProtectionState -> {
+        stream.write(142)
+        writeValue(stream, value.toList())
+      }
+      is EnhancedBackendState -> {
+        stream.write(143)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -672,6 +763,12 @@ interface StudyHelperHostApi {
   fun completeDisable(pin: String): Boolean
   fun getTamperLog(): List<String>
   fun getClockEvents(): List<String>
+  fun getBackendState(): EnhancedBackendState
+  fun startGuidedSetup(): Boolean
+  fun setEnhancedFeature(feature: String, enabled: Boolean)
+  fun getPrivilegedLog(): List<String>
+  fun getRestoreSettings(): String
+  fun reactivateProtection(): Boolean
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -1096,6 +1193,100 @@ interface StudyHelperHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.getClockEvents())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getBackendState$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getBackendState())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.startGuidedSetup$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.startGuidedSetup())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setEnhancedFeature$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val featureArg = args[0] as String
+            val enabledArg = args[1] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setEnhancedFeature(featureArg, enabledArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPrivilegedLog$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getPrivilegedLog())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getRestoreSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getRestoreSettings())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.reactivateProtection$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.reactivateProtection())
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)
             }

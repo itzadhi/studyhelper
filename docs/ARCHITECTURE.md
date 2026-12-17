@@ -14,19 +14,37 @@ StudyHelper splits **UI & reflection** (Flutter) from **monitoring & enforcement
                                   |
 +---------------------------------v---------------------------------+
 |                     KOTLIN NATIVE ENGINE (Android)                |
+|                     (ZERO INTERNET PERMISSION)                    |
 |                                                                   |
 |  +---------------------+   +------------------+   +------------+  |
-|  | AccessibilityService|   | UsageStatsManager|   | Room DB +  |  |
+|  | AccessibilityService|   | UsageStatsManager|   | SQLite +   |  |
 |  | (Foreground pkg +   |-->| (UsageEvents     |-->| Keystore   |  |
 |  |  Settings Guard)    |   |  session timing) |   | (PIN/Rules)|  |
 |  +----------+----------+   +------------------+   +------------+  |
-|             |                                                     |
-|             v                                                     |
-|  +---------------------+   +------------------+   +------------+  |
-|  | ForegroundService   |   | Native Overlay   |   | WorkManager|  |
-|  | (Active timers &    |-->| (WindowManager / |   | + BootRx   |  |
-|  |  notification)      |   |  BlockActivity)  |   | (Self-heal)|  |
-|  +---------------------+   +------------------+   +------------+  |
+|             |                                           ^         |
+|             v                                           |         |
+|  +---------------------+   +------------------+   +-----+------+  |
+|  | ForegroundService   |   | Native Overlay   |   | Privileged |  |
+|  | (Active timers &    |-->| (WindowManager / |   | Backend    |  |
+|  |  notification)      |   |  BlockActivity)  |   | (AIDL)     |  |
+|  +---------------------+   +------------------+   +-----+------+  |
++---------------------------------------------------------|---------+
+                                                          |
+                Binder delivered via ContentProvider.call()
+                (signature perm + UID 2000/0 + token check)
+                                                          |
++---------------------------------------------------------v---------+
+|          shell-server (Dex entry inside APK via app_process)      |
+|  Runs as shell (UID 2000) or root (UID 0). Typed AIDL whitelist:  |
+|  self-grant WRITE_SECURE_SETTINGS, adb lockdown, AppOps keeper.   |
++---------------------------------------------------------^---------+
+                                                          |
+                                 Localhost ADB (`app_process` exec)
+                                                          |
++---------------------------------------------------------|---------+
+|        studyhelper-link (Separate companion APK in companion/)    |
+|  ONLY component with INTERNET (loopback-only wireless debugging). |
+|  Pairs/connects to 127.0.0.1 / localhost, starts shell-server, exits|
 +-------------------------------------------------------------------+
 ```
 

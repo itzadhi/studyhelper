@@ -1,0 +1,35 @@
+dev.studyhelper.link.app-core-runtime-2.2.0-0 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\0d92c722331e881246dc4056fe43c04b\transformed\core-runtime-2.2.0\res
+dev.studyhelper.link.app-recyclerview-1.1.0-1 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\1ddd4788d6e5a4d09f9fdcd0b00fccc3\transformed\recyclerview-1.1.0\res
+dev.studyhelper.link.app-lifecycle-runtime-2.6.2-2 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\27024463aba5ff28d6532ad31025e8e7\transformed\lifecycle-runtime-2.6.2\res
+dev.studyhelper.link.app-emoji2-views-helper-1.3.0-3 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\2d28098ef918107b425e99091a7140e0\transformed\emoji2-views-helper-1.3.0\res
+dev.studyhelper.link.app-lifecycle-viewmodel-savedstate-2.6.2-4 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\3a857b1271ee1b77148e77d79f95d1c2\transformed\lifecycle-viewmodel-savedstate-2.6.2\res
+dev.studyhelper.link.app-appcompat-1.7.0-5 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\4f80d0e968bff741c4f829ee2ef5aa43\transformed\appcompat-1.7.0\res
+dev.studyhelper.link.app-profileinstaller-1.3.1-6 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\50a04ca1834bdae3f6feca78cfc8b9e0\transformed\profileinstaller-1.3.1\res
+dev.studyhelper.link.app-fragment-1.5.4-7 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\5e85ff8a1b0f7648db550e39496af3bd\transformed\fragment-1.5.4\res
+dev.studyhelper.link.app-appcompat-resources-1.7.0-8 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\688e83fc3f88a8525540e473d2c6b7a2\transformed\appcompat-resources-1.7.0\res
+dev.studyhelper.link.app-lifecycle-livedata-core-2.6.2-9 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\6e404c0abeca6ecc10ec7da5c88c2bdd\transformed\lifecycle-livedata-core-2.6.2\res
+dev.studyhelper.link.app-lifecycle-process-2.6.2-10 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\709363c58f458df336d3ba2cb41b2674\transformed\lifecycle-process-2.6.2\res
+dev.studyhelper.link.app-tracing-1.2.0-11 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\7957f4c39effc71679867de3347b902a\transformed\tracing-1.2.0\res
+dev.studyhelper.link.app-viewpager2-1.0.0-12 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\808e0e2cfef05fbb7f3e0da7a11f7917\transformed\viewpager2-1.0.0\res
+dev.studyhelper.link.app-drawerlayout-1.1.1-13 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\83dc169e408fe35d1f96c8fd57c1f90f\transformed\drawerlayout-1.1.1\res
+dev.studyhelper.link.app-annotation-experimental-1.4.1-14 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\8bb49dab6544b17f720fd8dfda7ac89f\transformed\annotation-experimental-1.4.1\res
+dev.studyhelper.link.app-cardview-1.0.0-15 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\a1ac04aa06c122999fdc3f7061c8ce94\transformed\cardview-1.0.0\res
+dev.studyhelper.link.app-core-ktx-1.15.0-16 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\b624e06693efe04e11b79d23576da379\transformed\core-ktx-1.15.0\res
+dev.studyhelper.link.app-emoji2-1.3.0-17 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\bee20d5728a988a017e7443580cb7d3f\transformed\emoji2-1.3.0\res
+dev.studyhelper.link.app-material-1.12.0-18 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\bf70106f1e03f058fdd0f79a97825b5a\transformed\material-1.12.0\res
+dev.studyhelper.link.app-transition-1.5.0-19 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\c888608119abb2f3b97f249a5605101f\transformed\transition-1.5.0\res
+dev.studyhelper.link.app-core-1.15.0-20 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\cdd187fdabca6f98dfba9a646e2a9128\transformed\core-1.15.0\res
+dev.studyhelper.link.app-startup-runtime-1.1.1-21 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\d18e910ecca8fa61c923d387f008e195\transformed\startup-runtime-1.1.1\res
+dev.studyhelper.link.app-coordinatorlayout-1.1.0-22 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\d8fb91a3d2f6aae7b579e6a5d4e38b12\transformed\coordinatorlayout-1.1.0\res
+dev.studyhelper.link.app-lifecycle-livedata-2.6.2-23 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\ddd41489d870a51f11691119a8cc8b48\transformed\lifecycle-livedata-2.6.2\res
+dev.studyhelper.link.app-activity-1.8.0-24 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\e7497f11d3b46327a508ad919946dbe8\transformed\activity-1.8.0\res
+dev.studyhelper.link.app-constraintlayout-2.0.1-25 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\e844684c5121815841e46ad797d53879\transformed\constraintlayout-2.0.1\res
+dev.studyhelper.link.app-savedstate-1.2.1-26 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\f6ac036aea296e9962d883d079aaa0cc\transformed\savedstate-1.2.1\res
+dev.studyhelper.link.app-lifecycle-viewmodel-2.6.2-27 C:\Users\Adhi\.gradle\caches\9.5.0\transforms\faa8dc690a29bdd9e29b4a5f35da5a5f\transformed\lifecycle-viewmodel-2.6.2\res
+dev.studyhelper.link.app-pngs-28 W:\Studyhelper App\companion\app\build\generated\res\pngs\release
+dev.studyhelper.link.app-resValues-29 W:\Studyhelper App\companion\app\build\generated\res\resValues\release
+dev.studyhelper.link.app-packageReleaseResources-30 W:\Studyhelper App\companion\app\build\intermediates\incremental\release\packageReleaseResources\merged.dir
+dev.studyhelper.link.app-packageReleaseResources-31 W:\Studyhelper App\companion\app\build\intermediates\incremental\release\packageReleaseResources\stripped.dir
+dev.studyhelper.link.app-release-32 W:\Studyhelper App\companion\app\build\intermediates\merged_res\release\mergeReleaseResources
+dev.studyhelper.link.app-main-33 W:\Studyhelper App\companion\app\src\main\res
+dev.studyhelper.link.app-release-34 W:\Studyhelper App\companion\app\src\release\res

@@ -30,6 +30,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         )
         createEngineStateTable(db)
         createProtectionTables(db)
+        createEnhancedTables(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -69,6 +70,40 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         if (oldVersion < 6) {
             createProtectionTables(db)
         }
+        if (oldVersion < 7) {
+            createEnhancedTables(db)
+        }
+    }
+
+    private fun createEnhancedTables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_ENHANCED_CONFIG (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                session_token TEXT NOT NULL DEFAULT '',
+                self_heal_a11y INTEGER NOT NULL DEFAULT 1,
+                adb_lockdown INTEGER NOT NULL DEFAULT 1,
+                dev_options_guard INTEGER NOT NULL DEFAULT 1,
+                appops_keeper INTEGER NOT NULL DEFAULT 1,
+                prev_adb_enabled INTEGER NOT NULL DEFAULT 0,
+                prev_adb_wifi_enabled INTEGER NOT NULL DEFAULT 0,
+                prev_dev_settings_enabled INTEGER NOT NULL DEFAULT 0,
+                restore_saved INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("INSERT OR IGNORE INTO $TABLE_ENHANCED_CONFIG (id) VALUES (1)")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_PRIVILEGED_LOGS (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                action TEXT NOT NULL,
+                detail TEXT NOT NULL,
+                backend TEXT NOT NULL,
+                created_at_ms INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
     }
 
     private fun createProtectionTables(db: SQLiteDatabase) {
@@ -393,10 +428,12 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 6
+        private const val DATABASE_VERSION = 7
         private const val TABLE_MONITORED_APPS = "monitored_apps"
         private const val TABLE_ENGINE_STATE = "engine_state"
         private const val TABLE_PROTECTION_STATE = "protection_state"
         private const val TABLE_PROTECTION_LOGS = "protection_logs"
+        private const val TABLE_ENHANCED_CONFIG = "enhanced_config"
+        private const val TABLE_PRIVILEGED_LOGS = "privileged_logs"
     }
 }

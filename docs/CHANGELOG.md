@@ -66,3 +66,9 @@ All notable changes to StudyHelper will be documented in this file.
 - Implemented JSON-driven `SettingsGuard.kt` + `assets/guard_matchers.json` (AOSP, Samsung, Xiaomi, Oppo/Realme, Vivo, OnePlus; `en` + `ta`) in `StudyHelperAccessibilityService` and `StudyHelperDeviceAdminReceiver.onDisableRequested()`.
 - Added `ContentObserver` self-heal in `EngineForegroundService` (auto-restore with optional `WRITE_SECURE_SETTINGS`, or high-priority full-screen notification) and 15-min `WorkManager` `EngineHealthWorker`.
 - Built `/protection` screen (`ProtectionScreen`), wired into `SettingsTab` and `OnboardingScreen` opt-in consent card, plus unit/widget tests and `docs/PROTECTION_TEST.md`.
+
+### Task B — Built-In Privileged Shell Service & `studyhelper-link` Companion
+- Added typed `IStudyHelperShellService.aidl`, `ShellWhitelistValidator.kt`, and `ShellServerMain.kt` (`app_process` UID 2000/0 dex entry point) with `ContentProvider.call()` Binder delivery (`StudyHelperShellProvider.kt`).
+- Implemented `PrivilegedBackend` abstraction (`BuiltInBackend`, `ExternalShizukuBackend` via `dev.rikka.shizuku:api:13.1.5`, `NoBackend`), `EnhancedLockdownPolicy` (`BuildConfig.DEV_MODE` safety), and `EngineDatabaseHelper` v7 audit log + pre-lockdown settings backup/restore.
+- Built isolated `studyhelper-link` companion APK (`companion/`, `dev.studyhelper.link`) using `libadb-android` (`127.0.0.1` loopback-only Wireless Debugging pairing + notification reply + boot auto-start) and `scripts/start-shell-server.sh`.
+- Built **Enhanced Protection** screen (`/protection/enhanced`), documented `THIRD_PARTY.md`, `NOTICE`, `docs/SHELL_SERVICE.md`, `docs/SHELL_SERVICE_TEST.md`, `docs/PERMISSIONS.md`, and `docs/DECISIONS.md` (ADR-007), and added CI loopback checks.

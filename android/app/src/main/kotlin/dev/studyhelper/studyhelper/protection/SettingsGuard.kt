@@ -9,6 +9,7 @@ data class GuardMatchersConfig(
     val installerPackages: Set<String>,
     val classMatchers: List<String>,
     val actionKeywords: List<String>,
+    val devOptionsKeywords: List<String> = emptyList(),
 ) {
     companion object {
         fun fromJson(jsonText: String): GuardMatchersConfig {
@@ -25,12 +26,18 @@ data class GuardMatchersConfig(
                 val lang = keys.next()
                 keywords.addAll(keywordsObj.getJSONArray(lang).toStringList())
             }
+            val devOptionsKeywords = if (obj.has("devOptionsKeywords")) {
+                obj.getJSONArray("devOptionsKeywords").toStringList()
+            } else {
+                emptyList()
+            }
             return GuardMatchersConfig(
                 appNames = appNames,
                 settingsPackages = settingsPkgs,
                 installerPackages = installerPkgs,
                 classMatchers = classMatchers,
                 actionKeywords = keywords,
+                devOptionsKeywords = devOptionsKeywords,
             )
         }
 
@@ -73,6 +80,31 @@ class SettingsGuard(private val config: GuardMatchersConfig) {
         return classMatched || config.actionKeywords.any {
             combined.contains(it, ignoreCase = true)
         }
+    }
+
+    /**
+     * Guards Developer options, USB/Wireless debugging, and `StudyHelper Link` App Info
+     * when Enhanced Protection is active (and `BuildConfig.DEV_MODE` is false).
+     */
+    fun shouldBlockDevOptions(
+        packageName: String?,
+        className: String?,
+        eventTexts: List<String>,
+    ): Boolean {
+        if (packageName.isNullOrBlank()) return false
+        if (!config.settingsPackages.contains(packageName) &&
+            !config.installerPackages.contains(packageName)
+        ) {
+            return false
+        }
+        val cls = className ?: ""
+        if (cls.contains("DevelopmentSettings", ignoreCase = true) ||
+            cls.contains("WirelessDebugging", ignoreCase = true)
+        ) {
+            return true
+        }
+        val combined = eventTexts.joinToString(" ")
+        return config.devOptionsKeywords.any { combined.contains(it, ignoreCase = true) }
     }
 
     companion object {

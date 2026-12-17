@@ -92,7 +92,11 @@ class StudyHelperAccessibilityService : AccessibilityService() {
             return
         }
         if (eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
-            handleReelScroll(event)
+            handleReelScroll(event, isContentChange = false)
+            return
+        }
+        if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+            handleReelScroll(event, isContentChange = true)
             return
         }
         if (eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
@@ -184,22 +188,21 @@ class StudyHelperAccessibilityService : AccessibilityService() {
             }
 
             if (state.reelLimitEnabled) {
+                handler.removeCallbacks(limitRunnable)
+                consecutiveStartElapsedMs = 0L
                 Log.i(TAG, "Entered monitored app $pkg with reel limit ${state.currentReelCount}/${state.maxReels}")
                 reelsIsland.showOrUpdate(state.currentReelCount, state.maxReels)
             } else {
                 reelsIsland.dismiss()
+                if (consecutiveStartElapsedMs == 0L) {
+                    consecutiveStartElapsedMs = now
+                }
+                val limitMs = state.usageMinutes * 60_000L
+                val elapsed = now - consecutiveStartElapsedMs
+                val remainingMs = (limitMs - elapsed).coerceAtLeast(0L)
+                handler.removeCallbacks(limitRunnable)
+                handler.postDelayed(limitRunnable, remainingMs)
             }
-
-            if (consecutiveStartElapsedMs == 0L) {
-                consecutiveStartElapsedMs = now
-            }
-
-            val limitMs = state.usageMinutes * 60_000L
-            val elapsed = now - consecutiveStartElapsedMs
-            val remainingMs = (limitMs - elapsed).coerceAtLeast(0L)
-
-            handler.removeCallbacks(limitRunnable)
-            handler.postDelayed(limitRunnable, remainingMs)
         } else {
             reelsIsland.dismiss()
             handler.removeCallbacks(limitRunnable)
@@ -210,7 +213,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun handleReelScroll(event: AccessibilityEvent) {
+    private fun handleReelScroll(event: AccessibilityEvent, isContentChange: Boolean) {
         val pkg = event.packageName?.toString() ?: currentForegroundPkg ?: return
         if (pkg == packageName || IGNORED_SYSTEM_PACKAGES.contains(pkg) || imePackages.contains(pkg)) {
             return
@@ -220,15 +223,25 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         val monitored = dbHelper.getMonitoredPackages()
         if (!monitored.contains(pkg)) return
 
+        if (isContentChange) {
+            val cls = event.className?.toString() ?: ""
+            val isPagerOrList = cls.contains("ViewPager", ignoreCase = true) ||
+                cls.contains("RecyclerView", ignoreCase = true) ||
+                cls.contains("Reel", ignoreCase = true) ||
+                cls.contains("Shorts", ignoreCase = true)
+            if (!isPagerOrList) return
+        }
+
         val now = SystemClock.elapsedRealtime()
         if (state.cooldownRemainingSeconds(now) > 0L) return
 
-        if (now - lastReelScrollElapsedMs < REEL_SCROLL_DEBOUNCE_MS) return
+        val debounce = if (isContentChange) REEL_CONTENT_DEBOUNCE_MS else REEL_SCROLL_DEBOUNCE_MS
+        if (now - lastReelScrollElapsedMs < debounce) return
 
         lastReelScrollElapsedMs = now
         val nextCount = state.currentReelCount + 1
         dbHelper.setReelCount(nextCount)
-        Log.d(TAG, "Reel scroll counted: $nextCount/${state.maxReels} on $pkg")
+        Log.i(TAG, "Reel scroll counted ($nextCount/${state.maxReels}) on $pkg [contentChange=$isContentChange]")
         reelsIsland.showOrUpdate(nextCount, state.maxReels)
 
         if (nextCount >= state.maxReels) {
@@ -358,6 +371,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         private const val GRACE_RESET_MS = 15_000L
         private const val GUARD_RATE_LIMIT_MS = 1_200L
         private const val REEL_SCROLL_DEBOUNCE_MS = 1_400L
+        private const val REEL_CONTENT_DEBOUNCE_MS = 2_400L
         private val IGNORED_SYSTEM_PACKAGES = setOf(
             "com.android.systemui",
             "com.google.android.inputmethod.latin",

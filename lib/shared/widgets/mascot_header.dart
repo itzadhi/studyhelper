@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
-import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
+import 'package:studyhelper/shared/widgets/doodle_background.dart';
 
 class MascotHeader extends StatelessWidget {
   const MascotHeader({
     super.key,
     required this.headerColor,
     required this.mascotAccent,
+    required this.mascotVariant,
     required this.topBar,
     required this.eyebrow,
     required this.heading,
@@ -15,6 +16,7 @@ class MascotHeader extends StatelessWidget {
 
   final Color headerColor;
   final Color mascotAccent;
+  final MascotVariant mascotVariant;
   final Widget topBar;
   final String eyebrow;
   final Widget heading;
@@ -26,82 +28,97 @@ class MascotHeader extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final topPadding = MediaQuery.paddingOf(context).top;
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        topPadding + AppSpacing.md,
-        AppSpacing.xl,
-        AppSpacing.xl,
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(
+        bottom: Radius.circular(AppRadii.hero),
       ),
-      decoration: BoxDecoration(
-        color: isDark ? null : headerColor,
-        gradient: isDark
-            ? LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  headerColor,
-                  Color.lerp(headerColor, colors.bgCanvas, 0.72)!,
-                  colors.bgCanvas,
-                ],
-                stops: const [0.0, 0.78, 1.0],
-              )
-            : null,
-        borderRadius: const BorderRadius.vertical(
-          bottom: Radius.circular(AppRadii.hero),
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark ? null : headerColor,
+          gradient: isDark
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    headerColor,
+                    Color.lerp(headerColor, colors.bgCanvas, 0.72)!,
+                    colors.bgCanvas,
+                  ],
+                  stops: const [0.0, 0.78, 1.0],
+                )
+              : null,
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          topBar,
-          const SizedBox(height: AppSpacing.xl),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        child: Stack(
+          clipBehavior: Clip.hardEdge,
+          children: [
+            // Header mascot anchored right, slightly clipped by right & bottom edges.
+            Positioned(
+              right: -18,
+              bottom: bottomChild != null ? 54 : -10,
+              child: IgnorePointer(
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    Text(
-                      eyebrow,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.textPrimary.withValues(alpha: 0.78),
+                    if (isDark)
+                      Container(
+                        width: 148,
+                        height: 148,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              mascotAccent.withValues(alpha: 0.24),
+                              mascotAccent.withValues(alpha: 0.0),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    heading,
+                    MascotSvg(variant: mascotVariant, size: 136),
                   ],
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Stack(
-                alignment: Alignment.center,
+            ),
+            // Foreground text & controls drawn above the mascot art.
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                topPadding + AppSpacing.md,
+                AppSpacing.xl,
+                AppSpacing.xl,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (isDark)
-                    Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            mascotAccent.withValues(alpha: 0.28),
-                            mascotAccent.withValues(alpha: 0.0),
-                          ],
+                  topBar,
+                  const SizedBox(height: AppSpacing.xl),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 108),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          eyebrow,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: colors.textPrimary.withValues(
+                                  alpha: 0.78,
+                                ),
+                              ),
                         ),
-                      ),
+                        const SizedBox(height: AppSpacing.xs),
+                        heading,
+                      ],
                     ),
-                  LumiMascot(size: 88, accentColor: mascotAccent),
+                  ),
+                  if (bottomChild != null) ...[
+                    const SizedBox(height: AppSpacing.xl),
+                    bottomChild!,
+                  ],
                 ],
               ),
-            ],
-          ),
-          if (bottomChild != null) ...[
-            const SizedBox(height: AppSpacing.lg),
-            bottomChild!,
+            ),
           ],
-        ],
+        ),
       ),
     );
   }

@@ -21,4 +21,7 @@
 5. `PillNav`: Floating 3-tab capsule bottom nav (`Home`, `Stats`, `Settings`).
 6. `StatCard`: `2dp` pastel-bordered Usage/Block selector card with circular clock badge.
 7. `ChartCard`: `"Your Time Detoxed"` smooth area chart (`fl_chart`) with `0h, 1h, 2h, 4h` ascending right-side axis.
-8. `MascotHeader`: Full-bleed header with `LumiMascot` (and gradient fade + radial glow in Dark mode).
+8. `MascotHeader`: Full-bleed header with right-anchored `MascotSvg` (`size: 136dp`, `right: -18dp`, `bottom: -10dp` or `54dp` above `GoalBar`), plus radial glow in Dark mode.
+9. `DoodleBackground`: Theme-aware SVG line-art (`assets/illustrations/*_{light|dark}.svg`) anchored bottom-left behind card content:
+   - `BlockCard` (`168dp` height): `size: 118dp`, `left: -14dp`, `bottom: -14dp`, opacity `0.42` (light) / `0.40` (dark).
+   - `StreakCard` (`136dp` height): `size: 102dp`, `left: -10dp`, `bottom: -16dp`, opacity `0.42` (light) / `0.40` (dark).

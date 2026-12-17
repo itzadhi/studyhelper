@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/shared/widgets/circle_arrow_button.dart';
-import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
+import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/timer_chip.dart';
 
 class BlockCard extends StatelessWidget {
@@ -10,7 +10,7 @@ class BlockCard extends StatelessWidget {
     required this.title,
     required this.cardColor,
     required this.accentColor,
-    required this.doodleVariant,
+    required this.doodleKind,
     required this.onTap,
     this.chipLabel,
   });
@@ -18,7 +18,7 @@ class BlockCard extends StatelessWidget {
   final String title;
   final Color cardColor;
   final Color accentColor;
-  final int doodleVariant;
+  final DoodleKind doodleKind;
   final VoidCallback onTap;
   final String? chipLabel;
 
@@ -26,9 +26,6 @@ class BlockCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final doodleColor = isDark
-        ? accentColor.withValues(alpha: 0.65)
-        : colors.textPrimary.withValues(alpha: 0.48);
 
     return Material(
       color: cardColor,
@@ -45,20 +42,21 @@ class BlockCard extends StatelessWidget {
         onTap: onTap,
         child: SizedBox(
           height: 168,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Stack(
-              children: [
-                Positioned(
-                  left: -4,
-                  bottom: -6,
-                  child: CalmDoodle(
-                    size: 74,
-                    strokeColor: doodleColor,
-                    variant: doodleVariant,
-                  ),
-                ),
-                Column(
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              // Layer 1: Cropped hand-drawn SVG doodle at bottom-left (~70% card height)
+              DoodleBackground(
+                kind: doodleKind,
+                size: 118,
+                left: -14,
+                bottom: -14,
+                opacity: isDark ? 0.40 : 0.42,
+              ),
+              // Layer 2: Title + action chip / button above the doodle
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -77,8 +75,8 @@ class BlockCard extends StatelessWidget {
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -96,9 +94,6 @@ class StreakCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final doodleColor = isDark
-        ? colors.accentLavender.withValues(alpha: 0.68)
-        : colors.textPrimary.withValues(alpha: 0.48);
 
     return Material(
       color: colors.cardLavender,
@@ -115,16 +110,19 @@ class StreakCard extends StatelessWidget {
         onTap: onTap,
         child: SizedBox(
           height: 136,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 0,
-                  bottom: -6,
-                  child: CloudyDoodle(size: 72, strokeColor: doodleColor),
-                ),
-                Row(
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              DoodleBackground(
+                kind: DoodleKind.cloud,
+                size: 102,
+                left: -10,
+                bottom: -16,
+                opacity: isDark ? 0.40 : 0.42,
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
@@ -170,8 +168,8 @@ class StreakCard extends StatelessWidget {
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

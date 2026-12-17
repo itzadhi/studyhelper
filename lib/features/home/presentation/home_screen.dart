@@ -9,6 +9,7 @@ import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
 import 'package:studyhelper/features/stats/presentation/stats_tab.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/block_card.dart';
+import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/goal_bar.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
@@ -83,6 +84,7 @@ class _DailyCheckInBody extends ConsumerWidget {
           child: MascotHeader(
             headerColor: colors.cardSky,
             mascotAccent: colors.accentSky,
+            mascotVariant: MascotVariant.starBlue,
             topBar: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -169,7 +171,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                       title: 'Set Anti-Doom\nScrolling',
                       cardColor: colors.cardPink,
                       accentColor: colors.accentBlush,
-                      doodleVariant: 0,
+                      doodleKind: DoodleKind.flower,
                       chipLabel: antiDoomChip,
                       onTap: () => context.push('/cooldown'),
                     ),
@@ -180,7 +182,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                       title: 'Block All Apps\nNow',
                       cardColor: colors.cardPeriwinkle,
                       accentColor: colors.accentPeriwinkle,
-                      doodleVariant: 1,
+                      doodleKind: DoodleKind.bunnyMushroom,
                       chipLabel: focusChip,
                       onTap: () => context.push('/focus'),
                     ),

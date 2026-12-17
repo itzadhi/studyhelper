@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
+  <!-- Raised waving noodle arm (left) -->
+  <path d="M58 92 C36 86 28 66 34 48" fill="none" stroke="#EAE0F5" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M58 92 C36 86 28 66 34 48" fill="none" stroke="#6E8FC4" stroke-width="5.8" stroke-linecap="round"/>
+  <path d="M27 49 C22 39 27 29 36 30 C44 31 46 41 40 48 C37 52 30 52 27 49 Z" fill="#6E8FC4" stroke="#EAE0F5" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M18 36 C16 32 18 28 21 26" fill="none" stroke="#EAE0F5" stroke-width="2" stroke-linecap="round"/>
+  <path d="M49 24 C53 23 56 26 57 30" fill="none" stroke="#EAE0F5" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Right noodle arm down -->
+  <path d="M148 106 C168 118 172 138 164 152" fill="none" stroke="#EAE0F5" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M148 106 C168 118 172 138 164 152" fill="none" stroke="#6E8FC4" stroke-width="5.8" stroke-linecap="round"/>
+  <circle cx="163" cy="155" r="7" fill="#6E8FC4" stroke="#EAE0F5" stroke-width="2.5"/>
+
+  <!-- Noodle legs -->
+  <path d="M84 148 C82 168 82 184 84 196" fill="none" stroke="#EAE0F5" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M84 148 C82 168 82 184 84 196" fill="none" stroke="#6E8FC4" stroke-width="5.8" stroke-linecap="round"/>
+  <path d="M118 148 C122 168 122 184 120 196" fill="none" stroke="#EAE0F5" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M118 148 C122 168 122 184 120 196" fill="none" stroke="#6E8FC4" stroke-width="5.8" stroke-linecap="round"/>
+
+  <!-- Chunky muted lavender shoes -->
+  <path d="M68 197 C66 190 77 187 89 191 C94 193 95 203 88 205 L70 205 C65 205 64 200 68 197 Z" fill="#9B7EC4" stroke="#EAE0F5" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M112 197 C110 190 121 187 134 191 C140 193 141 203 133 205 L114 205 C109 205 108 200 112 197 Z" fill="#9B7EC4" stroke="#EAE0F5" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Spiky starburst body -->
+  <path d="M102 36 C106 36 111 54 117 58 C124 61 139 43 144 47 C148 51 134 71 138 78 C142 84 166 77 168 83 C170 89 148 97 148 105 C148 113 166 125 162 131 C158 137 138 126 132 132 C126 138 136 156 129 158 C123 160 114 142 105 143 C96 144 88 161 81 159 C75 157 83 138 76 133 C69 128 50 139 46 133 C42 127 59 114 57 105 C55 96 34 89 36 82 C38 76 60 83 64 76 C68 69 54 50 60 46 C66 42 81 59 89 57 C95 55 98 36 102 36 Z" fill="#6E8FC4" stroke="#EAE0F5" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <path d="M76 124 C90 134 114 134 128 122" fill="none" stroke="#5676AA" stroke-width="4" stroke-linecap="round"/>
+
+  <ellipse cx="90" cy="94" rx="10" ry="14" fill="#F2EAE4" stroke="#14100F" stroke-width="2.2"/>
+  <ellipse cx="114" cy="94" rx="10" ry="14" fill="#F2EAE4" stroke="#14100F" stroke-width="2.2"/>
+  <ellipse cx="92" cy="95" rx="4.5" ry="6.5" fill="#14100F"/>
+  <ellipse cx="112" cy="95" rx="4.5" ry="6.5" fill="#14100F"/>
+  <circle cx="94" cy="92" r="1.8" fill="#FFFFFF"/>
+  <circle cx="114" cy="92" r="1.8" fill="#FFFFFF"/>
+
+  <path d="M93 114 C98 120 108 120 113 114" fill="none" stroke="#14100F" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

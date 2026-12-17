@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140">
+  <!-- Puffy sleepy cloud outline -->
+  <path d="M36 112 C20 112 12 96 18 82 C16 64 34 48 52 54 C60 32 90 26 106 44 C122 34 148 44 150 66 C164 72 166 96 152 106 C146 111 136 112 126 112 Z" fill="none" stroke="#44236B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Closed sleepy curved eyes -->
+  <path d="M58 76 C64 83 74 83 80 76" fill="none" stroke="#44236B" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M98 76 C104 83 114 83 120 76" fill="none" stroke="#44236B" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Tiny calm smile -->
+  <path d="M84 90 C88 94 94 94 98 90" fill="none" stroke="#44236B" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Tiny sparkle stars -->
+  <path d="M142 30 L145 36 L151 39 L145 42 L142 48 L139 42 L133 39 L139 36 Z" fill="none" stroke="#44236B" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="28" cy="38" r="2.5" fill="#44236B"/>
+</svg>

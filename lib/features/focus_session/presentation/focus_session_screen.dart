@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
+import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
 
@@ -31,6 +32,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
             child: MascotHeader(
               headerColor: colors.cardPeriwinkle,
               mascotAccent: colors.accentPeriwinkle,
+              mascotVariant: MascotVariant.starBlue,
               topBar: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

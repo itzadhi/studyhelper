@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
+import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/stat_card.dart';
@@ -48,6 +49,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
               mascotAccent: Theme.of(context).brightness == Brightness.dark
                   ? colors.accentLavender
                   : colors.accentSky,
+              mascotVariant: MascotVariant.starPurple,
               topBar: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

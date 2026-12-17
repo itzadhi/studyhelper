@@ -13,6 +13,7 @@ import 'package:studyhelper/features/stats/application/usage_stats_controller.da
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/block_card.dart';
 import 'package:studyhelper/shared/widgets/chart_card.dart';
+import 'package:studyhelper/shared/widgets/doodle_background.dart';
 
 class StatsTab extends ConsumerStatefulWidget {
   const StatsTab({super.key, this.onOpenSettings});
@@ -58,7 +59,7 @@ class _StatsTabState extends ConsumerState<StatsTab> {
                       title: 'Set Anti-Doom\nScrolling',
                       cardColor: colors.cardPink,
                       accentColor: colors.accentBlush,
-                      doodleVariant: 0,
+                      doodleKind: DoodleKind.flower,
                       chipLabel: antiDoomChip,
                       onTap: () => context.push('/cooldown'),
                     ),
@@ -69,7 +70,7 @@ class _StatsTabState extends ConsumerState<StatsTab> {
                       title: 'Block All Apps\nNow',
                       cardColor: colors.cardPeriwinkle,
                       accentColor: colors.accentPeriwinkle,
-                      doodleVariant: 1,
+                      doodleKind: DoodleKind.bunnyMushroom,
                       chipLabel: focusChip,
                       onTap: () => context.push('/focus'),
                     ),

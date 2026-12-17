@@ -182,7 +182,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
         val usm = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return
         val endMs = System.currentTimeMillis()
-        val beginMs = endMs - 15_000L
+        val beginMs = endMs - 2L * 3_600_000L
         val events = try {
             usm.queryEvents(beginMs, endMs)
         } catch (_: Exception) {

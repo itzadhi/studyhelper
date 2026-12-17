@@ -107,33 +107,29 @@ class _StatsTabState extends ConsumerState<StatsTab>
                         ),
                         const SizedBox(height: AppSpacing.lg),
                       ],
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              _showTimeline
-                                  ? "Today's Timeline"
-                                  : 'App Breakdown',
-                              style: Theme.of(context).textTheme.titleLarge,
+                      Text(
+                        _showTimeline ? "Today's Timeline" : 'App Breakdown',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<bool>(
+                          segments: const [
+                            ButtonSegment<bool>(
+                              value: true,
+                              label: Text('Timeline'),
                             ),
-                          ),
-                          SegmentedButton<bool>(
-                            segments: const [
-                              ButtonSegment<bool>(
-                                value: true,
-                                label: Text('Timeline'),
-                              ),
-                              ButtonSegment<bool>(
-                                value: false,
-                                label: Text('Apps'),
-                              ),
-                            ],
-                            selected: {_showTimeline},
-                            onSelectionChanged: (set) =>
-                                setState(() => _showTimeline = set.first),
-                            showSelectedIcon: false,
-                          ),
-                        ],
+                            ButtonSegment<bool>(
+                              value: false,
+                              label: Text('Apps'),
+                            ),
+                          ],
+                          selected: {_showTimeline},
+                          onSelectionChanged: (set) =>
+                              setState(() => _showTimeline = set.first),
+                          showSelectedIcon: false,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       if (_showTimeline) ...[

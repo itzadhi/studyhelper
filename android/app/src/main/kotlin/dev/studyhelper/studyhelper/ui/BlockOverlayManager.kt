@@ -17,6 +17,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
@@ -149,8 +150,11 @@ class BlockOverlayManager(
                 background = btnBg
                 setPadding(72, 32, 72, 32)
                 setOnClickListener {
-                    dismiss()
-                    onGoHome()
+                    pauseBackgroundMedia()
+                    handler.postDelayed({
+                        dismiss()
+                        onGoHome()
+                    }, 160L)
                 }
             }
 
@@ -194,14 +198,18 @@ class BlockOverlayManager(
     }
 
     /**
-     * Requests transient audio focus to immediately pause YouTube / Reels / media
-     * so Android does not shrink the video into Picture-in-Picture when going Home.
+     * Pauses background media (YouTube, Shorts, Reels) using both KEYCODE_MEDIA_PAUSE
+     * and AudioFocus so Android will not shrink the player into Picture-in-Picture.
      */
     fun pauseBackgroundMedia() {
         try {
             val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val now = SystemClock.uptimeMillis()
+            am.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE, 0))
+            am.dispatchMediaKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE, 0))
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                     .setAudioAttributes(
                         AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
@@ -210,13 +218,13 @@ class BlockOverlayManager(
                     )
                     .build()
                 am.requestAudioFocus(req)
-                handler.postDelayed({ am.abandonAudioFocusRequest(req) }, 400L)
+                handler.postDelayed({ am.abandonAudioFocusRequest(req) }, 600L)
             } else {
                 @Suppress("DEPRECATION")
                 am.requestAudioFocus(
                     null,
                     AudioManager.STREAM_MUSIC,
-                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT,
+                    AudioManager.AUDIOFOCUS_GAIN,
                 )
             }
         } catch (_: Exception) {

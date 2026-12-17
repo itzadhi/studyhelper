@@ -62,8 +62,14 @@ class ReelScrollDetector(
         }
 
         if (isContentChangeEvent) {
-            val isSubtreeOrPane = (contentChangeTypes and 1) != 0 || (contentChangeTypes and 16) != 0
-            if (!isSubtreeOrPane) return false
+            // Ignore text/description-only ticks (2 = TEXT, 4 = CONTENT_DESCRIPTION).
+            if ((contentChangeTypes and 2) != 0 || (contentChangeTypes and 4) != 0) {
+                return false
+            }
+            val isSubtreeOrPaneOrUndefined = contentChangeTypes == 0 ||
+                (contentChangeTypes and 1) != 0 ||
+                (contentChangeTypes and 16) != 0
+            if (!isSubtreeOrPaneOrUndefined) return false
 
             if (nowElapsedMs - lastCountedElapsedMs >= subtreeDebounceMs) {
                 lastCountedElapsedMs = nowElapsedMs

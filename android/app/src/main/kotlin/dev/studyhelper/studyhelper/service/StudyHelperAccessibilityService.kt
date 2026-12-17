@@ -221,17 +221,9 @@ class StudyHelperAccessibilityService : AccessibilityService() {
                 handler.removeCallbacks(limitRunnable)
                 handler.removeCallbacks(antiDoomTicker)
                 consecutiveStartElapsedMs = 0L
-                val cls = event.className?.toString()
-                val texts = buildList {
-                    event.contentDescription?.toString()?.let(::add)
-                    event.text?.forEach { add(it.toString()) }
-                }
-                inShortVideoMode = reelDetector.isShortVideoContext(pkg, cls, texts)
-                if (inShortVideoMode) {
-                    reelsIsland.showOrUpdate(state.currentReelCount, state.maxReels)
-                } else {
-                    reelsIsland.dismiss()
-                }
+                inShortVideoMode = true
+                Log.i(TAG, "Entered monitored app $pkg with reel limit ${state.currentReelCount}/${state.maxReels}")
+                reelsIsland.showOrUpdate(state.currentReelCount, state.maxReels)
             } else {
                 inShortVideoMode = false
                 reelsIsland.dismiss()
@@ -288,19 +280,6 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         if (!state.enabled || !state.reelLimitEnabled) return
         val monitored = dbHelper.getMonitoredPackages()
         if (!monitored.contains(pkg)) return
-
-        val cls = event.className?.toString()
-        val texts = buildList {
-            event.contentDescription?.toString()?.let(::add)
-            event.text?.forEach { add(it.toString()) }
-        }
-        if (reelDetector.isShortVideoContext(pkg, cls, texts)) {
-            inShortVideoMode = true
-        }
-        if (!inShortVideoMode) {
-            reelsIsland.dismiss()
-            return
-        }
 
         val now = SystemClock.elapsedRealtime()
         if (state.cooldownRemainingSeconds(now) > 0L) return

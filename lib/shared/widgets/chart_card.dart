@@ -104,12 +104,17 @@ class ChartCard extends StatelessWidget {
                     getTooltipColor: (_) => colors.bgSurfaceAlt,
                     getTooltipItems: (touchedSpots) {
                       return touchedSpots.map((spot) {
+                        final hour24 = spot.x.toInt();
+                        final hour12 = hour24 == 0
+                            ? 12
+                            : (hour24 > 12 ? hour24 - 12 : hour24);
+                        final amPm = hour24 < 12 ? 'AM' : 'PM';
                         final mins = (spot.y * 60).round();
                         final h = mins ~/ 60;
                         final m = mins % 60;
                         final label = h > 0 ? '${h}h ${m}m' : '${m}m';
                         return LineTooltipItem(
-                          '${spot.x.toInt()}:00 • $label',
+                          '$hour12:00 $amPm • $label',
                           TextStyle(
                             color: colors.textPrimary,
                             fontWeight: FontWeight.w600,

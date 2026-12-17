@@ -378,6 +378,40 @@ data class AntiDoomConfig (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class FocusSessionState (
+  val active: Boolean,
+  val durationMinutes: Long,
+  val remainingSeconds: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): FocusSessionState {
+      val active = pigeonVar_list[0] as Boolean
+      val durationMinutes = pigeonVar_list[1] as Long
+      val remainingSeconds = pigeonVar_list[2] as Long
+      return FocusSessionState(active, durationMinutes, remainingSeconds)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      active,
+      durationMinutes,
+      remainingSeconds,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is FocusSessionState) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -426,6 +460,11 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
           AntiDoomConfig.fromList(it)
         }
       }
+      138.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          FocusSessionState.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -467,6 +506,10 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(137)
         writeValue(stream, value.toList())
       }
+      is FocusSessionState -> {
+        stream.write(138)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -487,6 +530,9 @@ interface StudyHelperHostApi {
   fun setAntiDoomConfig(enabled: Boolean, usageMinutes: Long, blockMinutes: Long)
   fun getThemeMode(): AppThemeMode
   fun setThemeMode(mode: AppThemeMode)
+  fun getFocusSessionState(): FocusSessionState
+  fun startFocusSession(durationMinutes: Long)
+  fun stopFocusSession()
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -694,6 +740,55 @@ interface StudyHelperHostApi {
             val modeArg = args[0] as AppThemeMode
             val wrapped: List<Any?> = try {
               api.setThemeMode(modeArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getFocusSessionState$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getFocusSessionState())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.startFocusSession$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val durationMinutesArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              api.startFocusSession(durationMinutesArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.stopFocusSession$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.stopFocusSession()
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)

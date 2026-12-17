@@ -450,6 +450,53 @@ class AntiDoomConfig {
   int get hashCode => Object.hashAll(_toList());
 }
 
+class FocusSessionState {
+  FocusSessionState({
+    required this.active,
+    required this.durationMinutes,
+    required this.remainingSeconds,
+  });
+
+  bool active;
+
+  int durationMinutes;
+
+  int remainingSeconds;
+
+  List<Object?> _toList() {
+    return <Object?>[active, durationMinutes, remainingSeconds];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static FocusSessionState decode(Object result) {
+    result as List<Object?>;
+    return FocusSessionState(
+      active: result[0]! as bool,
+      durationMinutes: result[1]! as int,
+      remainingSeconds: result[2]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! FocusSessionState || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList());
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -484,6 +531,9 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is AntiDoomConfig) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
+    } else if (value is FocusSessionState) {
+      buffer.putUint8(138);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -512,6 +562,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return UsageStatsSnapshot.decode(readValue(buffer)!);
       case 137:
         return AntiDoomConfig.decode(readValue(buffer)!);
+      case 138:
+        return FocusSessionState.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -866,6 +918,88 @@ class StudyHelperHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[mode],
     );
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
+  Future<FocusSessionState> getFocusSessionState() async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getFocusSessionState$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as FocusSessionState?)!;
+    }
+  }
+
+  Future<void> startFocusSession(int durationMinutes) async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.startFocusSession$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[durationMinutes],
+    );
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
+  Future<void> stopFocusSession() async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.stopFocusSession$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {

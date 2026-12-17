@@ -124,6 +124,19 @@ class _GoldenFakeApi extends StudyHelperHostApi {
 
   @override
   Future<void> setThemeMode(AppThemeMode mode) async {}
+
+  @override
+  Future<FocusSessionState> getFocusSessionState() async => FocusSessionState(
+    active: false,
+    durationMinutes: 25,
+    remainingSeconds: 0,
+  );
+
+  @override
+  Future<void> startFocusSession(int durationMinutes) async {}
+
+  @override
+  Future<void> stopFocusSession() async {}
 }
 
 Widget _wrapScreen(Widget child, ThemeMode mode) {

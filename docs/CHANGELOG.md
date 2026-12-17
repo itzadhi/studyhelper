@@ -40,3 +40,10 @@ All notable changes to StudyHelper will be documented in this file.
 - Rebuilt `AppColors` (`ThemeExtension`) with exact Light pastel tokens (`#EFEFF4`, `#D5B9F2`, `#9ED1EA`, `#FFC1D1`, `#BFC6F2`) and warm Study Dark tokens (`#14100F`, `#1E1917`, `#2A2321`, `#F2EAE4`, `#3B2F55`, `#4D2C38`, `#2D3459`, `#1F3B4C`, `#B79BE0`).
 - Added `CircleArrowButton`, `TimerChip`, `MascotHeader` (with dark gradient fade + radial glow), and System/Light/Dark persistence with zero-flash `MainActivity` startup.
 - Added WCAG AA contrast unit tests (`test/theme_contrast_test.dart`) and Light/Dark golden tests (`test/golden_screens_test.dart`).
+
+### Milestone 5 — Block All Apps Now (Timed Focus Session + Emergency Whitelist)
+- Extended Pigeon bridge with `FocusSessionState` (`getFocusSessionState`, `startFocusSession`, `stopFocusSession`).
+- Upgraded `EngineDatabaseHelper` (v3) and `EngineForegroundService` to persist and maintain timed Focus Sessions via `elapsedRealtime()`.
+- Added `WhitelistManager.kt` to dynamically preserve access to Phone dialer, default SMS/Messages, Maps, Launchers, and Emergency Dialer.
+- Updated `StudyHelperAccessibilityService` and `BlockActivity` to enforce active Focus Sessions.
+- Built `FocusSessionScreen` (`/focus`) and wired live countdown chips onto `HomeScreen` and `StatsTab`.

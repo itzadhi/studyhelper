@@ -29,15 +29,19 @@ class EngineForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val db = EngineDatabaseHelper(this)
-        val state = db.getAntiDoomState()
-        if (!state.enabled) {
+        val antiDoom = db.getAntiDoomState()
+        val focus = db.getFocusState()
+        if (!antiDoom.enabled && !focus.isActive()) {
             stopSelf()
             return START_NOT_STICKY
         }
 
-        val notification = buildNotification(
-            "Anti-Doom Scrolling active (${state.usageMinutes}m limit → ${state.blockMinutes}m cooldown)",
-        )
+        val text = if (focus.isActive()) {
+            "Focus Session active (${focus.durationMinutes}m — essential apps only)"
+        } else {
+            "Anti-Doom Scrolling active (${antiDoom.usageMinutes}m limit → ${antiDoom.blockMinutes}m cooldown)"
+        }
+        val notification = buildNotification(text)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
                 NOTIFICATION_ID,
@@ -92,9 +96,10 @@ class EngineForegroundService : Service() {
 
         fun sync(context: Context) {
             val db = EngineDatabaseHelper(context)
-            val state = db.getAntiDoomState()
+            val antiDoom = db.getAntiDoomState()
+            val focus = db.getFocusState()
             val intent = Intent(context, EngineForegroundService::class.java)
-            if (state.enabled) {
+            if (antiDoom.enabled || focus.isActive()) {
                 ContextCompat.startForegroundService(context, intent)
             } else {
                 context.stopService(intent)

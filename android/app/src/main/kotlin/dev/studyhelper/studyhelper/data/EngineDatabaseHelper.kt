@@ -32,6 +32,14 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         if (oldVersion < 2) {
             createEngineStateTable(db)
         }
+        if (oldVersion < 3) {
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN focus_until_elapsed_ms INTEGER NOT NULL DEFAULT 0",
+            )
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN focus_duration_minutes INTEGER NOT NULL DEFAULT 25",
+            )
+        }
     }
 
     private fun createEngineStateTable(db: SQLiteDatabase) {
@@ -43,7 +51,9 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 usage_minutes INTEGER NOT NULL DEFAULT 5,
                 block_minutes INTEGER NOT NULL DEFAULT 5,
                 cooldown_until_elapsed_ms INTEGER NOT NULL DEFAULT 0,
-                cooldown_package TEXT
+                cooldown_package TEXT,
+                focus_until_elapsed_ms INTEGER NOT NULL DEFAULT 0,
+                focus_duration_minutes INTEGER NOT NULL DEFAULT 25
             )
             """.trimIndent(),
         )
@@ -167,9 +177,55 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
     }
 
+    data class FocusState(
+        val durationMinutes: Int,
+        val focusUntilElapsedMs: Long,
+    ) {
+        fun remainingSeconds(nowElapsedMs: Long = SystemClock.elapsedRealtime()): Long {
+            val remainingMs = focusUntilElapsedMs - nowElapsedMs
+            return if (remainingMs > 0L) (remainingMs + 999L) / 1000L else 0L
+        }
+
+        fun isActive(nowElapsedMs: Long = SystemClock.elapsedRealtime()): Boolean {
+            return remainingSeconds(nowElapsedMs) > 0L
+        }
+    }
+
+    fun getFocusState(): FocusState {
+        readableDatabase.rawQuery(
+            "SELECT focus_duration_minutes, focus_until_elapsed_ms FROM $TABLE_ENGINE_STATE WHERE id = 1",
+            null,
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                return FocusState(
+                    durationMinutes = cursor.getInt(0).coerceAtLeast(1),
+                    focusUntilElapsedMs = cursor.getLong(1),
+                )
+            }
+        }
+        return FocusState(25, 0L)
+    }
+
+    fun startFocusSession(durationMinutes: Int) {
+        val clamped = durationMinutes.coerceIn(1, 240)
+        val until = SystemClock.elapsedRealtime() + clamped * 60_000L
+        val values = ContentValues().apply {
+            put("focus_duration_minutes", clamped)
+            put("focus_until_elapsed_ms", until)
+        }
+        writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
+    }
+
+    fun stopFocusSession() {
+        val values = ContentValues().apply {
+            put("focus_until_elapsed_ms", 0L)
+        }
+        writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
+    }
+
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 2
+        private const val DATABASE_VERSION = 3
         private const val TABLE_MONITORED_APPS = "monitored_apps"
         private const val TABLE_ENGINE_STATE = "engine_state"
     }

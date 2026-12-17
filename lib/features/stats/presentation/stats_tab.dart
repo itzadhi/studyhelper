@@ -6,6 +6,7 @@ import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
+import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
 import 'package:studyhelper/features/home/presentation/home_screen.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/stats/application/usage_stats_controller.dart';
@@ -34,6 +35,10 @@ class _StatsTabState extends ConsumerState<StatsTab> {
     final antiDoomChip = (antiDoom != null && antiDoom.enabled)
         ? '${antiDoom.usageMinutes}m → ${antiDoom.blockMinutes}m'
         : '5m limit';
+    final focus = ref.watch(focusSessionProvider).valueOrNull;
+    final focusChip = (focus != null && focus.active)
+        ? formatCountdownMmSs(focus.remainingSeconds)
+        : null;
 
     return CustomScrollView(
       slivers: [
@@ -65,15 +70,8 @@ class _StatsTabState extends ConsumerState<StatsTab> {
                       cardColor: colors.cardPeriwinkle,
                       accentColor: colors.accentPeriwinkle,
                       doodleVariant: 1,
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Block All Apps Now arrives in Milestone 5.',
-                            ),
-                          ),
-                        );
-                      },
+                      chipLabel: focusChip,
+                      onTap: () => context.push('/focus'),
                     ),
                   ),
                 ],

@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
+import dev.studyhelper.studyhelper.apps.WhitelistManager
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
 import dev.studyhelper.studyhelper.ui.BlockActivity
 
@@ -21,6 +22,7 @@ import dev.studyhelper.studyhelper.ui.BlockActivity
 class StudyHelperAccessibilityService : AccessibilityService() {
 
     private lateinit var dbHelper: EngineDatabaseHelper
+    private lateinit var whitelistManager: WhitelistManager
     private val handler = Handler(Looper.getMainLooper())
 
     private var currentForegroundPkg: String? = null
@@ -47,6 +49,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         dbHelper = EngineDatabaseHelper(this)
+        whitelistManager = WhitelistManager(this)
         EngineForegroundService.sync(this)
         Log.i(TAG, "StudyHelperAccessibilityService connected")
     }
@@ -61,6 +64,19 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         }
 
         currentForegroundPkg = pkg
+        val now = SystemClock.elapsedRealtime()
+
+        // 1. Focus Session ("Block All Apps Now"): block everything except essential whitelist.
+        val focusState = dbHelper.getFocusState()
+        if (focusState.isActive(now)) {
+            if (!whitelistManager.isAlwaysAllowed(pkg)) {
+                Log.i(TAG, "Blocked $pkg during active Focus Session")
+                launchBlockScreen(pkg, isFocusSession = true)
+                return
+            }
+        }
+
+        // 2. Anti-Doom Scrolling: consecutive-use timer -> cooldown block.
         val state = dbHelper.getAntiDoomState()
         if (!state.enabled) {
             handler.removeCallbacks(limitRunnable)
@@ -70,7 +86,6 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         }
 
         val monitored = dbHelper.getMonitoredPackages()
-        val now = SystemClock.elapsedRealtime()
 
         if (monitored.contains(pkg)) {
             handler.removeCallbacks(resetGraceRunnable)
@@ -112,10 +127,11 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
-    private fun launchBlockScreen(pkg: String) {
+    private fun launchBlockScreen(pkg: String, isFocusSession: Boolean = false) {
         val appName = resolveAppName(pkg)
         val intent = Intent(this, BlockActivity::class.java).apply {
             putExtra(BlockActivity.EXTRA_APP_NAME, appName)
+            putExtra(BlockActivity.EXTRA_IS_FOCUS, isFocusSession)
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or

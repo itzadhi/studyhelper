@@ -14,8 +14,9 @@ class BootReceiver : BroadcastReceiver() {
         ) {
             Log.i(TAG, "Boot/replace received: re-arming StudyHelper engine")
             val db = EngineDatabaseHelper(context)
-            // elapsedRealtime() resets to 0 on reboot, so clear expired monotonic cooldowns.
+            // elapsedRealtime() resets to 0 on reboot, so clear expired monotonic timers.
             db.setCooldownUntil(0L, null)
+            db.stopFocusSession()
             EngineForegroundService.sync(context)
         }
     }

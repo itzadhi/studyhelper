@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
+import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
 import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
 import 'package:studyhelper/features/stats/presentation/stats_tab.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
@@ -71,6 +72,10 @@ class _DailyCheckInBody extends ConsumerWidget {
     final antiDoomChip = (antiDoom != null && antiDoom.enabled)
         ? '${antiDoom.usageMinutes}m → ${antiDoom.blockMinutes}m'
         : '5m limit';
+    final focus = ref.watch(focusSessionProvider).valueOrNull;
+    final focusChip = (focus != null && focus.active)
+        ? formatCountdownMmSs(focus.remainingSeconds)
+        : null;
 
     return CustomScrollView(
       slivers: [
@@ -176,10 +181,8 @@ class _DailyCheckInBody extends ConsumerWidget {
                       cardColor: colors.cardPeriwinkle,
                       accentColor: colors.accentPeriwinkle,
                       doodleVariant: 1,
-                      onTap: () => _showComingSoon(
-                        context,
-                        'Block All Apps Now focus session arrives in Milestone 5.',
-                      ),
+                      chipLabel: focusChip,
+                      onTap: () => context.push('/focus'),
                     ),
                   ),
                 ],

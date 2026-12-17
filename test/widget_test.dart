@@ -99,6 +99,33 @@ class _FakeHostApi extends StudyHelperHostApi {
   Future<void> setThemeMode(AppThemeMode mode) async {
     _themeMode = mode;
   }
+
+  FocusSessionState _focusState = FocusSessionState(
+    active: false,
+    durationMinutes: 25,
+    remainingSeconds: 0,
+  );
+
+  @override
+  Future<FocusSessionState> getFocusSessionState() async => _focusState;
+
+  @override
+  Future<void> startFocusSession(int durationMinutes) async {
+    _focusState = FocusSessionState(
+      active: true,
+      durationMinutes: durationMinutes,
+      remainingSeconds: durationMinutes * 60,
+    );
+  }
+
+  @override
+  Future<void> stopFocusSession() async {
+    _focusState = FocusSessionState(
+      active: false,
+      durationMinutes: _focusState.durationMinutes,
+      remainingSeconds: 0,
+    );
+  }
 }
 
 void main() {
@@ -337,5 +364,46 @@ void main() {
     expect(fakeApi.antiDoomConfig.enabled, isTrue);
     expect(fakeApi.antiDoomConfig.usageMinutes, 5);
     expect(fakeApi.antiDoomConfig.blockMinutes, 5);
+  });
+
+  testWidgets('FocusSessionScreen starts and stops Block All Apps Now', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: const StudyHelperApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Continue to StudyHelper'), 200);
+    await tester.ensureVisible(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Block All Apps\nNow'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Always Whitelisted'), findsOneWidget);
+    await tester.ensureVisible(find.text('Start 25 Min Focus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start 25 Min Focus'));
+    await tester.pump();
+
+    expect((await fakeApi.getFocusSessionState()).active, isTrue);
+    expect(find.text('FOCUS SESSION RUNNING'), findsOneWidget);
   });
 }

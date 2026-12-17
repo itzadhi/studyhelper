@@ -125,6 +125,18 @@ class AntiDoomConfig {
   final int cooldownRemainingSeconds;
 }
 
+class FocusSessionState {
+  const FocusSessionState({
+    required this.active,
+    required this.durationMinutes,
+    required this.remainingSeconds,
+  });
+
+  final bool active;
+  final int durationMinutes;
+  final int remainingSeconds;
+}
+
 @HostApi()
 abstract class StudyHelperHostApi {
   PermissionStatus getPermissionStatus();
@@ -145,4 +157,8 @@ abstract class StudyHelperHostApi {
 
   AppThemeMode getThemeMode();
   void setThemeMode(AppThemeMode mode);
+
+  FocusSessionState getFocusSessionState();
+  void startFocusSession(int durationMinutes);
+  void stopFocusSession();
 }

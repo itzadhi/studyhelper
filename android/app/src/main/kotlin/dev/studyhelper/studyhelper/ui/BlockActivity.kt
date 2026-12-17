@@ -38,18 +38,19 @@ class BlockActivity : Activity() {
         dbHelper = EngineDatabaseHelper(this)
 
         val blockedName = intent.getStringExtra(EXTRA_APP_NAME) ?: "this app"
+        val isFocus = intent.getBooleanExtra(EXTRA_IS_FOCUS, false)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#12100E"))
+            setBackgroundColor(Color.parseColor("#14100F"))
             setPadding(72, 96, 72, 96)
         }
 
         val badge = TextView(this).apply {
-            text = "COOLDOWN ACTIVE"
+            text = if (isFocus) "FOCUS SESSION ACTIVE" else "COOLDOWN ACTIVE"
             textSize = 12f
-            setTextColor(Color.parseColor("#C7B8EA"))
+            setTextColor(Color.parseColor("#B79BE0"))
             typeface = Typeface.DEFAULT_BOLD
             letterSpacing = 0.12f
             gravity = Gravity.CENTER
@@ -58,16 +59,20 @@ class BlockActivity : Activity() {
         val title = TextView(this).apply {
             text = "Take a Breath"
             textSize = 32f
-            setTextColor(Color.parseColor("#F5EFEA"))
+            setTextColor(Color.parseColor("#F2EAE4"))
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
             gravity = Gravity.CENTER
             setPadding(0, 24, 0, 12)
         }
 
         subtitleView = TextView(this).apply {
-            text = "You reached your consecutive-use limit on $blockedName."
+            text = if (isFocus) {
+                "$blockedName is paused while your focus session is active."
+            } else {
+                "You reached your consecutive-use limit on $blockedName."
+            }
             textSize = 15f
-            setTextColor(Color.parseColor("#A89F96"))
+            setTextColor(Color.parseColor("#A89D96"))
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, 48)
         }
@@ -75,7 +80,7 @@ class BlockActivity : Activity() {
         timerView = TextView(this).apply {
             text = "05:00"
             textSize = 54f
-            setTextColor(Color.parseColor("#F5EFEA"))
+            setTextColor(Color.parseColor("#F2EAE4"))
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             setPadding(0, 16, 0, 16)
@@ -84,13 +89,13 @@ class BlockActivity : Activity() {
         val breathPrompt = TextView(this).apply {
             text = "Inhale 4s  •  Hold 4s  •  Exhale 6s"
             textSize = 14f
-            setTextColor(Color.parseColor("#9EC5E8"))
+            setTextColor(Color.parseColor("#8FCBE6"))
             gravity = Gravity.CENTER
             setPadding(0, 24, 0, 64)
         }
 
         val homeBtnBg = GradientDrawable().apply {
-            setColor(Color.parseColor("#C7B8EA"))
+            setColor(Color.parseColor("#B79BE0"))
             cornerRadius = 999f
         }
 
@@ -98,7 +103,7 @@ class BlockActivity : Activity() {
             text = "Return Home"
             textSize = 16f
             isAllCaps = false
-            setTextColor(Color.parseColor("#12100E"))
+            setTextColor(Color.parseColor("#1A1220"))
             background = homeBtnBg
             setPadding(64, 32, 64, 32)
             setOnClickListener { goHome() }
@@ -130,8 +135,10 @@ class BlockActivity : Activity() {
     }
 
     private fun updateCountdown() {
-        val state = dbHelper.getAntiDoomState()
-        val remaining = state.cooldownRemainingSeconds(SystemClock.elapsedRealtime())
+        val now = SystemClock.elapsedRealtime()
+        val focusRemaining = dbHelper.getFocusState().remainingSeconds(now)
+        val cooldownRemaining = dbHelper.getAntiDoomState().cooldownRemainingSeconds(now)
+        val remaining = maxOf(focusRemaining, cooldownRemaining)
         if (remaining <= 0L) {
             finish()
             return
@@ -152,5 +159,6 @@ class BlockActivity : Activity() {
 
     companion object {
         const val EXTRA_APP_NAME = "extra_app_name"
+        const val EXTRA_IS_FOCUS = "extra_is_focus"
     }
 }

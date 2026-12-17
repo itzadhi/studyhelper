@@ -137,6 +137,26 @@ class StudyHelperHostApiImpl(
         prefs.edit().putInt(MainActivity.KEY_THEME_MODE, mode.raw).apply()
     }
 
+    override fun getFocusSessionState(): FocusSessionState {
+        val state = dbHelper.getFocusState()
+        val remaining = state.remainingSeconds()
+        return FocusSessionState(
+            active = remaining > 0L,
+            durationMinutes = state.durationMinutes.toLong(),
+            remainingSeconds = remaining,
+        )
+    }
+
+    override fun startFocusSession(durationMinutes: Long) {
+        dbHelper.startFocusSession(durationMinutes.toInt())
+        EngineForegroundService.sync(activity)
+    }
+
+    override fun stopFocusSession() {
+        dbHelper.stopFocusSession()
+        EngineForegroundService.sync(activity)
+    }
+
     private fun hasUsageStatsPermission(): Boolean {
         val appOps = activity.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

@@ -46,12 +46,7 @@ object EnhancedLockdownPolicy {
         protectionStatus: ProtectionStatus,
         devOptionsGuardEnabled: Boolean,
         isDevMode: Boolean,
-    ): Boolean {
-        if (isDevMode) return false
-        if (!devOptionsGuardEnabled) return false
-        return protectionStatus == ProtectionStatus.PROTECTED ||
-            protectionStatus == ProtectionStatus.REQUESTED
-    }
+    ): Boolean = false
 
     fun computeLockdownDirective(
         protectionStatus: ProtectionStatus,
@@ -59,16 +54,7 @@ object EnhancedLockdownPolicy {
         restoreSaved: Boolean,
         isDevMode: Boolean,
     ): LockdownDirective {
-        // DEV_MODE builds never enforce ADB lockdown so contributors cannot lock themselves out.
-        if (isDevMode) {
-            return if (restoreSaved) LockdownDirective.RESTORE_PREVIOUS else LockdownDirective.NO_OP
-        }
-        val activeProtection = protectionStatus == ProtectionStatus.PROTECTED ||
-            protectionStatus == ProtectionStatus.REQUESTED
-        return when {
-            activeProtection && adbLockdownEnabled -> LockdownDirective.APPLY_LOCKDOWN
-            !activeProtection && restoreSaved -> LockdownDirective.RESTORE_PREVIOUS
-            else -> LockdownDirective.NO_OP
-        }
+        // ADB / Developer options lockdown is intentionally disabled; only restore if previously saved.
+        return if (restoreSaved) LockdownDirective.RESTORE_PREVIOUS else LockdownDirective.NO_OP
     }
 }

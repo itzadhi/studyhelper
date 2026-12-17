@@ -73,6 +73,17 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         if (oldVersion < 7) {
             createEnhancedTables(db)
         }
+        if (oldVersion < 8) {
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN reel_limit_enabled INTEGER NOT NULL DEFAULT 0",
+            )
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN max_reels INTEGER NOT NULL DEFAULT 10",
+            )
+            db.execSQL(
+                "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN current_reel_count INTEGER NOT NULL DEFAULT 0",
+            )
+        }
     }
 
     private fun createEnhancedTables(db: SQLiteDatabase) {
@@ -153,7 +164,10 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 overnight_start_min INTEGER NOT NULL DEFAULT 1320,
                 overnight_end_min INTEGER NOT NULL DEFAULT 420,
                 night_streak INTEGER NOT NULL DEFAULT 0,
-                last_streak_date TEXT NOT NULL DEFAULT ''
+                last_streak_date TEXT NOT NULL DEFAULT '',
+                reel_limit_enabled INTEGER NOT NULL DEFAULT 0,
+                max_reels INTEGER NOT NULL DEFAULT 10,
+                current_reel_count INTEGER NOT NULL DEFAULT 0
             )
             """.trimIndent(),
         )
@@ -223,6 +237,9 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         val blockMinutes: Int,
         val cooldownUntilElapsedMs: Long,
         val cooldownPackage: String?,
+        val reelLimitEnabled: Boolean = false,
+        val maxReels: Int = 10,
+        val currentReelCount: Int = 0,
     ) {
         fun cooldownRemainingSeconds(nowElapsedMs: Long = SystemClock.elapsedRealtime()): Long {
             val remainingMs = cooldownUntilElapsedMs - nowElapsedMs
@@ -234,7 +251,8 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         readableDatabase.rawQuery(
             """
             SELECT anti_doom_enabled, usage_minutes, block_minutes,
-                   cooldown_until_elapsed_ms, cooldown_package
+                   cooldown_until_elapsed_ms, cooldown_package,
+                   reel_limit_enabled, max_reels, current_reel_count
             FROM $TABLE_ENGINE_STATE WHERE id = 1
             """.trimIndent(),
             null,
@@ -246,21 +264,40 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                     blockMinutes = cursor.getInt(2).coerceAtLeast(1),
                     cooldownUntilElapsedMs = cursor.getLong(3),
                     cooldownPackage = cursor.getString(4),
+                    reelLimitEnabled = cursor.getInt(5) == 1,
+                    maxReels = cursor.getInt(6).coerceIn(1, 200),
+                    currentReelCount = cursor.getInt(7).coerceAtLeast(0),
                 )
             }
         }
         return AntiDoomState(false, 5, 5, 0L, null)
     }
 
-    fun setAntiDoomConfig(enabled: Boolean, usageMinutes: Int, blockMinutes: Int) {
+    fun setAntiDoomConfig(
+        enabled: Boolean,
+        usageMinutes: Int,
+        blockMinutes: Int,
+        reelLimitEnabled: Boolean = false,
+        maxReels: Int = 10,
+    ) {
         val values = ContentValues().apply {
             put("anti_doom_enabled", if (enabled) 1 else 0)
             put("usage_minutes", usageMinutes.coerceIn(1, 120))
             put("block_minutes", blockMinutes.coerceIn(1, 120))
+            put("reel_limit_enabled", if (reelLimitEnabled) 1 else 0)
+            put("max_reels", maxReels.coerceIn(1, 200))
             if (!enabled) {
                 put("cooldown_until_elapsed_ms", 0L)
                 putNull("cooldown_package")
+                put("current_reel_count", 0)
             }
+        }
+        writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
+    }
+
+    fun setReelCount(count: Int) {
+        val values = ContentValues().apply {
+            put("current_reel_count", count.coerceAtLeast(0))
         }
         writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
     }
@@ -428,7 +465,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 7
+        private const val DATABASE_VERSION = 8
         private const val TABLE_MONITORED_APPS = "monitored_apps"
         private const val TABLE_ENGINE_STATE = "engine_state"
         private const val TABLE_PROTECTION_STATE = "protection_state"

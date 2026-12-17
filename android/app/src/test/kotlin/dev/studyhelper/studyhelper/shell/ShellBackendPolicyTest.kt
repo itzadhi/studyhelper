@@ -45,9 +45,16 @@ class ShellBackendPolicyTest {
     }
 
     @Test
-    fun `release mode applies lockdown when protected and restores when unlock window opens`() {
+    fun `adb lockdown is disabled and restores previous settings if saved`() {
+        assertFalse(
+            EnhancedLockdownPolicy.shouldEnforceDevOptionsGuard(
+                protectionStatus = ProtectionStatus.PROTECTED,
+                devOptionsGuardEnabled = true,
+                isDevMode = false,
+            ),
+        )
         assertEquals(
-            LockdownDirective.APPLY_LOCKDOWN,
+            LockdownDirective.NO_OP,
             EnhancedLockdownPolicy.computeLockdownDirective(
                 protectionStatus = ProtectionStatus.PROTECTED,
                 adbLockdownEnabled = true,
@@ -58,7 +65,7 @@ class ShellBackendPolicyTest {
         assertEquals(
             LockdownDirective.RESTORE_PREVIOUS,
             EnhancedLockdownPolicy.computeLockdownDirective(
-                protectionStatus = ProtectionStatus.UNLOCK_WINDOW,
+                protectionStatus = ProtectionStatus.PROTECTED,
                 adbLockdownEnabled = true,
                 restoreSaved = true,
                 isDevMode = false,

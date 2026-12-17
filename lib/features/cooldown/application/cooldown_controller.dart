@@ -24,18 +24,32 @@ class CooldownController extends AsyncNotifier<AntiDoomConfig> {
     required bool enabled,
     required int usageMinutes,
     required int blockMinutes,
+    bool? reelLimitEnabled,
+    int? maxReels,
   }) async {
+    final prev = state.valueOrNull;
+    final reelsOn = reelLimitEnabled ?? prev?.reelLimitEnabled ?? false;
+    final reelsMax = maxReels ?? prev?.maxReels ?? 10;
     await ref
         .read(hostApiProvider)
-        .setAntiDoomConfig(enabled, usageMinutes, blockMinutes);
+        .setAntiDoomConfig(
+          enabled,
+          usageMinutes,
+          blockMinutes,
+          reelsOn,
+          reelsMax,
+        );
     state = AsyncData(
       AntiDoomConfig(
         enabled: enabled,
         usageMinutes: usageMinutes,
         blockMinutes: blockMinutes,
         cooldownRemainingSeconds: enabled
-            ? (state.valueOrNull?.cooldownRemainingSeconds ?? 0)
+            ? (prev?.cooldownRemainingSeconds ?? 0)
             : 0,
+        reelLimitEnabled: reelsOn,
+        maxReels: reelsMax,
+        currentReelCount: enabled ? (prev?.currentReelCount ?? 0) : 0,
       ),
     );
   }

@@ -123,16 +123,37 @@ class StudyHelperHostApiImpl(
             usageMinutes = state.usageMinutes.toLong(),
             blockMinutes = state.blockMinutes.toLong(),
             cooldownRemainingSeconds = state.cooldownRemainingSeconds(),
+            reelLimitEnabled = state.reelLimitEnabled,
+            maxReels = state.maxReels.toLong(),
+            currentReelCount = state.currentReelCount.toLong(),
         )
     }
 
-    override fun setAntiDoomConfig(enabled: Boolean, usageMinutes: Long, blockMinutes: Long) {
+    override fun setAntiDoomConfig(
+        enabled: Boolean,
+        usageMinutes: Long,
+        blockMinutes: Long,
+        reelLimitEnabled: Boolean,
+        maxReels: Long,
+    ) {
         dbHelper.setAntiDoomConfig(
             enabled = enabled,
             usageMinutes = usageMinutes.toInt(),
             blockMinutes = blockMinutes.toInt(),
+            reelLimitEnabled = reelLimitEnabled,
+            maxReels = maxReels.toInt(),
         )
         EngineForegroundService.sync(activity)
+    }
+
+    override fun getLocale(): String {
+        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getString("app_locale", "en") ?: "en"
+    }
+
+    override fun setLocale(localeCode: String) {
+        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString("app_locale", localeCode).apply()
     }
 
     override fun getThemeMode(): AppThemeMode {

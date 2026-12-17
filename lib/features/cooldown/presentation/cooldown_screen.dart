@@ -22,6 +22,8 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
 
   int _usageMinutes = 5;
   int _blockMinutes = 5;
+  bool _reelLimitEnabled = false;
+  int _maxReels = 10;
   bool _editingUsage = false;
   bool _initialized = false;
 
@@ -34,6 +36,8 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
       if (!_initialized) {
         _usageMinutes = cfg.usageMinutes;
         _blockMinutes = cfg.blockMinutes;
+        _reelLimitEnabled = cfg.reelLimitEnabled;
+        _maxReels = cfg.maxReels;
         _initialized = true;
       }
     });
@@ -208,7 +212,63 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.lg),
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: colors.bgSurface,
+                    borderRadius: BorderRadius.circular(AppRadii.card),
+                    border: Border.all(color: colors.borderSubtle),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Reels Counter (Dynamic Island)',
+                                  style: TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  _reelLimitEnabled
+                                      ? 'Block after $_maxReels reels/shorts with live top pill'
+                                      : 'Count reels in real time & block at limit',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Switch.adaptive(
+                            value: _reelLimitEnabled,
+                            onChanged: (v) =>
+                                setState(() => _reelLimitEnabled = v),
+                          ),
+                        ],
+                      ),
+                      if (_reelLimitEnabled) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
+                          spacing: AppSpacing.sm,
+                          children: [5, 10, 15, 20, 30].map((count) {
+                            final selected = _maxReels == count;
+                            return ChoiceChip(
+                              label: Text('$count reels'),
+                              selected: selected,
+                              onSelected: (_) =>
+                                  setState(() => _maxReels = count),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
                 FilledButton(
                   onPressed: () async {
                     await ref
@@ -217,6 +277,8 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                           enabled: true,
                           usageMinutes: _usageMinutes,
                           blockMinutes: _blockMinutes,
+                          reelLimitEnabled: _reelLimitEnabled,
+                          maxReels: _maxReels,
                         );
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(

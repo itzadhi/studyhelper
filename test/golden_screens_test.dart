@@ -110,6 +110,9 @@ class _GoldenFakeApi extends StudyHelperHostApi {
     usageMinutes: 5,
     blockMinutes: 5,
     cooldownRemainingSeconds: 0,
+    reelLimitEnabled: false,
+    maxReels: 10,
+    currentReelCount: 0,
   );
 
   @override
@@ -117,7 +120,15 @@ class _GoldenFakeApi extends StudyHelperHostApi {
     bool enabled,
     int usageMinutes,
     int blockMinutes,
+    bool reelLimitEnabled,
+    int maxReels,
   ) async {}
+
+  @override
+  Future<String> getLocale() async => 'en';
+
+  @override
+  Future<void> setLocale(String localeCode) async {}
 
   @override
   Future<AppThemeMode> getThemeMode() async => AppThemeMode.dark;

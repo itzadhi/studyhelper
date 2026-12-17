@@ -17,6 +17,9 @@ class _FakeHostApi extends StudyHelperHostApi {
     usageMinutes: 5,
     blockMinutes: 5,
     cooldownRemainingSeconds: 0,
+    reelLimitEnabled: false,
+    maxReels: 10,
+    currentReelCount: 0,
   );
 
   @override
@@ -81,13 +84,28 @@ class _FakeHostApi extends StudyHelperHostApi {
     bool enabled,
     int usageMinutes,
     int blockMinutes,
+    bool reelLimitEnabled,
+    int maxReels,
   ) async {
     antiDoomConfig = AntiDoomConfig(
       enabled: enabled,
       usageMinutes: usageMinutes,
       blockMinutes: blockMinutes,
       cooldownRemainingSeconds: 0,
+      reelLimitEnabled: reelLimitEnabled,
+      maxReels: maxReels,
+      currentReelCount: 0,
     );
+  }
+
+  String _locale = 'en';
+
+  @override
+  Future<String> getLocale() async => _locale;
+
+  @override
+  Future<void> setLocale(String localeCode) async {
+    _locale = localeCode;
   }
 
   AppThemeMode _themeMode = AppThemeMode.dark;
@@ -515,6 +533,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Control Your Scroll,\nNot Algorithms'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Activate'), 200);
     await tester.ensureVisible(find.text('Activate'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Activate'));
@@ -715,5 +734,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Study 2h uninterrupted'), findsOneWidget);
+  });
+
+  testWidgets('Language switcher translates Settings to Tamil and persists', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: const StudyHelperApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Continue to StudyHelper'), 200);
+    await tester.ensureVisible(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(find.text('அமைப்புகள்'), findsOneWidget);
+    expect(find.text('தோற்றம்'), findsOneWidget);
+    expect(await fakeApi.getLocale(), 'ta');
   });
 }

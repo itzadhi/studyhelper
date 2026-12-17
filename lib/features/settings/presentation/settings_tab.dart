@@ -38,13 +38,13 @@ class SettingsTab extends ConsumerWidget {
           sliver: SliverList.list(
             children: [
               Text(
-                'Settings',
+                strings.settingsTitle,
                 style: Theme.of(context).textTheme.headlineMedium
                     ?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                'Appearance',
+                strings.appearance,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -59,7 +59,7 @@ class SettingsTab extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _ThemePreviewCard(
-                        label: 'System',
+                        label: strings.themeSystem,
                         mode: ThemeMode.system,
                         selected: themeMode == ThemeMode.system,
                         colors: colors,
@@ -71,7 +71,7 @@ class SettingsTab extends ConsumerWidget {
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: _ThemePreviewCard(
-                        label: 'Light',
+                        label: strings.themeLight,
                         mode: ThemeMode.light,
                         selected: themeMode == ThemeMode.light,
                         colors: colors,
@@ -83,7 +83,7 @@ class SettingsTab extends ConsumerWidget {
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: _ThemePreviewCard(
-                        label: 'Dark',
+                        label: strings.themeDark,
                         mode: ThemeMode.dark,
                         selected: themeMode == ThemeMode.dark,
                         colors: colors,
@@ -97,7 +97,7 @@ class SettingsTab extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                'Focus & Engine',
+                strings.focusAndEngine,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -106,7 +106,7 @@ class SettingsTab extends ConsumerWidget {
                 children: [
                   _SettingsRow(
                     icon: Icons.hourglass_bottom_rounded,
-                    title: 'Anti-Doom Scrolling',
+                    title: strings.antiDoomTitle,
                     trailingText: (antiDoom != null && antiDoom.enabled)
                         ? '${antiDoom.usageMinutes}m / ${antiDoom.blockMinutes}m'
                         : 'Off',
@@ -116,7 +116,7 @@ class SettingsTab extends ConsumerWidget {
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.apps_rounded,
-                    title: 'Monitored apps',
+                    title: strings.monitoredAppsTitle,
                     trailingText: '$monitoredCount apps',
                     colors: colors,
                     onTap: () => context.push('/apps'),
@@ -124,7 +124,7 @@ class SettingsTab extends ConsumerWidget {
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.nights_stay_outlined,
-                    title: 'Overnight block',
+                    title: strings.overnightBlockTitle,
                     trailingText: 'Schedule',
                     colors: colors,
                     onTap: () => context.push('/overnight'),
@@ -133,7 +133,7 @@ class SettingsTab extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                'App settings',
+                strings.appSettingsTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -142,7 +142,7 @@ class SettingsTab extends ConsumerWidget {
                 children: [
                   _SettingsRow(
                     icon: Icons.shield_outlined,
-                    title: '30-Day Protection',
+                    title: strings.protectionTitle,
                     trailingText: switch (protection?.status) {
                       ProtectionLevel.protected => 'Protected',
                       ProtectionLevel.requested => 'Cooling off',

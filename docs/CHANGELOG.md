@@ -78,3 +78,9 @@ All notable changes to StudyHelper will be documented in this file.
 - Added `AppStrings` (`en` and `ta`) + Language switcher in `SettingsTab`.
 - Added `BackupService` for local-only JSON export/import in `SettingsTab` (zero cloud/network).
 - Audited all 10 areas in `docs/ROADMAP.md` and added F-Droid metadata (`fastlane/metadata/android/en-US/`).
+
+### Reels Counter (Dynamic Island), Anti-Doom Timer Fix, L10n Persistence & ADB Unlock
+- Fixed Anti-Doom Scrolling consecutive timer resets when keyboards/IMEs or permission dialogs open (`StudyHelperAccessibilityService.kt`).
+- Added real-time **Reels Counter** mode (`typeViewScrolled` with 1.4s debounce, zero screen-text reading) and `ReelsDynamicIslandManager.kt` (translucent black glass Dynamic Island pill at top center).
+- Removed ADB lockdown & Developer options guard (`EnhancedLockdownPolicy.kt`, `EngineForegroundService.kt`, `StudyHelperAccessibilityService.kt`) so USB/Wireless debugging is never blocked.
+- Persisted `en`/`ta` locale via Pigeon (`getLocale`/`setLocale`) and expanded Tamil translations across Home and Settings.

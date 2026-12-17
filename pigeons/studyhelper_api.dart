@@ -117,12 +117,18 @@ class AntiDoomConfig {
     required this.usageMinutes,
     required this.blockMinutes,
     required this.cooldownRemainingSeconds,
+    required this.reelLimitEnabled,
+    required this.maxReels,
+    required this.currentReelCount,
   });
 
   final bool enabled;
   final int usageMinutes;
   final int blockMinutes;
   final int cooldownRemainingSeconds;
+  final bool reelLimitEnabled;
+  final int maxReels;
+  final int currentReelCount;
 }
 
 class FocusSessionState {
@@ -230,7 +236,16 @@ abstract class StudyHelperHostApi {
   UsageStatsSnapshot getUsageStats();
 
   AntiDoomConfig getAntiDoomConfig();
-  void setAntiDoomConfig(bool enabled, int usageMinutes, int blockMinutes);
+  void setAntiDoomConfig(
+    bool enabled,
+    int usageMinutes,
+    int blockMinutes,
+    bool reelLimitEnabled,
+    int maxReels,
+  );
+
+  String getLocale();
+  void setLocale(String localeCode);
 
   AppThemeMode getThemeMode();
   void setThemeMode(AppThemeMode mode);

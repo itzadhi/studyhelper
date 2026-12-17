@@ -27,6 +27,8 @@ class BackupService {
         'enabled': antiDoom.enabled,
         'usageMinutes': antiDoom.usageMinutes,
         'blockMinutes': antiDoom.blockMinutes,
+        'reelLimitEnabled': antiDoom.reelLimitEnabled,
+        'maxReels': antiDoom.maxReels,
       },
       'overnight': {
         'enabled': overnight.enabled,
@@ -67,6 +69,8 @@ class BackupService {
         antiDoom['enabled'] == true,
         (antiDoom['usageMinutes'] as num?)?.toInt() ?? 5,
         (antiDoom['blockMinutes'] as num?)?.toInt() ?? 5,
+        antiDoom['reelLimitEnabled'] == true,
+        (antiDoom['maxReels'] as num?)?.toInt() ?? 10,
       );
     }
 

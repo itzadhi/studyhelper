@@ -36,13 +36,11 @@ import dev.studyhelper.studyhelper.shell.PrivilegedBackendManager
 class EngineForegroundService : Service() {
 
     private var accessibilityObserver: ContentObserver? = null
-    private var adbObserver: ContentObserver? = null
 
     override fun onCreate() {
         super.onCreate()
         ensureChannels()
         registerAccessibilityObserver()
-        registerAdbObserver()
         EngineHealthWorker.schedule(this)
     }
 
@@ -85,7 +83,6 @@ class EngineForegroundService : Service() {
 
     override fun onDestroy() {
         accessibilityObserver?.let { contentResolver.unregisterContentObserver(it) }
-        adbObserver?.let { contentResolver.unregisterContentObserver(it) }
         super.onDestroy()
     }
 
@@ -104,25 +101,6 @@ class EngineForegroundService : Service() {
             observer,
         )
         accessibilityObserver = observer
-    }
-
-    private fun registerAdbObserver() {
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                super.onChange(selfChange)
-                val db = EngineDatabaseHelper(this@EngineForegroundService)
-                val (rec, _) = ProtectionRepository(this@EngineForegroundService).loadAndCheckpoint()
-                PrivilegedBackendManager(this@EngineForegroundService, db).enforcePolicy(rec.status)
-            }
-        }
-        listOf("adb_enabled", "adb_wifi_enabled", "development_settings_enabled").forEach { key ->
-            contentResolver.registerContentObserver(
-                Settings.Global.getUriFor(key),
-                false,
-                observer,
-            )
-        }
-        adbObserver = observer
     }
 
     private fun checkAndSelfHealAccessibility() {

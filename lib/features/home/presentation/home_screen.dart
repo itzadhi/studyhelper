@@ -174,7 +174,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: BlockCard(
-                      title: 'Set Anti-Doom\nScrolling',
+                      title: AppStrings.of(ref).setAntiDoom,
                       cardColor: colors.cardPink,
                       accentColor: colors.accentBlush,
                       doodleKind: DoodleKind.flower,
@@ -185,7 +185,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: BlockCard(
-                      title: 'Block All Apps\nNow',
+                      title: AppStrings.of(ref).blockAllApps,
                       cardColor: colors.cardPeriwinkle,
                       accentColor: colors.accentPeriwinkle,
                       doodleKind: DoodleKind.bunnyMushroom,

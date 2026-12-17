@@ -326,20 +326,6 @@ class _FeatureTogglesCard extends StatelessWidget {
             onChanged: (v) => onToggle('self_heal_a11y', v),
           ),
           _FeatureSwitchRow(
-            title: 'ADB Lockdown (Release only)',
-            subtitle:
-                'Keeps USB/Wireless debugging & Dev options off while locked',
-            value: state.adbLockdown,
-            onChanged: (v) => onToggle('adb_lockdown', v),
-          ),
-          _FeatureSwitchRow(
-            title: 'Developer Options Guard',
-            subtitle:
-                'Guards Developer options & StudyHelper Link while locked',
-            value: state.devOptionsGuard,
-            onChanged: (v) => onToggle('dev_options_guard', v),
-          ),
-          _FeatureSwitchRow(
             title: 'AppOps Keeper',
             subtitle: 'Keeps Usage Access & Overlay AppOps allowed',
             value: state.appOpsKeeper,

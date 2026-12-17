@@ -372,7 +372,10 @@ data class AntiDoomConfig (
   val enabled: Boolean,
   val usageMinutes: Long,
   val blockMinutes: Long,
-  val cooldownRemainingSeconds: Long
+  val cooldownRemainingSeconds: Long,
+  val reelLimitEnabled: Boolean,
+  val maxReels: Long,
+  val currentReelCount: Long
 )
  {
   companion object {
@@ -381,7 +384,10 @@ data class AntiDoomConfig (
       val usageMinutes = pigeonVar_list[1] as Long
       val blockMinutes = pigeonVar_list[2] as Long
       val cooldownRemainingSeconds = pigeonVar_list[3] as Long
-      return AntiDoomConfig(enabled, usageMinutes, blockMinutes, cooldownRemainingSeconds)
+      val reelLimitEnabled = pigeonVar_list[4] as Boolean
+      val maxReels = pigeonVar_list[5] as Long
+      val currentReelCount = pigeonVar_list[6] as Long
+      return AntiDoomConfig(enabled, usageMinutes, blockMinutes, cooldownRemainingSeconds, reelLimitEnabled, maxReels, currentReelCount)
     }
   }
   fun toList(): List<Any?> {
@@ -390,6 +396,9 @@ data class AntiDoomConfig (
       usageMinutes,
       blockMinutes,
       cooldownRemainingSeconds,
+      reelLimitEnabled,
+      maxReels,
+      currentReelCount,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -747,7 +756,9 @@ interface StudyHelperHostApi {
   fun setMonitoredPackages(packages: List<String>)
   fun getUsageStats(callback: (Result<UsageStatsSnapshot>) -> Unit)
   fun getAntiDoomConfig(): AntiDoomConfig
-  fun setAntiDoomConfig(enabled: Boolean, usageMinutes: Long, blockMinutes: Long)
+  fun setAntiDoomConfig(enabled: Boolean, usageMinutes: Long, blockMinutes: Long, reelLimitEnabled: Boolean, maxReels: Long)
+  fun getLocale(): String
+  fun setLocale(localeCode: String)
   fun getThemeMode(): AppThemeMode
   fun setThemeMode(mode: AppThemeMode)
   fun getFocusSessionState(): FocusSessionState
@@ -941,8 +952,43 @@ interface StudyHelperHostApi {
             val enabledArg = args[0] as Boolean
             val usageMinutesArg = args[1] as Long
             val blockMinutesArg = args[2] as Long
+            val reelLimitEnabledArg = args[3] as Boolean
+            val maxReelsArg = args[4] as Long
             val wrapped: List<Any?> = try {
-              api.setAntiDoomConfig(enabledArg, usageMinutesArg, blockMinutesArg)
+              api.setAntiDoomConfig(enabledArg, usageMinutesArg, blockMinutesArg, reelLimitEnabledArg, maxReelsArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getLocale$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getLocale())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setLocale$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val localeCodeArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.setLocale(localeCodeArg)
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)

@@ -223,12 +223,11 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         if (state.cooldownRemainingSeconds(now) > 0L) return
 
         if (now - lastReelScrollElapsedMs < REEL_SCROLL_DEBOUNCE_MS) return
-        val hasScrollMovement = event.scrollDeltaY != 0 || event.fromIndex >= 0
-        if (!hasScrollMovement) return
 
         lastReelScrollElapsedMs = now
         val nextCount = state.currentReelCount + 1
         dbHelper.setReelCount(nextCount)
+        Log.d(TAG, "Reel scroll counted: $nextCount/${state.maxReels} on $pkg")
         reelsIsland.showOrUpdate(nextCount, state.maxReels)
 
         if (nextCount >= state.maxReels) {

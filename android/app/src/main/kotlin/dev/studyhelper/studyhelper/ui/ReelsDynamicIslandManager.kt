@@ -6,7 +6,10 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -18,36 +21,64 @@ import android.widget.TextView
  * Mac / iOS Dynamic Island-style translucent black glass pill overlay
  * showing real-time Reels/Shorts count (`Reels  3 / 10`) at the top center
  * without stealing touch events from the foreground app.
+ *
+ * Uses `TYPE_ACCESSIBILITY_OVERLAY` first (ideal when hosted by
+ * [StudyHelperAccessibilityService] so it renders above full-screen video apps)
+ * and falls back to `TYPE_APPLICATION_OVERLAY`.
  */
 class ReelsDynamicIslandManager(private val context: Context) {
     private val windowManager =
         context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private var rootView: LinearLayout? = null
     private var labelView: TextView? = null
     private var dotView: View? = null
 
     fun showOrUpdate(currentCount: Int, maxReels: Int) {
-        if (!Settings.canDrawOverlays(context)) return
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post { showOrUpdate(currentCount, maxReels) }
+            return
+        }
 
         if (rootView == null) {
             val pill = buildPillView()
-            val params = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.TRANSLUCENT,
-            ).apply {
-                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-                y = dp(10)
+            val typesToTry = mutableListOf(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+            if (Settings.canDrawOverlays(context)) {
+                typesToTry.add(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
             }
-            runCatching {
-                windowManager.addView(pill, params)
-                rootView = pill
-            }.onFailure {
+
+            var added = false
+            for (overlayType in typesToTry) {
+                val params = WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    overlayType,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT,
+                ).apply {
+                    gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                    y = dp(38)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        layoutInDisplayCutoutMode =
+                            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    }
+                }
+                val ok = runCatching {
+                    windowManager.addView(pill, params)
+                }.onFailure {
+                    Log.w(TAG, "Failed adding Dynamic Island with type=$overlayType: ${it.message}")
+                }.isSuccess
+                if (ok) {
+                    rootView = pill
+                    added = true
+                    break
+                }
+            }
+            if (!added) {
                 rootView = null
                 return
             }
@@ -61,6 +92,10 @@ class ReelsDynamicIslandManager(private val context: Context) {
     }
 
     fun dismiss() {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post { dismiss() }
+            return
+        }
         val view = rootView ?: return
         rootView = null
         labelView = null
@@ -72,8 +107,8 @@ class ReelsDynamicIslandManager(private val context: Context) {
         val bg = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = dp(999).toFloat()
-            setColor(Color.parseColor("#CC0D0B0A"))
-            setStroke(dp(1), Color.parseColor("#38FFFFFF"))
+            setColor(Color.parseColor("#D90D0B0A"))
+            setStroke(dp(1), Color.parseColor("#44FFFFFF"))
         }
 
         val dot = View(context).apply {
@@ -100,10 +135,8 @@ class ReelsDynamicIslandManager(private val context: Context) {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = bg
-            setPadding(dp(14), dp(7), dp(14), dp(7))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                elevation = dp(8).toFloat()
-            }
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            elevation = dp(10).toFloat()
             addView(dot)
             addView(text)
         }
@@ -114,4 +147,8 @@ class ReelsDynamicIslandManager(private val context: Context) {
         value.toFloat(),
         context.resources.displayMetrics,
     ).toInt()
+
+    companion object {
+        private const val TAG = "StudyHelperIsland"
+    }
 }

@@ -9,9 +9,11 @@ import 'package:studyhelper/features/overnight/presentation/overnight_screen.dar
 import 'package:studyhelper/features/protection/presentation/enhanced_protection_screen.dart';
 import 'package:studyhelper/features/protection/presentation/protection_screen.dart';
 
+final initialRouteProvider = Provider<String>((ref) => '/onboarding');
+
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: '/onboarding',
+    initialLocation: ref.watch(initialRouteProvider),
     routes: [
       GoRoute(
         path: '/onboarding',

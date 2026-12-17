@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:studyhelper/app/app.dart';
+import 'package:studyhelper/app/router.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 
@@ -20,7 +21,10 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [initialThemeModeProvider.overrideWithValue(initialMode)],
+      overrides: [
+        initialThemeModeProvider.overrideWithValue(initialMode),
+        initialRouteProvider.overrideWithValue('/home'),
+      ],
       child: const StudyHelperApp(),
     ),
   );

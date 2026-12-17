@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_label">StudyHelper App Guard</string>
+    <string name="accessibility_service_description">Detects which app is currently in the foreground so StudyHelper can enforce your focus limits and guard its own settings while a lock is active. Never reads or stores screen text.</string>
+    <string name="device_admin_label">StudyHelper Uninstall Guard</string>
+    <string name="device_admin_description">Optional friction guard that prevents accidental one-tap uninstallation while a focus lock is active.</string>
+</resources>

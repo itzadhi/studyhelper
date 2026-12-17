@@ -1,0 +1,212 @@
+package dev.studyhelper.studyhelper.bridge
+
+import android.Manifest
+import android.app.Activity
+import android.app.AppOpsManager
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.os.Process
+import android.provider.Settings
+import android.text.TextUtils
+import android.util.Log
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import dev.studyhelper.studyhelper.admin.StudyHelperDeviceAdminReceiver
+import dev.studyhelper.studyhelper.service.StudyHelperAccessibilityService
+
+class StudyHelperHostApiImpl(
+    private val activity: Activity,
+) : StudyHelperHostApi {
+
+    private var askedNotificationOnce = false
+
+    override fun getPermissionStatus(): PermissionStatus {
+        return PermissionStatus(
+            usageAccess = hasUsageStatsPermission(),
+            accessibility = isAccessibilityServiceEnabled(),
+            overlay = Settings.canDrawOverlays(activity),
+            notifications = hasNotificationPermission(),
+            batteryOptimization = isIgnoringBatteryOptimizations(),
+            deviceAdmin = isDeviceAdminActive(),
+        )
+    }
+
+    override fun requestPermission(type: PermissionType) {
+        Log.i(TAG, "Requesting permission: $type")
+        when (type) {
+            PermissionType.USAGE_ACCESS -> openUsageAccessSettings()
+            PermissionType.ACCESSIBILITY -> openAccessibilitySettings()
+            PermissionType.OVERLAY -> openOverlaySettings()
+            PermissionType.NOTIFICATIONS -> requestNotifications()
+            PermissionType.BATTERY_OPTIMIZATION -> requestBatteryExemption()
+            PermissionType.DEVICE_ADMIN -> requestDeviceAdmin()
+        }
+    }
+
+    override fun openOemBatterySettings() {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", activity.packageName, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        startActivitySafely(intent)
+    }
+
+    private fun hasUsageStatsPermission(): Boolean {
+        val appOps = activity.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+        val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            appOps.unsafeCheckOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                activity.packageName,
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            appOps.checkOpNoThrow(
+                AppOpsManager.OPSTR_GET_USAGE_STATS,
+                Process.myUid(),
+                activity.packageName,
+            )
+        }
+        return mode == AppOpsManager.MODE_ALLOWED
+    }
+
+    private fun isAccessibilityServiceEnabled(): Boolean {
+        val expectedComponent = ComponentName(
+            activity,
+            StudyHelperAccessibilityService::class.java,
+        ).flattenToString()
+
+        val enabledServices = Settings.Secure.getString(
+            activity.contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+        ) ?: return false
+
+        val splitter = TextUtils.SimpleStringSplitter(':')
+        splitter.setString(enabledServices)
+        while (splitter.hasNext()) {
+            val component = splitter.next()
+            if (component.equals(expectedComponent, ignoreCase = true)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun hasNotificationPermission(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                activity,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            return granted && NotificationManagerCompat.from(activity).areNotificationsEnabled()
+        }
+        return NotificationManagerCompat.from(activity).areNotificationsEnabled()
+    }
+
+    private fun isIgnoringBatteryOptimizations(): Boolean {
+        val pm = activity.getSystemService(Context.POWER_SERVICE) as PowerManager
+        return pm.isIgnoringBatteryOptimizations(activity.packageName)
+    }
+
+    private fun isDeviceAdminActive(): Boolean {
+        val dpm = activity.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        val admin = ComponentName(activity, StudyHelperDeviceAdminReceiver::class.java)
+        return dpm.isAdminActive(admin)
+    }
+
+    private fun openUsageAccessSettings() {
+        val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+            data = Uri.fromParts("package", activity.packageName, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (!startActivitySafely(intent)) {
+            startActivitySafely(
+                Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
+
+    private fun openAccessibilitySettings() {
+        startActivitySafely(
+            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    private fun openOverlaySettings() {
+        val intent = Intent(
+            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.parse("package:${activity.packageName}"),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (!startActivitySafely(intent)) {
+            startActivitySafely(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
+
+    private fun requestNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !askedNotificationOnce) {
+            askedNotificationOnce = true
+            ActivityCompat.requestPermissions(
+                activity,
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQ_NOTIFICATIONS,
+            )
+            return
+        }
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+            putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (!startActivitySafely(intent)) {
+            openOemBatterySettings()
+        }
+    }
+
+    private fun requestBatteryExemption() {
+        val intent = Intent(
+            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+            Uri.parse("package:${activity.packageName}"),
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (!startActivitySafely(intent)) {
+            startActivitySafely(
+                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
+
+    private fun requestDeviceAdmin() {
+        val admin = ComponentName(activity, StudyHelperDeviceAdminReceiver::class.java)
+        val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+            putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
+            putExtra(
+                DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                "Optional: prevents accidental one-tap uninstall while a focus lock is active.",
+            )
+        }
+        startActivitySafely(intent)
+    }
+
+    private fun startActivitySafely(intent: Intent): Boolean {
+        return try {
+            activity.startActivity(intent)
+            true
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to start intent ${intent.action}: ${e.message}")
+            false
+        }
+    }
+
+    companion object {
+        private const val TAG = "StudyHelperEngine"
+        private const val REQ_NOTIFICATIONS = 1001
+    }
+}

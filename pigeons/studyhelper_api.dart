@@ -1,0 +1,44 @@
+import 'package:pigeon/pigeon.dart';
+
+@ConfigurePigeon(
+  PigeonOptions(
+    dartPackageName: 'studyhelper',
+    dartOut: 'lib/core/bridge/studyhelper_api.g.dart',
+    dartOptions: DartOptions(),
+    kotlinOut: 'android/app/src/main/kotlin/dev/studyhelper/studyhelper/bridge/StudyHelperApi.g.kt',
+    kotlinOptions: KotlinOptions(package: 'dev.studyhelper.studyhelper.bridge'),
+  ),
+)
+enum PermissionType {
+  usageAccess,
+  accessibility,
+  overlay,
+  notifications,
+  batteryOptimization,
+  deviceAdmin,
+}
+
+class PermissionStatus {
+  const PermissionStatus({
+    required this.usageAccess,
+    required this.accessibility,
+    required this.overlay,
+    required this.notifications,
+    required this.batteryOptimization,
+    required this.deviceAdmin,
+  });
+
+  final bool usageAccess;
+  final bool accessibility;
+  final bool overlay;
+  final bool notifications;
+  final bool batteryOptimization;
+  final bool deviceAdmin;
+}
+
+@HostApi()
+abstract class StudyHelperHostApi {
+  PermissionStatus getPermissionStatus();
+  void requestPermission(PermissionType type);
+  void openOemBatterySettings();
+}

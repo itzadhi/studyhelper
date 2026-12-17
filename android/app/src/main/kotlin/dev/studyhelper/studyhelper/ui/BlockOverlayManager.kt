@@ -42,6 +42,7 @@ class BlockOverlayManager(
     private var overlayView: View? = null
     private var timerView: TextView? = null
     private var quoteView: TextView? = null
+    private var persistOverlay: Boolean = false
 
     private val tickRunnable = object : Runnable {
         override fun run() {
@@ -57,13 +58,15 @@ class BlockOverlayManager(
 
     fun isShowing(): Boolean = overlayView != null
 
-    fun show(badgeLabel: String, subtitle: String) {
+    fun show(badgeLabel: String, subtitle: String, persistUntilDismiss: Boolean = false) {
         handler.post {
+            persistOverlay = persistOverlay || persistUntilDismiss
             if (overlayView != null) {
                 updateCountdown()
                 return@post
             }
             if (!canDraw()) return@post
+            persistOverlay = persistUntilDismiss
 
             val bgHex = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "#D6060608" else "#F5060608"
             val root = LinearLayout(context).apply {
@@ -106,8 +109,12 @@ class BlockOverlayManager(
             }
 
             val timer = TextView(context).apply {
-                text = "00:00"
-                textSize = 52f
+                text = if (persistUntilDismiss) {
+                    if (badgeLabel.contains("PROTECTION")) "Protected" else "Blocked"
+                } else {
+                    "00:00"
+                }
+                textSize = if (persistUntilDismiss) 36f else 52f
                 setTextColor(Color.parseColor("#F2EAE4"))
                 typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER
@@ -257,6 +264,7 @@ class BlockOverlayManager(
             overlayView = null
             timerView = null
             quoteView = null
+            persistOverlay = false
         }
     }
 
@@ -266,7 +274,7 @@ class BlockOverlayManager(
         val cooldownRemaining = dbHelper.getAntiDoomState().cooldownRemainingSeconds(now)
         val overnightRemaining = dbHelper.getOvernightState().remainingSecondsUntilWake()
         val remaining = maxOf(focusRemaining, cooldownRemaining, overnightRemaining)
-        if (remaining <= 0L) return false
+        if (remaining <= 0L) return persistOverlay
 
         val hours = remaining / 3600L
         val mins = (remaining % 3600L) / 60L

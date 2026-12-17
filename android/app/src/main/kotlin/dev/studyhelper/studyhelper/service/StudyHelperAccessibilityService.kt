@@ -43,6 +43,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     private var currentForegroundPkg: String? = null
     private var consecutiveStartElapsedMs: Long = 0L
     private var lastGuardTriggerElapsedMs: Long = 0L
+    private var lastShortCheckElapsedMs: Long = 0L
     private var inShortVideoMode: Boolean = false
     private val reelDetector = ReelScrollDetector()
 
@@ -127,6 +128,10 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         }
         if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             checkNsfwInBrowser(event)
+            val fgPkg = currentForegroundPkg
+            if (fgPkg != null && ReelScrollDetector.supportsShortVideoDetection(fgPkg)) {
+                updateShortVideoMode(fgPkg, SystemClock.elapsedRealtime(), force = false)
+            }
             return
         }
         if (eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
@@ -157,6 +162,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
                         overlayManager.show(
                             badgeLabel = "PROTECTION ACTIVE",
                             subtitle = "StudyHelper is protected. To turn it off, file a 30-day request in the app.",
+                            persistUntilDismiss = true,
                         )
                     }
                 }
@@ -224,10 +230,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
                 handler.removeCallbacks(limitRunnable)
                 handler.removeCallbacks(antiDoomTicker)
                 consecutiveStartElapsedMs = 0L
-                inShortVideoMode = true
-                reelDetector.markAppEntered(now)
-                Log.i(TAG, "Entered monitored app $pkg with reel limit ${state.currentReelCount}/${state.maxReels}")
-                reelsIsland.showOrUpdate(state.currentReelCount, state.maxReels)
+                updateShortVideoMode(pkg, now, force = true)
             } else {
                 inShortVideoMode = false
                 reelsIsland.dismiss()
@@ -284,6 +287,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
                 badgeLabel = "NSFW BLOCKED",
                 subtitle = "Adult & NSFW websites are blocked by StudyHelper.",
                 isFocusSession = true,
+                persistUntilDismiss = true,
             )
         }
         return true
@@ -301,6 +305,11 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
         val now = SystemClock.elapsedRealtime()
         if (state.cooldownRemainingSeconds(now) > 0L) return
+
+        if (!inShortVideoMode) {
+            updateShortVideoMode(pkg, now, force = true)
+            if (!inShortVideoMode) return
+        }
 
         val counted = reelDetector.shouldCountEvent(
             isScrollEvent = !isContentChange,
@@ -407,15 +416,61 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun updateShortVideoMode(pkg: String, now: Long, force: Boolean) {
+        if (!force && now - lastShortCheckElapsedMs < SHORT_CHECK_THROTTLE_MS) return
+        lastShortCheckElapsedMs = now
+
+        val state = dbHelper.getAntiDoomState()
+        val monitored = dbHelper.getMonitoredPackages()
+        if (!state.enabled ||
+            !state.reelLimitEnabled ||
+            !monitored.contains(pkg) ||
+            state.cooldownRemainingSeconds(now) > 0L
+        ) {
+            if (inShortVideoMode) {
+                inShortVideoMode = false
+                reelsIsland.dismiss()
+            }
+            return
+        }
+
+        val active = isShortVideoActiveInWindow(pkg)
+        if (active && !inShortVideoMode) {
+            inShortVideoMode = true
+            reelDetector.markAppEntered(now)
+            Log.i(TAG, "Entered Shorts/Reels mode in $pkg (${state.currentReelCount}/${state.maxReels})")
+            reelsIsland.showOrUpdate(state.currentReelCount, state.maxReels)
+        } else if (!active && inShortVideoMode) {
+            inShortVideoMode = false
+            reelsIsland.dismiss()
+            Log.i(TAG, "Exited Shorts/Reels mode in $pkg")
+        }
+    }
+
+    private fun isShortVideoActiveInWindow(pkg: String): Boolean {
+        if (ReelScrollDetector.isAlwaysShortVideoApp(pkg)) return true
+        val viewIds = ReelScrollDetector.shortVideoViewIdsFor(pkg)
+        if (viewIds.isEmpty()) return false
+        val root = rootInActiveWindow ?: return false
+        for (viewId in viewIds) {
+            val nodes = runCatching { root.findAccessibilityNodeInfosByViewId(viewId) }.getOrNull()
+            if (!nodes.isNullOrEmpty() && nodes.any { it.isVisibleToUser }) {
+                return true
+            }
+        }
+        return false
+    }
+
     private fun triggerBlock(
         pkg: String,
         badgeLabel: String,
         subtitle: String,
         isFocusSession: Boolean,
+        persistUntilDismiss: Boolean = false,
     ) {
         if (overlayManager.canDraw()) {
             overlayManager.pauseBackgroundMedia()
-            overlayManager.show(badgeLabel, subtitle)
+            overlayManager.show(badgeLabel, subtitle, persistUntilDismiss)
             return
         }
         val appName = resolveAppName(pkg)
@@ -450,6 +505,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         private const val TAG = "StudyHelperEngine"
         private const val GRACE_RESET_MS = 15_000L
         private const val GUARD_RATE_LIMIT_MS = 1_200L
+        private const val SHORT_CHECK_THROTTLE_MS = 350L
         private const val REEL_SCROLL_DEBOUNCE_MS = 1_400L
         private const val REEL_CONTENT_DEBOUNCE_MS = 2_400L
         private val IGNORED_SYSTEM_PACKAGES = setOf(

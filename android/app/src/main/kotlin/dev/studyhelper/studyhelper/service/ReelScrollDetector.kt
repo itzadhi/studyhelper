@@ -38,7 +38,8 @@ class ReelScrollDetector(
         if (cls.contains("SeekBar", ignoreCase = true) ||
             cls.contains("ProgressBar", ignoreCase = true) ||
             cls.contains("TextView", ignoreCase = true) ||
-            cls.contains("Chronometer", ignoreCase = true)
+            cls.contains("Chronometer", ignoreCase = true) ||
+            cls.contains("HorizontalScrollView", ignoreCase = true)
         ) {
             return false
         }
@@ -56,5 +57,47 @@ class ReelScrollDetector(
             return true
         }
         return false
+    }
+
+    companion object {
+        private val ALWAYS_SHORT_VIDEO_PACKAGES = setOf(
+            "com.zhiliaoapp.musically",
+            "com.ss.android.ugc.trill",
+            "com.ss.android.ugc.aweme",
+            "com.kwai.video",
+            "com.smile.gifmaker",
+        )
+
+        private val YOUTUBE_PACKAGES = setOf(
+            "com.google.android.youtube",
+            "app.revanced.android.youtube",
+            "app.rvx.android.youtube",
+        )
+
+        fun isAlwaysShortVideoApp(pkg: String): Boolean = ALWAYS_SHORT_VIDEO_PACKAGES.contains(pkg)
+
+        fun shortVideoViewIdsFor(pkg: String): List<String> {
+            return when {
+                YOUTUBE_PACKAGES.contains(pkg) -> listOf(
+                    "$pkg:id/reel_recycler",
+                    "$pkg:id/reel_watch_player",
+                    "$pkg:id/reel_player_page_container",
+                    "$pkg:id/shorts_player_container",
+                    "$pkg:id/reel_player_underlay",
+                )
+                pkg == "com.instagram.android" -> listOf(
+                    "com.instagram.android:id/clips_viewer_view_pager",
+                    "com.instagram.android:id/clips_video_container",
+                    "com.instagram.android:id/clips_swipe_refresh_container",
+                )
+                pkg == "com.facebook.katana" -> listOf(
+                    "com.facebook.katana:id/reels_viewer_container",
+                )
+                else -> emptyList()
+            }
+        }
+
+        fun supportsShortVideoDetection(pkg: String): Boolean =
+            isAlwaysShortVideoApp(pkg) || shortVideoViewIdsFor(pkg).isNotEmpty()
     }
 }

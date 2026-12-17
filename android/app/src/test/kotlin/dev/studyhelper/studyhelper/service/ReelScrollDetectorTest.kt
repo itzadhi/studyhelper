@@ -70,5 +70,33 @@ class ReelScrollDetectorTest {
                 nowElapsedMs = 3_300L,
             ),
         )
+
+        // HorizontalScrollView (chip bar) -> ignored
+        assertFalse(
+            detector.shouldCountEvent(
+                isScrollEvent = true,
+                isContentChangeEvent = false,
+                className = "android.widget.HorizontalScrollView",
+                contentChangeTypes = 0,
+                fromIndex = 2,
+                nowElapsedMs = 6_000L,
+            ),
+        )
+    }
+
+    @Test
+    fun `detects Shorts and Reels view IDs only for supported video apps`() {
+        val ytIds = ReelScrollDetector.shortVideoViewIdsFor("com.google.android.youtube")
+        assertTrue(ytIds.contains("com.google.android.youtube:id/reel_recycler"))
+        assertTrue(ytIds.contains("com.google.android.youtube:id/reel_watch_player"))
+        assertTrue(ReelScrollDetector.supportsShortVideoDetection("com.google.android.youtube"))
+
+        val igIds = ReelScrollDetector.shortVideoViewIdsFor("com.instagram.android")
+        assertTrue(igIds.contains("com.instagram.android:id/clips_viewer_view_pager"))
+        assertTrue(ReelScrollDetector.supportsShortVideoDetection("com.instagram.android"))
+
+        assertTrue(ReelScrollDetector.isAlwaysShortVideoApp("com.zhiliaoapp.musically"))
+        assertFalse(ReelScrollDetector.isAlwaysShortVideoApp("com.google.android.youtube"))
+        assertFalse(ReelScrollDetector.supportsShortVideoDetection("com.android.chrome"))
     }
 }

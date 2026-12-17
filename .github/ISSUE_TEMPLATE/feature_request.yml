@@ -1,0 +1,23 @@
+name: Feature Request
+description: Suggest a new digital wellbeing feature or improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What habit or problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+    validations:
+      required: true
+  - type: checkboxes
+    id: offline
+    attributes:
+      label: Privacy Check
+      options:
+        - label: This feature works 100% offline without network access or telemetry.
+          required: true

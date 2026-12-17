@@ -1,0 +1,42 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in StudyHelper
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting a bug! StudyHelper is 100% offline—please do not include any personal data.
+  - type: input
+    id: version
+    attributes:
+      label: App Version
+      placeholder: e.g. 1.0.0+1
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device & Android Version
+      placeholder: e.g. Pixel 7 / Android 15, or Xiaomi Redmi Note 12 / HyperOS
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Enable Anti-Doom Scrolling (5 min)
+        2. Open monitored app
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Optional ADB Logcat (StudyHelper tag)
+      render: shell

@@ -87,7 +87,7 @@ class BlockActivity : Activity() {
         }
 
         val breathPrompt = TextView(this).apply {
-            text = "Inhale 4s  •  Hold 4s  •  Exhale 6s"
+            text = "${QuotesRepository.randomQuote()}\n\nInhale 4s  •  Hold 4s  •  Exhale 6s"
             textSize = 14f
             setTextColor(Color.parseColor("#8FCBE6"))
             gravity = Gravity.CENTER

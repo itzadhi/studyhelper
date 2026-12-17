@@ -334,7 +334,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Switch to Stats tab
-    await tester.tap(find.byIcon(Icons.bar_chart_rounded));
+    await tester.tap(find.byIcon(Icons.layers_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('Your Time Detoxed'), findsOneWidget);
@@ -349,11 +349,11 @@ void main() {
     expect(find.text('1h 13m'), findsNWidgets(2));
 
     // Switch to Settings tab
-    await tester.tap(find.byIcon(Icons.person_outline_rounded));
+    await tester.tap(find.byIcon(Icons.settings_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('Appearance'), findsOneWidget);
-    expect(find.text('Permissions & Engine Setup'), findsOneWidget);
+    expect(find.text('Permissions & Engine'), findsOneWidget);
   });
 
   testWidgets('CooldownScreen activates Anti-Doom Scrolling config', (

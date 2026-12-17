@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
+import 'package:studyhelper/shared/widgets/custom_minutes_dialog.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
@@ -130,21 +131,53 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.xxl),
-                Text(
-                  '$activeMinutes Min',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    color: colors.textPrimary,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                GestureDetector(
+                  onTap: () async {
+                    final custom = await showCustomMinutesDialog(
+                      context: context,
+                      title: _editingUsage
+                          ? 'Custom Usage Limit'
+                          : 'Custom Block Duration',
+                      initialMinutes: activeMinutes,
+                      minMinutes: 1,
+                      maxMinutes: 180,
+                    );
+                    if (custom != null) {
+                      setState(() {
+                        if (_editingUsage) {
+                          _usageMinutes = custom;
+                        } else {
+                          _blockMinutes = custom;
+                        }
+                      });
+                    }
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '$activeMinutes Min',
+                        style: TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                          color: colors.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Icon(
+                        Icons.edit_rounded,
+                        size: 16,
+                        color: colors.textSecondary,
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   _editingUsage
-                      ? 'of consecutive monitored app use'
-                      : 'of cooldown without apps',
+                      ? 'of consecutive monitored app use (tap number for custom)'
+                      : 'of cooldown without apps (tap number for custom)',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),

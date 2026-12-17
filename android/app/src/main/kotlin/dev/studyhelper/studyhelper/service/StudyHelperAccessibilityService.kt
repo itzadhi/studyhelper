@@ -12,9 +12,10 @@ import android.view.accessibility.AccessibilityEvent
 import dev.studyhelper.studyhelper.apps.WhitelistManager
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
 import dev.studyhelper.studyhelper.ui.BlockActivity
+import dev.studyhelper.studyhelper.ui.BlockOverlayManager
 
 /**
- * Foreground-package detector & Anti-Doom enforcement engine.
+ * Foreground-package detector & blocking enforcement engine.
  *
  * Privacy invariant: `canRetrieveWindowContent="false"` in XML config.
  * Only inspects `event.packageName` on `TYPE_WINDOW_STATE_CHANGED`.
@@ -23,6 +24,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
     private lateinit var dbHelper: EngineDatabaseHelper
     private lateinit var whitelistManager: WhitelistManager
+    private lateinit var overlayManager: BlockOverlayManager
     private val handler = Handler(Looper.getMainLooper())
 
     private var currentForegroundPkg: String? = null
@@ -39,7 +41,12 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         dbHelper.setCooldownUntil(blockUntil, pkg)
         consecutiveStartElapsedMs = 0L
         Log.i(TAG, "Anti-Doom limit reached on $pkg; blocking for ${state.blockMinutes}m")
-        launchBlockScreen(pkg)
+        triggerBlock(
+            pkg = pkg,
+            badgeLabel = "COOLDOWN ACTIVE",
+            subtitle = "You reached your ${state.usageMinutes}m consecutive limit on ${resolveAppName(pkg)}.",
+            isFocusSession = false,
+        )
     }
 
     private val resetGraceRunnable = Runnable {
@@ -50,6 +57,9 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         dbHelper = EngineDatabaseHelper(this)
         whitelistManager = WhitelistManager(this)
+        overlayManager = BlockOverlayManager(this, dbHelper) {
+            performGlobalAction(GLOBAL_ACTION_HOME)
+        }
         EngineForegroundService.sync(this)
         Log.i(TAG, "StudyHelperAccessibilityService connected")
     }
@@ -71,7 +81,12 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         if (focusState.isActive(now)) {
             if (!whitelistManager.isAlwaysAllowed(pkg)) {
                 Log.i(TAG, "Blocked $pkg during active Focus Session")
-                launchBlockScreen(pkg, isFocusSession = true)
+                triggerBlock(
+                    pkg = pkg,
+                    badgeLabel = "FOCUS SESSION ACTIVE",
+                    subtitle = "${resolveAppName(pkg)} is paused while your focus session is active.",
+                    isFocusSession = true,
+                )
                 return
             }
         }
@@ -81,12 +96,17 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         if (overnightState.isCurrentlyBlocking()) {
             if (!whitelistManager.isAlwaysAllowed(pkg)) {
                 Log.i(TAG, "Blocked $pkg during Overnight Block")
-                launchBlockScreen(pkg, isFocusSession = true)
+                triggerBlock(
+                    pkg = pkg,
+                    badgeLabel = "OVERNIGHT BLOCK",
+                    subtitle = "${resolveAppName(pkg)} is resting until morning.",
+                    isFocusSession = true,
+                )
                 return
             }
         }
 
-        // 2. Anti-Doom Scrolling: consecutive-use timer -> cooldown block.
+        // 3. Anti-Doom Scrolling: consecutive-use timer -> cooldown block.
         val state = dbHelper.getAntiDoomState()
         if (!state.enabled) {
             handler.removeCallbacks(limitRunnable)
@@ -96,13 +116,17 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         }
 
         val monitored = dbHelper.getMonitoredPackages()
-
         if (monitored.contains(pkg)) {
             handler.removeCallbacks(resetGraceRunnable)
 
             if (state.cooldownRemainingSeconds(now) > 0L) {
                 Log.i(TAG, "Blocked $pkg during active cooldown")
-                launchBlockScreen(pkg)
+                triggerBlock(
+                    pkg = pkg,
+                    badgeLabel = "COOLDOWN ACTIVE",
+                    subtitle = "${resolveAppName(pkg)} is in cooldown.",
+                    isFocusSession = false,
+                )
                 return
             }
 
@@ -128,16 +152,27 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     override fun onInterrupt() {
         handler.removeCallbacks(limitRunnable)
         handler.removeCallbacks(resetGraceRunnable)
+        overlayManager.dismiss()
         Log.w(TAG, "StudyHelperAccessibilityService interrupted")
     }
 
     override fun onDestroy() {
         handler.removeCallbacks(limitRunnable)
         handler.removeCallbacks(resetGraceRunnable)
+        overlayManager.dismiss()
         super.onDestroy()
     }
 
-    private fun launchBlockScreen(pkg: String, isFocusSession: Boolean = false) {
+    private fun triggerBlock(
+        pkg: String,
+        badgeLabel: String,
+        subtitle: String,
+        isFocusSession: Boolean,
+    ) {
+        if (overlayManager.canDraw()) {
+            overlayManager.show(badgeLabel, subtitle)
+            return
+        }
         val appName = resolveAppName(pkg)
         val intent = Intent(this, BlockActivity::class.java).apply {
             putExtra(BlockActivity.EXTRA_APP_NAME, appName)

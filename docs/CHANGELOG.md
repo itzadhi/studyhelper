@@ -53,3 +53,9 @@ All notable changes to StudyHelper will be documented in this file.
 - Upgraded `EngineDatabaseHelper` (v4) to store Bedtime/Wake-up schedule and auto-increment `night_streak` once per completed night.
 - Wired `StudyHelperAccessibilityService`, `BlockActivity`, and `EngineForegroundService` to enforce Overnight Block while preserving the essential whitelist.
 - Built `OvernightScreen` (`/overnight`) with 12-hour `AM/PM` time pickers and live Night Streak display on `HomeScreen` & `StatsTab`.
+
+### Reliability, Custom Timers & Settings Redesign
+- Added `BlockOverlayManager.kt` (`TYPE_APPLICATION_OVERLAY` via `WindowManager`) so blocks appear instantaneously over any foreground app without Android 10+ background activity launch delays.
+- Added `QuotesRepository.kt` to show rotating offline motivational quotes on both `BlockOverlayManager` and `BlockActivity`.
+- Added `showCustomMinutesDialog` so users can enter any custom minutes on `CooldownScreen` (1–180m) and `FocusSessionScreen` (1–480m).
+- Redesigned `SettingsTab` (System / Light / Dark phone-mockup cards + clean grouped rows) and `PillNav` (expanding active pill with icon + label).

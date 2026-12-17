@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
+import 'package:studyhelper/shared/widgets/custom_minutes_dialog.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
@@ -147,6 +148,26 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                           onSelected: (_) =>
                               setState(() => _selectedMinutes = mins),
                         ),
+                      ActionChip(
+                        avatar: const Icon(Icons.edit_rounded, size: 15),
+                        label: Text(
+                          _durations.contains(_selectedMinutes)
+                              ? 'Custom'
+                              : '$_selectedMinutes min',
+                        ),
+                        onPressed: () async {
+                          final custom = await showCustomMinutesDialog(
+                            context: context,
+                            title: 'Custom Focus Duration',
+                            initialMinutes: _selectedMinutes,
+                            minMinutes: 1,
+                            maxMinutes: 480,
+                          );
+                          if (custom != null) {
+                            setState(() => _selectedMinutes = custom);
+                          }
+                        },
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xl),

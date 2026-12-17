@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
+import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 
 class SettingsTab extends ConsumerWidget {
@@ -12,6 +14,8 @@ class SettingsTab extends ConsumerWidget {
     final colors = context.appColors;
     final themeMode = ref.watch(themeModeProvider);
     final perms = ref.watch(permissionStatusProvider).valueOrNull;
+    final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
+    final monitoredCount = ref.watch(monitoredAppsProvider).length;
 
     return CustomScrollView(
       slivers: [
@@ -20,131 +24,146 @@ class SettingsTab extends ConsumerWidget {
             AppSpacing.xl,
             AppSpacing.lg,
             AppSpacing.xl,
-            108 + MediaQuery.paddingOf(context).bottom,
+            116 + MediaQuery.paddingOf(context).bottom,
           ),
           sliver: SliverList.list(
             children: [
               Text(
                 'Settings',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '100% offline • Zero telemetry • Open source',
-                style: Theme.of(context).textTheme.bodyMedium,
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.xl),
-              _SectionCard(
-                colors: colors,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Appearance',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          'Study Dark (charcoal) or Pastel Calm Light',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        SizedBox(
-                          width: double.infinity,
-                          child: SegmentedButton<ThemeMode>(
-                            segments: const [
-                              ButtonSegment<ThemeMode>(
-                                value: ThemeMode.system,
-                                label: Text('System'),
-                              ),
-                              ButtonSegment<ThemeMode>(
-                                value: ThemeMode.light,
-                                label: Text('Light'),
-                              ),
-                              ButtonSegment<ThemeMode>(
-                                value: ThemeMode.dark,
-                                label: Text('Dark'),
-                              ),
-                            ],
-                            selected: {themeMode},
-                            onSelectionChanged: (set) => ref
-                                .read(themeModeProvider.notifier)
-                                .setMode(set.first),
-                            showSelectedIcon: false,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              Text(
+                'Appearance',
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: colors.bgSurface,
+                  borderRadius: BorderRadius.circular(AppRadii.card),
+                  border: Border.all(color: colors.borderSubtle),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _ThemePreviewCard(
+                        label: 'System',
+                        mode: ThemeMode.system,
+                        selected: themeMode == ThemeMode.system,
+                        colors: colors,
+                        onTap: () => ref
+                            .read(themeModeProvider.notifier)
+                            .setMode(ThemeMode.system),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: _ThemePreviewCard(
+                        label: 'Light',
+                        mode: ThemeMode.light,
+                        selected: themeMode == ThemeMode.light,
+                        colors: colors,
+                        onTap: () => ref
+                            .read(themeModeProvider.notifier)
+                            .setMode(ThemeMode.light),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: _ThemePreviewCard(
+                        label: 'Dark',
+                        mode: ThemeMode.dark,
+                        selected: themeMode == ThemeMode.dark,
+                        colors: colors,
+                        onTap: () => ref
+                            .read(themeModeProvider.notifier)
+                            .setMode(ThemeMode.dark),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                'Focus & Engine',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
               _SectionCard(
                 colors: colors,
                 children: [
-                  ListTile(
-                    leading: Icon(
-                      Icons.verified_user_outlined,
-                      color: colors.textPrimary,
-                    ),
-                    title: const Text('Permissions & Engine Setup'),
-                    subtitle: Text(
-                      perms == null
-                          ? 'Check Android permissions'
-                          : '${perms.grantedCount} of 6 permissions enabled',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => context.push('/permissions'),
+                  _SettingsRow(
+                    icon: Icons.hourglass_bottom_rounded,
+                    title: 'Anti-Doom Scrolling',
+                    trailingText: (antiDoom != null && antiDoom.enabled)
+                        ? '${antiDoom.usageMinutes}m / ${antiDoom.blockMinutes}m'
+                        : 'Off',
+                    colors: colors,
+                    onTap: () => context.push('/cooldown'),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
-                  ListTile(
-                    leading: Icon(
-                      Icons.apps_rounded,
-                      color: colors.textPrimary,
-                    ),
-                    title: const Text('Monitored Apps'),
-                    subtitle: Text(
-                      'Choose which apps StudyHelper tracks',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    trailing: const Icon(Icons.chevron_right_rounded),
+                  _SettingsRow(
+                    icon: Icons.apps_rounded,
+                    title: 'Monitored apps',
+                    trailingText: '$monitoredCount apps',
+                    colors: colors,
                     onTap: () => context.push('/apps'),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
-                  ListTile(
-                    leading: Icon(
-                      Icons.battery_saver_rounded,
-                      color: colors.textPrimary,
-                    ),
-                    title: const Text('OEM Battery & Autostart'),
-                    subtitle: Text(
-                      'Open Android App Info to prevent background kill',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    trailing: const Icon(Icons.open_in_new_rounded, size: 18),
-                    onTap: () =>
-                        ref.read(hostApiProvider).openOemBatterySettings(),
+                  _SettingsRow(
+                    icon: Icons.nights_stay_outlined,
+                    title: 'Overnight block',
+                    trailingText: 'Schedule',
+                    colors: colors,
+                    onTap: () => context.push('/overnight'),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                'App settings',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
               _SectionCard(
                 colors: colors,
                 children: [
-                  ListTile(
-                    leading: Icon(
-                      Icons.lock_outline_rounded,
-                      color: colors.textPrimary,
-                    ),
-                    title: const Text('Privacy & Threat Model'),
-                    subtitle: Text(
-                      'No INTERNET permission. Accessibility reads package names only.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
+                  _SettingsRow(
+                    icon: Icons.verified_user_outlined,
+                    title: 'Permissions & Engine',
+                    trailingText: perms == null
+                        ? 'Check'
+                        : '${perms.grantedCount}/6 granted',
+                    colors: colors,
+                    onTap: () => context.push('/permissions'),
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
+                  _SettingsRow(
+                    icon: Icons.battery_saver_rounded,
+                    title: 'OEM Battery & Autostart',
+                    trailingText: 'System',
+                    colors: colors,
+                    onTap: () =>
+                        ref.read(hostApiProvider).openOemBatterySettings(),
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
+                  _SettingsRow(
+                    icon: Icons.lock_outline_rounded,
+                    title: 'Offline Privacy',
+                    trailingText: '100% local',
+                    colors: colors,
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Zero INTERNET permission. Accessibility reads foreground package names only.',
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -152,6 +171,199 @@ class SettingsTab extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ThemePreviewCard extends StatelessWidget {
+  const _ThemePreviewCard({
+    required this.label,
+    required this.mode,
+    required this.selected,
+    required this.colors,
+    required this.onTap,
+  });
+
+  final String label;
+  final ThemeMode mode;
+  final bool selected;
+  final AppColors colors;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Stack(
+            children: [
+              Container(
+                height: 82,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadii.tile),
+                  border: Border.all(
+                    color: selected
+                        ? colors.accentLavender
+                        : colors.borderSubtle,
+                    width: selected ? 2.2 : 1.0,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: _PhoneMockupPreview(mode: mode),
+              ),
+              if (selected)
+                Positioned(
+                  left: 6,
+                  bottom: 6,
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: colors.accentLavender,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.check_rounded,
+                      size: 13,
+                      color: colors.onAccent,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: selected ? colors.textPrimary : colors.textSecondary,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhoneMockupPreview extends StatelessWidget {
+  const _PhoneMockupPreview({required this.mode});
+
+  final ThemeMode mode;
+
+  @override
+  Widget build(BuildContext context) {
+    if (mode == ThemeMode.system) {
+      return Row(
+        children: [
+          Expanded(child: _HalfMockup(isDark: false)),
+          Expanded(child: _HalfMockup(isDark: true)),
+        ],
+      );
+    }
+    return _HalfMockup(isDark: mode == ThemeMode.dark);
+  }
+}
+
+class _HalfMockup extends StatelessWidget {
+  const _HalfMockup({required this.isDark});
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = isDark ? AppColors.dark.bgCanvas : AppColors.light.bgCanvas;
+    final card = isDark
+        ? AppColors.dark.bgSurfaceAlt
+        : AppColors.light.bgSurface;
+    final bar = isDark
+        ? AppColors.dark.borderSubtle
+        : AppColors.light.borderSubtle;
+
+    return Container(
+      color: bg,
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 18,
+            height: 4,
+            decoration: BoxDecoration(
+              color: bar,
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            height: 22,
+            decoration: BoxDecoration(
+              color: card,
+              borderRadius: BorderRadius.circular(6),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: card,
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow({
+    required this.icon,
+    required this.title,
+    required this.trailingText,
+    required this.colors,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String trailingText;
+  final AppColors colors;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md + 2,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: colors.textPrimary),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            Text(trailingText, style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(width: AppSpacing.xs),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: colors.textSecondary,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

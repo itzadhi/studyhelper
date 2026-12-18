@@ -38,7 +38,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
             child: MascotHeader(
               headerColor: colors.cardLavender,
               mascotAccent: colors.accentLavender,
-              mascotVariant: MascotVariant.starPurple,
+              mascotVariant: MascotVariant.dragonPurple,
               topBar: Row(
                 children: [
                   if (!embedded)

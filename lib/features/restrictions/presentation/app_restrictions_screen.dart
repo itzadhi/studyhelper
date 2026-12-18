@@ -7,9 +7,10 @@ import 'package:studyhelper/features/app_picker/application/monitored_apps_contr
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
+import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
+import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/invincible_lock_banner.dart';
-import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 import 'package:studyhelper/shared/widgets/restriction_row.dart';
 import 'package:studyhelper/shared/widgets/usage_ring.dart';
 import 'package:studyhelper/shared/widgets/window_chip.dart';
@@ -33,8 +34,11 @@ class AppRestrictionsScreen extends ConsumerWidget {
     final vpn = ref.watch(vpnStateProvider).valueOrNull;
     final apps = ref.watch(installedAppsProvider).valueOrNull ?? const <AppInfo>[];
     final appInfo = apps.where((a) => a.packageName == packageName).firstOrNull;
-    final isLocked = (invincible?.enabled ?? false) && !(invincible?.isOpen ?? true);
-    final opensAt = invincible?.opensAtLabel;
+    final invincibleEnabled = invincible?.enabled ?? false;
+    final isLocked = invincibleEnabled && !(invincible?.isOpen ?? true);
+    final opensAt = invincible != null
+        ? formatMinuteOfDay(context, invincible.windowStartMinute)
+        : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -111,7 +115,7 @@ class AppRestrictionsScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      LumiMascot(size: 38, accentColor: colors.accentLavender),
+                      const MascotSvg(variant: MascotVariant.dragonPurple, size: 46),
                     ],
                   ),
                 ),
@@ -128,12 +132,14 @@ class AppRestrictionsScreen extends ConsumerWidget {
                     icon: Icons.hourglass_bottom_rounded,
                     title: 'App timer',
                     subtitle: rule.dailyTimerMinutes > 0
-                        ? '${rule.dailyTimerMinutes} minutes (lowering only)'
+                        ? (invincibleEnabled
+                              ? '${rule.dailyTimerMinutes} minutes (lowering only)'
+                              : '${rule.dailyTimerMinutes} minutes')
                         : 'Not set',
                     lockedOpensAt: isLocked ? opensAt : null,
                     onTap: () => isLocked
                         ? _showLocked(context, opensAt)
-                        : _editTimer(context, ref, rule),
+                        : _editTimer(context, ref, rule, invincibleEnabled),
                   ),
                   RestrictionRow(
                     icon: Icons.notifications_active_outlined,
@@ -154,45 +160,48 @@ class AppRestrictionsScreen extends ConsumerWidget {
                     lockedOpensAt: isLocked ? opensAt : null,
                     onTap: () => isLocked
                         ? _showLocked(context, opensAt)
-                        : _editLaunchLimit(context, ref, rule),
+                        : _editLaunchLimit(context, ref, rule, invincibleEnabled),
                   ),
                   RestrictionRow(
                     icon: Icons.wb_sunny_outlined,
                     title: 'Active period',
                     subtitle: rule.activeStartMinute >= 0 && rule.activeEndMinute >= 0
-                        ? 'Allowed ${_fmtMin(rule.activeStartMinute)} – ${_fmtMin(rule.activeEndMinute)} (narrowing only)'
+                        ? (invincibleEnabled
+                              ? 'Allowed ${_fmtMin(rule.activeStartMinute)} – ${_fmtMin(rule.activeEndMinute)} (narrowing only)'
+                              : 'Allowed ${_fmtMin(rule.activeStartMinute)} – ${_fmtMin(rule.activeEndMinute)}')
                         : 'Not set',
                     lockedOpensAt: isLocked ? opensAt : null,
                     onTap: () => isLocked
                         ? _showLocked(context, opensAt)
-                        : _editActivePeriod(context, ref, rule),
+                        : _editActivePeriod(context, ref, rule, invincibleEnabled),
                   ),
                   RestrictionRow(
                     icon: Icons.wifi_off_rounded,
                     title: 'Internet access',
                     subtitle: rule.internetBlocked
-                        ? 'Blocked (Active · one-way)'
+                        ? (invincibleEnabled
+                              ? 'Blocked (Active · one-way)'
+                              : 'Blocked (tap to allow)')
                         : 'Tap to cut internet access',
                     lockedOpensAt: isLocked
                         ? opensAt
-                        : (rule.internetBlocked ? 'Active' : null),
+                        : (invincibleEnabled && rule.internetBlocked ? 'Active' : null),
                     trailing: Switch(
                       value: rule.internetBlocked,
-                      onChanged: (isLocked || rule.internetBlocked)
+                      onChanged: (isLocked || (invincibleEnabled && rule.internetBlocked))
                           ? null
                           : (v) async {
-                              if (!v) return;
                               await _saveRule(
                                 context,
                                 ref,
-                                _copyRule(rule, internetBlocked: true),
+                                _copyRule(rule, internetBlocked: v),
                               );
                             },
                     ),
                     onTap: () {
                       if (isLocked) {
                         _showLocked(context, opensAt);
-                      } else if (rule.internetBlocked) {
+                      } else if (invincibleEnabled && rule.internetBlocked) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text(
@@ -204,7 +213,7 @@ class AppRestrictionsScreen extends ConsumerWidget {
                         _saveRule(
                           context,
                           ref,
-                          _copyRule(rule, internetBlocked: true),
+                          _copyRule(rule, internetBlocked: !rule.internetBlocked),
                         );
                       }
                     },
@@ -287,8 +296,11 @@ class AppRestrictionsScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     PerAppRestrictionState rule,
+    bool invincibleEnabled,
   ) async {
-    final maxAllowed = rule.dailyTimerMinutes > 0 ? rule.dailyTimerMinutes : 180;
+    final maxAllowed = (invincibleEnabled && rule.dailyTimerMinutes > 0)
+        ? rule.dailyTimerMinutes
+        : 180;
     var val = rule.dailyTimerMinutes > 0 ? rule.dailyTimerMinutes : 45;
     if (val > maxAllowed) val = maxAllowed;
     await showModalBottomSheet<void>(
@@ -302,7 +314,7 @@ class AppRestrictionsScreen extends ConsumerWidget {
               Text('Daily App Timer', style: Theme.of(ctx).textTheme.titleLarge),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                rule.dailyTimerMinutes > 0
+                (invincibleEnabled && rule.dailyTimerMinutes > 0)
                     ? 'Current: ${rule.dailyTimerMinutes}m (lowering only)'
                     : 'Choose daily limit (minutes)',
                 style: Theme.of(ctx).textTheme.bodySmall,
@@ -322,19 +334,38 @@ class AppRestrictionsScreen extends ConsumerWidget {
                 onChanged: (d) => setSheet(() => val = (d / 5).round() * 5),
               ),
               const SizedBox(height: AppSpacing.md),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await _saveRule(
-                      context,
-                      ref,
-                      _copyRule(rule, dailyTimerMinutes: val),
-                    );
-                  },
-                  child: const Text('Save Timer'),
-                ),
+              Row(
+                children: [
+                  if (!invincibleEnabled && rule.dailyTimerMinutes > 0) ...[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _saveRule(
+                            context,
+                            ref,
+                            _copyRule(rule, dailyTimerMinutes: 0),
+                          );
+                        },
+                        child: const Text('Clear Limit'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                  ],
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        await _saveRule(
+                          context,
+                          ref,
+                          _copyRule(rule, dailyTimerMinutes: val),
+                        );
+                      },
+                      child: const Text('Save Timer'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -382,8 +413,10 @@ class AppRestrictionsScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     PerAppRestrictionState rule,
+    bool invincibleEnabled,
   ) async {
-    final maxAllowed = rule.launchLimit > 0 ? rule.launchLimit : 30;
+    final maxAllowed =
+        (invincibleEnabled && rule.launchLimit > 0) ? rule.launchLimit : 100;
     var val = rule.launchLimit > 0 ? rule.launchLimit : 5;
     await showModalBottomSheet<void>(
       context: context,
@@ -417,19 +450,38 @@ class AppRestrictionsScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await _saveRule(
-                      context,
-                      ref,
-                      _copyRule(rule, launchLimit: val),
-                    );
-                  },
-                  child: const Text('Save Limit'),
-                ),
+              Row(
+                children: [
+                  if (!invincibleEnabled && rule.launchLimit > 0) ...[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _saveRule(
+                            context,
+                            ref,
+                            _copyRule(rule, launchLimit: 0),
+                          );
+                        },
+                        child: const Text('Clear Limit'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                  ],
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        await _saveRule(
+                          context,
+                          ref,
+                          _copyRule(rule, launchLimit: val),
+                        );
+                      },
+                      child: const Text('Save Limit'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -442,6 +494,7 @@ class AppRestrictionsScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     PerAppRestrictionState rule,
+    bool invincibleEnabled,
   ) async {
     var startMin = rule.activeStartMinute >= 0 ? rule.activeStartMinute : 9 * 60;
     var endMin = rule.activeEndMinute >= 0 ? rule.activeEndMinute : 21 * 60;
@@ -456,7 +509,9 @@ class AppRestrictionsScreen extends ConsumerWidget {
               Text('Allowed Active Period', style: Theme.of(ctx).textTheme.titleLarge),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'App is allowed only inside these hours (narrowing only).',
+                invincibleEnabled
+                    ? 'App is allowed only inside these hours (narrowing only).'
+                    : 'App is allowed only inside these hours.',
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -500,23 +555,48 @@ class AppRestrictionsScreen extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await _saveRule(
-                      context,
-                      ref,
-                      _copyRule(
-                        rule,
-                        activeStartMinute: startMin,
-                        activeEndMinute: endMin,
+              Row(
+                children: [
+                  if (!invincibleEnabled &&
+                      rule.activeStartMinute >= 0 &&
+                      rule.activeEndMinute >= 0) ...[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          Navigator.pop(ctx);
+                          await _saveRule(
+                            context,
+                            ref,
+                            _copyRule(
+                              rule,
+                              activeStartMinute: -1,
+                              activeEndMinute: -1,
+                            ),
+                          );
+                        },
+                        child: const Text('Clear Period'),
                       ),
-                    );
-                  },
-                  child: const Text('Save Active Period'),
-                ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                  ],
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        await _saveRule(
+                          context,
+                          ref,
+                          _copyRule(
+                            rule,
+                            activeStartMinute: startMin,
+                            activeEndMinute: endMin,
+                          ),
+                        );
+                      },
+                      child: const Text('Save Active Period'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

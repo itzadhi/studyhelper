@@ -12,6 +12,7 @@ import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/invincible_lock_banner.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/timer_chip.dart';
+import 'package:studyhelper/shared/widgets/window_chip.dart';
 
 class InternetBlockerScreen extends ConsumerStatefulWidget {
   const InternetBlockerScreen({super.key});
@@ -58,7 +59,7 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
             child: MascotHeader(
               headerColor: colors.cardPeriwinkle,
               mascotAccent: colors.accentPeriwinkle,
-              mascotVariant: MascotVariant.starPurple,
+              mascotVariant: MascotVariant.dragonPurple,
               topBar: Row(
                 children: [
                   Material(
@@ -71,6 +72,8 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                     ),
                   ),
                   const Spacer(),
+                  const WindowChip(),
+                  const SizedBox(width: AppSpacing.xs),
                   if (kDebugMode) ...[
                     Material(
                       color: colors.bgCanvas.withValues(alpha: 0.2),
@@ -148,12 +151,6 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                       },
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    if (!vpn.editWindowOpen) ...[
-                      _EditWindowLockedCard(
-                        onUnlockTap: () => _promptEditWindowPin(context),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
                     if (vpn.sharedUidWarnings.isNotEmpty) ...[
                       _SharedUidBanner(warnings: vpn.sharedUidWarnings),
                       const SizedBox(height: AppSpacing.md),
@@ -265,49 +262,10 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'Loosening rules is locked. Unlock the 10-minute Invincible Window first.',
+          'Locked outside Invincible Window or blocked by one-way policy.',
         ),
       ),
     );
-  }
-
-  Future<void> _promptEditWindowPin(BuildContext context) async {
-    final ctrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Unlock 10-Min Invincible Window'),
-        content: TextField(
-          controller: ctrl,
-          obscureText: true,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Protection PIN',
-            hintText: 'Enter your PIN',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              final verified = await ref
-                  .read(vpnStateProvider.notifier)
-                  .openEditWindow(ctrl.text);
-              if (ctx.mounted) Navigator.pop(ctx, verified);
-            },
-            child: const Text('Unlock'),
-          ),
-        ],
-      ),
-    );
-    if (ok == false && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Incorrect PIN.')),
-      );
-    }
   }
 }
 
@@ -326,7 +284,11 @@ class _StatusHeroCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final statusLabel = !vpn.hasConsent
         ? 'Needs VPN Permission'
-        : (vpn.isRunning ? 'Active (Local Blackhole)' : 'Not Connected');
+        : (vpn.isRunning
+              ? 'Active (${vpn.activeBlockedPackages.length} blocked)'
+              : (vpn.blockedPackages.isEmpty
+                    ? 'Ready · Pick apps below'
+                    : 'Paused'));
     final actionLabel = !vpn.hasConsent
         ? 'Grant Local VPN Permission'
         : (vpn.quickBlockEnabled
@@ -463,42 +425,6 @@ class _GroupsEntryCard extends StatelessWidget {
               const CircleArrowButton(),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EditWindowLockedCard extends StatelessWidget {
-  const _EditWindowLockedCard({required this.onUnlockTap});
-
-  final VoidCallback onUnlockTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    return Material(
-      color: colors.cardPink,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          children: [
-            Icon(Icons.lock_rounded, color: colors.textPrimary),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                'You can add stricter blocks anytime. Unlock Invincible Window to weaken rules.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ),
-            TextButton(
-              onPressed: onUnlockTap,
-              child: const Text('Unlock'),
-            ),
-          ],
         ),
       ),
     );

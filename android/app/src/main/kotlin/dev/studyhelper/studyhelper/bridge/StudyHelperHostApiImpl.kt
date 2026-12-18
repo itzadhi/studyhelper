@@ -112,13 +112,24 @@ class StudyHelperHostApiImpl(
     }
 
     override fun setAppMonitored(packageName: String, monitored: Boolean) {
+        val st = evaluateInvincibleWindow()
         requireInvincibleWindowOpen()
+        if (st.config.enabled && !monitored && dbHelper.getMonitoredPackages().contains(packageName)) {
+            throw FlutterError("ONE_WAY_LOCKED", "Cannot unmonitor apps while Invincible Mode is active.", null)
+        }
         dbHelper.setAppMonitored(packageName, monitored)
         BlackholeVpnService.sync(activity)
     }
 
     override fun setMonitoredPackages(packages: List<String>) {
+        val st = evaluateInvincibleWindow()
         requireInvincibleWindowOpen()
+        if (st.config.enabled) {
+            val old = dbHelper.getMonitoredPackages()
+            if (!packages.toSet().containsAll(old)) {
+                throw FlutterError("ONE_WAY_LOCKED", "Cannot remove monitored apps while Invincible Mode is active.", null)
+            }
+        }
         dbHelper.setMonitoredPackages(packages)
         BlackholeVpnService.sync(activity)
     }
@@ -154,7 +165,23 @@ class StudyHelperHostApiImpl(
         reelLimitEnabled: Boolean,
         maxReels: Long,
     ) {
+        val st = evaluateInvincibleWindow()
         requireInvincibleWindowOpen()
+        if (st.config.enabled) {
+            val old = dbHelper.getAntiDoomState()
+            if (old.enabled && !enabled) {
+                throw FlutterError("ONE_WAY_LOCKED", "Cannot disable Anti-Doom while Invincible Mode is active.", null)
+            }
+            if (old.enabled && usageMinutes > old.usageMinutes) {
+                throw FlutterError("ONE_WAY_LOCKED", "Cannot raise usage limit while Invincible Mode is active.", null)
+            }
+            if (old.enabled && blockMinutes < old.blockMinutes) {
+                throw FlutterError("ONE_WAY_LOCKED", "Cannot shorten block duration while Invincible Mode is active.", null)
+            }
+            if (old.enabled && old.reelLimitEnabled && maxReels > old.maxReels) {
+                throw FlutterError("ONE_WAY_LOCKED", "Cannot raise reel limit while Invincible Mode is active.", null)
+            }
+        }
         dbHelper.setAntiDoomConfig(
             enabled = enabled,
             usageMinutes = usageMinutes.toInt(),
@@ -180,7 +207,11 @@ class StudyHelperHostApiImpl(
     override fun getNsfwBlockEnabled(): Boolean = dbHelper.isNsfwBlockEnabled()
 
     override fun setNsfwBlockEnabled(enabled: Boolean) {
+        val st = evaluateInvincibleWindow()
         requireInvincibleWindowOpen()
+        if (st.config.enabled && dbHelper.isNsfwBlockEnabled() && !enabled) {
+            throw FlutterError("ONE_WAY_LOCKED", "Cannot disable NSFW blocker while Invincible Mode is active.", null)
+        }
         dbHelper.setNsfwBlockEnabled(enabled)
     }
 
@@ -253,7 +284,11 @@ class StudyHelperHostApiImpl(
         endHour: Long,
         endMinute: Long,
     ) {
+        val st = evaluateInvincibleWindow()
         requireInvincibleWindowOpen()
+        if (st.config.enabled && dbHelper.getOvernightState().enabled && !enabled) {
+            throw FlutterError("ONE_WAY_LOCKED", "Cannot disable Overnight Block while Invincible Mode is active.", null)
+        }
         dbHelper.setOvernightConfig(
             enabled = enabled,
             startHour = startHour.toInt(),
@@ -361,7 +396,11 @@ class StudyHelperHostApiImpl(
         val old = dbHelper.getVpnRuleConfig()
         val nextSet = LinkedHashSet(old.blockedPackages)
         if (enabled) nextSet.add(packageName) else nextSet.remove(packageName)
-        return applyVpnConfigChange(old, old.copy(blockedPackages = nextSet))
+        val nextQuick = if (enabled) true else old.quickBlockEnabled
+        return applyVpnConfigChange(
+            old,
+            old.copy(quickBlockEnabled = nextQuick, blockedPackages = nextSet),
+        )
     }
 
     override fun setVpnGroup(group: VpnGroup): Boolean {
@@ -410,6 +449,11 @@ class StudyHelperHostApiImpl(
     }
 
     override fun openVpnEditWindow(pin: String): Boolean {
+        val st = evaluateInvincibleWindow()
+        if (st.config.enabled) {
+            Log.w(TAG, "Refused legacy openVpnEditWindow while Invincible Mode is active")
+            return false
+        }
         val (rec, _) = protectionRepo.loadAndCheckpoint()
         if (rec.guardsActive() && !protectionRepo.verifyPin(pin.trim())) {
             return false
@@ -671,9 +715,14 @@ class StudyHelperHostApiImpl(
         val nextBlocked = LinkedHashSet(oldVpn.blockedPackages)
         if (mapped.internetBlocked) {
             nextBlocked.add(mapped.packageName)
+        } else if (!st.config.enabled) {
+            nextBlocked.remove(mapped.packageName)
         }
-        if (nextBlocked != oldVpn.blockedPackages) {
-            dbHelper.saveVpnRuleConfig(oldVpn.copy(blockedPackages = nextBlocked))
+        val nextQuick = if (mapped.internetBlocked) true else oldVpn.quickBlockEnabled
+        if (nextBlocked != oldVpn.blockedPackages || nextQuick != oldVpn.quickBlockEnabled) {
+            dbHelper.saveVpnRuleConfig(
+                oldVpn.copy(quickBlockEnabled = nextQuick, blockedPackages = nextBlocked),
+            )
             BlackholeVpnService.sync(activity)
         }
         EngineForegroundService.sync(activity)
@@ -923,12 +972,6 @@ class StudyHelperHostApiImpl(
             StrictnessPolicy.classifyVpnConfig(oldConfig, newConfig) == StrictnessDelta.LOOSEN
         ) {
             Log.w(TAG, "One-way policy rejected loosening VPN rule")
-            return false
-        }
-        val now = SystemClock.elapsedRealtime()
-        val (rec, _) = protectionRepo.loadAndCheckpoint()
-        if (!VpnChangePolicy.canApply(oldConfig, newConfig, now, rec.status)) {
-            Log.w(TAG, "Blocked VPN loosening change outside Invincible Window")
             return false
         }
         dbHelper.saveVpnRuleConfig(newConfig)

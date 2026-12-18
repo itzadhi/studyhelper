@@ -62,38 +62,38 @@ class StudyHelperApp extends ConsumerWidget {
   }
 }
 
-/// Cached frosted-glass ambient backdrop behind dark-mode routes.
+/// Cached pure-black frosted-glass backdrop behind dark-mode routes.
 class _DarkGlassBackdrop extends StatelessWidget {
   const _DarkGlassBackdrop();
 
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: const Color(0xFF05050A),
+      color: const Color(0xFF000000),
       child: Stack(
         fit: StackFit.expand,
         children: [
           Positioned(
-            top: -110,
-            left: -70,
+            top: -120,
+            left: -80,
             child: _GlowOrb(
-              color: AppColors.dark.accentLavender.withValues(alpha: 0.34),
+              color: Colors.white.withValues(alpha: 0.11),
               size: 380,
             ),
           ),
           Positioned(
-            top: 200,
-            right: -100,
+            top: 220,
+            right: -110,
             child: _GlowOrb(
-              color: AppColors.dark.accentSky.withValues(alpha: 0.28),
+              color: Colors.white.withValues(alpha: 0.08),
               size: 360,
             ),
           ),
           Positioned(
-            bottom: -90,
+            bottom: -100,
             left: -40,
             child: _GlowOrb(
-              color: AppColors.dark.accentBlush.withValues(alpha: 0.24),
+              color: Colors.white.withValues(alpha: 0.07),
               size: 340,
             ),
           ),
@@ -105,8 +105,8 @@ class _DarkGlassBackdrop extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.08),
-                    Colors.black.withValues(alpha: 0.22),
+                    Colors.white.withValues(alpha: 0.07),
+                    Colors.black.withValues(alpha: 0.45),
                     Colors.white.withValues(alpha: 0.03),
                   ],
                 ),

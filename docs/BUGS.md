@@ -19,3 +19,11 @@
   2. `UsageTracker.collectSnapshot` ran a full 7-day + PNG icon encode synchronously on launch and did not close active intervals on `SCREEN_NON_INTERACTIVE` / `DEVICE_SHUTDOWN`, nor persist incremental foreground heartbeats for crash recovery.
   3. `checkActiveResumedForPipOrSplitScreen` only checked Focus/Overnight/Cooldown and skipped per-app and group daily limits.
 - **Fix:** Added `UsageLimitEvaluator` + `UsageLimitEngine` + `ExactLimitReceiver` + `daily_usage_state` SQLite table (separate from `ConfigGate`), scheduling exact `AlarmManager` + in-service `Handler` enforcement at `limit - used`, 15s interactive-only heartbeats with `ACTION_SCREEN_OFF` flush, split-screen evaluation, and debug `UsageDiagnosticsScreen`.
+
+## 4. Blackhole VPN Rebuild Gap, Sticky `selfStopping`, and Stale Group/Limit Sync — FIXED
+- **Symptom:** Updating VPN rules tore down the tunnel before establishing the new one, `selfStopping = true` persisted across restarts disabling `NetworkCallback.onLost`, already-open background sockets survived block start, and scheduled group ends / per-app daily limits did not trigger `BlackholeVpnService.sync`.
+- **Root Cause:**
+  1. `BlackholeVpnService.restartTunnel` called `teardownTunnel()` before `builder.establish()`, creating a leak window on every rule change.
+  2. `selfStopping` was never reset to `false` in `onStartCommand`.
+  3. No `killBackgroundProcesses` was called for newly blocked packages, and no `AlarmManager` transition was scheduled for group schedule end times.
+- **Fix:** Establish the new TUN interface and start the new reader thread before closing the old TUN, reset `selfStopping = false` on start, call `killBackgroundProcesses` on newly blocked packages, schedule exact group transition alarms, and include exceeded per-app/group daily limits in `computeCurrentBlockedSet`.

@@ -1,6 +1,8 @@
 package dev.studyhelper.studyhelper.vpn
 
 import android.Manifest
+import android.app.ActivityManager
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -67,6 +69,7 @@ class BlackholeVpnService : VpnService() {
             stopVpnCleanly()
             return START_NOT_STICKY
         }
+        selfStopping = false
 
         val db = EngineDatabaseHelper(this)
         if (!db.isVpnRulesIntegrityValid()) {
@@ -116,6 +119,7 @@ class BlackholeVpnService : VpnService() {
         }
 
         restartTunnel(blocked, db)
+        scheduleNextGroupTransition(db)
         return START_STICKY
     }
 
@@ -142,7 +146,10 @@ class BlackholeVpnService : VpnService() {
     }
 
     private fun restartTunnel(blocked: Set<String>, db: EngineDatabaseHelper) {
-        teardownTunnel()
+        val previousBlocked = currentBlockedPackages
+        val oldTun = tunInterface
+        val oldThread = readerThread
+
         val builder = Builder()
             .setSession("StudyHelper Local Blocker")
             .setBlocking(true)
@@ -189,20 +196,40 @@ class BlackholeVpnService : VpnService() {
             return
         }
 
+        // Swap to the new tunnel BEFORE closing the old one to prevent any rebuild leak gap.
+        running.set(false)
         tunInterface = tun
         currentBlockedPackages = blocked
         activeBlockedPackages = blocked
         isServiceRunning = true
         lastError = ""
         lastSyncEpochMs = System.currentTimeMillis()
-        running.set(true)
 
-        readerThread = Thread(
-            { runBlackholeLoop(tun, blocked, db) },
+        val newRunning = AtomicBoolean(true)
+        val newThread = Thread(
+            { runBlackholeLoop(tun, blocked, db, newRunning) },
             "vpn-blackhole-reader",
         ).apply {
             priority = Thread.MIN_PRIORITY
             start()
+        }
+        readerThread = newThread
+        running.set(true)
+
+        // Close previous tunnel after the new one is active.
+        try {
+            oldTun?.close()
+        } catch (_: Exception) {
+        }
+        oldThread?.interrupt()
+
+        // Drop cached background sockets for newly blocked apps.
+        val newlyBlocked = blocked - previousBlocked
+        if (newlyBlocked.isNotEmpty()) {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            for (pkg in newlyBlocked) {
+                runCatching { am?.killBackgroundProcesses(pkg) }
+            }
         }
 
         Log.i(TAG, "Blackhole VPN active for ${blocked.size} app(s) (IPv4 + IPv6)")
@@ -212,6 +239,7 @@ class BlackholeVpnService : VpnService() {
         tun: ParcelFileDescriptor,
         blocked: Set<String>,
         db: EngineDatabaseHelper,
+        loopRunning: AtomicBoolean = running,
     ) {
         val input = FileInputStream(tun.fileDescriptor)
         val output = FileOutputStream(tun.fileDescriptor)
@@ -220,7 +248,7 @@ class BlackholeVpnService : VpnService() {
         var lastFlushElapsedMs = SystemClock.elapsedRealtime()
 
         try {
-            while (running.get()) {
+            while (loopRunning.get() && tunInterface === tun) {
                 val len = input.read(buffer)
                 if (len < 0) break
                 if (len == 0) continue
@@ -470,7 +498,7 @@ class BlackholeVpnService : VpnService() {
             val focusActive = db.getFocusState().isActive(now)
             val cal = Calendar.getInstance()
             val minuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
-            return VpnRuleResolver.resolveBlockedPackages(
+            val resolved = VpnRuleResolver.resolveBlockedPackages(
                 config = config,
                 monitoredPackages = monitored,
                 whitelistPackages = whitelist,
@@ -479,7 +507,30 @@ class BlackholeVpnService : VpnService() {
                 focusActive = focusActive,
                 minuteOfDay = minuteOfDay,
                 ownPackageName = context.packageName,
-            )
+            ).toMutableSet()
+
+            if (config.blockOnUsageLimit) {
+                val usedByPkg = db.getAllTodayUsageMs()
+                for (rule in db.getAllPerAppRules()) {
+                    if (rule.dailyTimerMinutes > 0 &&
+                        (usedByPkg[rule.packageName] ?: 0L) >= rule.dailyTimerMinutes * 60_000L
+                    ) {
+                        resolved.add(rule.packageName)
+                    }
+                }
+                for (group in config.groups) {
+                    if (group.enabled && group.dailyLimitMinutes > 0) {
+                        val sumMs = group.packages.sumOf { usedByPkg[it] ?: 0L }
+                        if (sumMs >= group.dailyLimitMinutes * 60_000L) {
+                            resolved.addAll(group.packages)
+                        }
+                    }
+                }
+                resolved.remove(context.packageName)
+                resolved.removeAll(whitelist)
+                resolved.removeAll(VpnRuleResolver.SYSTEM_ESSENTIAL_PACKAGES)
+            }
+            return resolved
         }
 
         fun sync(context: Context) {
@@ -553,6 +604,52 @@ class BlackholeVpnService : VpnService() {
 
         fun openVpnSettingsIntent(): Intent = Intent(Settings.ACTION_VPN_SETTINGS).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
+    private fun scheduleNextGroupTransition(db: EngineDatabaseHelper) {
+        val cfg = db.getVpnRuleConfig()
+        val schedules = cfg.groups.filter { it.enabled && it.scheduleEnabled && it.packages.isNotEmpty() }
+        if (schedules.isEmpty()) return
+        val cal = Calendar.getInstance()
+        val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        val nowSec = cal.get(Calendar.SECOND)
+        var minDelayMinutes = Int.MAX_VALUE
+        for (g in schedules) {
+            for (target in listOf(g.startMinute, g.endMinute)) {
+                val delta = ((target - nowMin) % 1440 + 1440) % 1440
+                val adj = if (delta == 0) 1440 else delta
+                if (adj < minDelayMinutes) minDelayMinutes = adj
+            }
+        }
+        if (minDelayMinutes == Int.MAX_VALUE) return
+        val delayMs = (minDelayMinutes * 60_000L - nowSec * 1_000L).coerceAtLeast(1_000L)
+        val am = getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        val intent = Intent(this, BlackholeVpnService::class.java).apply { action = ACTION_START }
+        val pi = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            PendingIntent.getForegroundService(
+                this,
+                4201,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        } else {
+            PendingIntent.getService(
+                this,
+                4201,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+        val triggerAt = SystemClock.elapsedRealtime() + delayMs
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi)
+            } else {
+                am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi)
+            }
+        } catch (_: SecurityException) {
+            am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pi)
         }
     }
 }

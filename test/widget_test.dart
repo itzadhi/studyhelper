@@ -405,16 +405,7 @@ class _FakeHostApi extends StudyHelperHostApi {
   @override
   Future<void> openVpnSettings() async {}
 
-  bool invisibleWindow = false;
   String? openedUrl;
-
-  @override
-  Future<bool> getInvisibleWindow() async => invisibleWindow;
-
-  @override
-  Future<void> setInvisibleWindow(bool enabled) async {
-    invisibleWindow = enabled;
-  }
 
   @override
   Future<void> openExternalUrl(String url) async {

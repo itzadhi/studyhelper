@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/core/utils/time_format.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
 import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
@@ -309,7 +310,7 @@ class _InvincibleWindowScreenState
     int currentMin,
     bool enabled,
   ) async {
-    final chosen = await showTimePicker(
+    final chosen = await showTimePicker12h(
       context: context,
       initialTime: TimeOfDay(hour: currentMin ~/ 60, minute: currentMin % 60),
     );
@@ -324,8 +325,8 @@ class _InvincibleWindowScreenState
         content: Text(
           ok
               ? (enabled
-                    ? 'New window (${chosen.format(context)}) applies after 24h.'
-                    : 'Window time set to ${chosen.format(context)}.')
+                    ? 'New window (${formatTimeOfDay12h(chosen)}) applies after 24h.'
+                    : 'Window time set to ${formatTimeOfDay12h(chosen)}.')
               : 'Locked outside Invincible Window.',
         ),
       ),

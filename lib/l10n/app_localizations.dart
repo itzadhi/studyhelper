@@ -305,12 +305,6 @@ abstract class AppLocalizations {
   /// **'Local Backup & Restore'**
   String get backupLabel;
 
-  /// No description provided for @invisibleWindowTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Invisible Window'**
-  String get invisibleWindowTitle;
-
   /// No description provided for @oemBatteryTitle.
   ///
   /// In en, this message translates to:

@@ -155,7 +155,11 @@ class _ReleaseSectionsList extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SafeMarkdownText(text: item.text),
+                  SafeMarkdownText(
+                    text: item.localizedText(
+                      Localizations.localeOf(context).languageCode,
+                    ),
+                  ),
                   if (item.scope != null || item.refs.isNotEmpty) ...[
                     const SizedBox(height: 4),
                     Wrap(

@@ -729,7 +729,7 @@ class _WeekMapCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-            for (final day in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
+            for (var dayIdx = 0; dayIdx < 7; dayIdx++)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(
@@ -737,7 +737,7 @@ class _WeekMapCard extends StatelessWidget {
                     SizedBox(
                       width: 20,
                       child: Text(
-                        day,
+                        const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][dayIdx],
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
@@ -747,7 +747,9 @@ class _WeekMapCard extends StatelessWidget {
                         height: 10,
                         child: CustomPaint(
                           painter: _DayBarPainter(
-                            groups: enabled,
+                            groups: enabled
+                                .where((g) => (g.daysMask & (1 << dayIdx)) != 0)
+                                .toList(),
                             trackColor: colors.bgSurfaceAlt,
                             barColor: colors.accentLavender,
                           ),
@@ -889,7 +891,7 @@ class _GroupDoodleCard extends StatelessWidget {
                   Row(
                     children: [
                       UsageRing(
-                        progress: group.dailyLimitMinutes > 0 ? 0.35 : 0.0,
+                        progress: group.enabled ? 1.0 : 0.0,
                         size: 38,
                         strokeWidth: 4,
                         color: colors.accentLavender,
@@ -909,9 +911,15 @@ class _GroupDoodleCard extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpacing.sm),
                       ],
+                      if (isEditable)
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          tooltip: 'Delete group',
+                          onPressed: onDelete,
+                        ),
                       Switch(
                         value: group.enabled,
-                        onChanged: group.enabled ? null : onToggle,
+                        onChanged: isEditable ? onToggle : null,
                       ),
                     ],
                   ),
@@ -943,7 +951,8 @@ class _GroupDoodleCard extends StatelessWidget {
                                   ? '${RestrictionGroupsScreen._fmtMin(group.startMinute)} – ${RestrictionGroupsScreen._fmtMin(group.endMinute)}'
                                   : 'Always active'),
                       ),
-                      const TimerChip(label: 'Cuts internet'),
+                      if (group.cutInternet)
+                        const TimerChip(label: 'Cuts internet'),
                     ],
                   ),
                 ],

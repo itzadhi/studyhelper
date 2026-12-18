@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/core/utils/time_format.dart';
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 
 class VpnDiagnosticsScreen extends ConsumerWidget {
@@ -41,8 +42,9 @@ class VpnDiagnosticsScreen extends ConsumerWidget {
               'Last Sync Time',
               d.lastSyncEpochMs == 0
                   ? 'Never'
-                  : DateTime.fromMillisecondsSinceEpoch(d.lastSyncEpochMs)
-                        .toIso8601String(),
+                  : formatDateTime12h(
+                      DateTime.fromMillisecondsSinceEpoch(d.lastSyncEpochMs),
+                    ),
             ),
             (
               'Last Exception',

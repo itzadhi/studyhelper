@@ -306,10 +306,20 @@ class _ReleaseCard extends ConsumerWidget {
                 ),
               ],
             ),
-            if (release.title != null && release.title!.isNotEmpty) ...[
+            if (release.localizedTitle(
+                      Localizations.localeOf(context).languageCode,
+                    ) !=
+                    null &&
+                release
+                    .localizedTitle(
+                      Localizations.localeOf(context).languageCode,
+                    )!
+                    .isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
               Text(
-                release.title!,
+                release.localizedTitle(
+                  Localizations.localeOf(context).languageCode,
+                )!,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ],
@@ -341,7 +351,11 @@ class _ReleaseCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SafeMarkdownText(text: item.text),
+                      SafeMarkdownText(
+                        text: item.localizedText(
+                          Localizations.localeOf(context).languageCode,
+                        ),
+                      ),
                       if (item.scope != null) ...[
                         const SizedBox(height: 4),
                         TimerChip(label: item.scope!),

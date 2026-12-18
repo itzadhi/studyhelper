@@ -521,17 +521,6 @@ class StudyHelperHostApiImpl(
         startActivitySafely(BlackholeVpnService.openVpnSettingsIntent())
     }
 
-    override fun getInvisibleWindow(): Boolean {
-        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getBoolean(MainActivity.KEY_INVISIBLE_WINDOW, false)
-    }
-
-    override fun setInvisibleWindow(enabled: Boolean) {
-        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putBoolean(MainActivity.KEY_INVISIBLE_WINDOW, enabled).apply()
-        (activity as? MainActivity)?.applyInvisibleWindow(enabled)
-    }
-
     override fun openExternalUrl(url: String) {
         val trimmed = url.trim()
         if (!trimmed.startsWith("https://")) return

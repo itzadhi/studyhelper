@@ -12,11 +12,22 @@ enum ChangelogCategory {
 }
 
 class ChangelogItem {
-  const ChangelogItem({required this.text, this.scope, this.refs = const []});
+  const ChangelogItem({
+    required this.text,
+    this.textTa,
+    this.scope,
+    this.refs = const [],
+  });
 
   final String text;
+  final String? textTa;
   final String? scope;
   final List<String> refs;
+
+  String localizedText(String langCode) =>
+      (langCode == 'ta' && textTa != null && textTa!.isNotEmpty)
+      ? textTa!
+      : text;
 }
 
 class ChangelogSection {
@@ -32,7 +43,9 @@ class ChangelogRelease {
     required this.versionCode,
     required this.date,
     this.title,
+    this.titleTa,
     this.highlights = const [],
+    this.highlightsTa = const [],
     required this.sections,
     this.compareUrl,
     this.releaseUrl,
@@ -42,10 +55,20 @@ class ChangelogRelease {
   final int versionCode;
   final String date;
   final String? title;
+  final String? titleTa;
   final List<String> highlights;
+  final List<String> highlightsTa;
   final List<ChangelogSection> sections;
   final String? compareUrl;
   final String? releaseUrl;
+
+  String? localizedTitle(String langCode) =>
+      (langCode == 'ta' && titleTa != null && titleTa!.isNotEmpty)
+      ? titleTa
+      : title;
+
+  List<String> localizedHighlights(String langCode) =>
+      (langCode == 'ta' && highlightsTa.isNotEmpty) ? highlightsTa : highlights;
 }
 
 class ChangelogParser {
@@ -89,7 +112,11 @@ class ChangelogParser {
       if (versionCode <= 0) continue;
       final date = (entry['date'] as String? ?? '').trim();
       final title = (entry['title'] as String?)?.trim();
+      final titleTa = (entry['titleTa'] as String?)?.trim();
       final highlights = (entry['highlights'] as List? ?? const [])
+          .whereType<String>()
+          .toList();
+      final highlightsTa = (entry['highlightsTa'] as List? ?? const [])
           .whereType<String>()
           .toList();
       final sections = <ChangelogSection>[];
@@ -105,11 +132,14 @@ class ChangelogParser {
           if (it is! Map<String, dynamic>) continue;
           final text = (it['text'] as String? ?? '').trim();
           if (text.isEmpty) continue;
+          final textTa = (it['textTa'] as String?)?.trim();
           final scope = (it['scope'] as String?)?.trim();
           final refs = (it['refs'] as List? ?? const [])
               .whereType<String>()
               .toList();
-          items.add(ChangelogItem(text: text, scope: scope, refs: refs));
+          items.add(
+            ChangelogItem(text: text, textTa: textTa, scope: scope, refs: refs),
+          );
         }
         if (items.isNotEmpty) {
           sections.add(ChangelogSection(category: cat, items: items));
@@ -121,7 +151,9 @@ class ChangelogParser {
           versionCode: versionCode,
           date: date,
           title: title,
+          titleTa: titleTa,
           highlights: highlights,
+          highlightsTa: highlightsTa,
           sections: sections,
           compareUrl: entry['compareUrl'] as String?,
           releaseUrl: entry['releaseUrl'] as String?,

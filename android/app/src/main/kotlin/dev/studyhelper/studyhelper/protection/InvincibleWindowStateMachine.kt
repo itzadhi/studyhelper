@@ -89,8 +89,10 @@ object InvincibleWindowStateMachine {
 
     fun formatMinute(minuteOfDay: Int): String {
         val clamped = ((minuteOfDay % 1440) + 1440) % 1440
-        val h = clamped / 60
+        val h24 = clamped / 60
         val m = clamped % 60
-        return String.format(Locale.US, "%02d:%02d", h, m)
+        val period = if (h24 >= 12) "PM" else "AM"
+        val h12 = if (h24 % 12 == 0) 12 else h24 % 12
+        return String.format(Locale.US, "%d:%02d %s", h12, m, period)
     }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/core/utils/time_format.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
 
 /// Shows the redesigned Invincible Window configuration bottom sheet.
@@ -16,10 +17,8 @@ Future<void> showInvincibleWindowSheet(BuildContext context, WidgetRef ref) {
   );
 }
 
-String formatMinuteOfDay(BuildContext context, int minuteOfDay) {
-  final clamped = ((minuteOfDay % 1440) + 1440) % 1440;
-  return TimeOfDay(hour: clamped ~/ 60, minute: clamped % 60).format(context);
-}
+String formatMinuteOfDay(BuildContext context, int minuteOfDay) =>
+    formatTime12h(minuteOfDay);
 
 class InvincibleWindowSheet extends ConsumerStatefulWidget {
   const InvincibleWindowSheet({super.key});
@@ -260,10 +259,10 @@ class _InvincibleWindowSheetState extends ConsumerState<InvincibleWindowSheet> {
                     ),
                   ActionChip(
                     avatar: const Icon(Icons.schedule_rounded, size: 16),
-                    label: Text('Custom (${activeTime.format(context)})'),
+                    label: Text('Custom (${formatTimeOfDay12h(activeTime)})'),
                     onPressed: canEdit
                         ? () async {
-                            final chosen = await showTimePicker(
+                            final chosen = await showTimePicker12h(
                               context: context,
                               initialTime: activeTime,
                             );

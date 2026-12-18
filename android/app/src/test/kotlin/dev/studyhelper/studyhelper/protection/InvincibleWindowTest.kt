@@ -33,7 +33,7 @@ class InvincibleWindowTest {
         val before = ZonedDateTime.of(2026, 12, 18, 23, 50, 0, 0, zone).toInstant().toEpochMilli()
         val sBefore = InvincibleWindowStateMachine.evaluate(cfg, before, 1000L, "Asia/Kolkata")
         assertFalse(sBefore.isOpen)
-        assertEquals("23:55", sBefore.opensAtLabel)
+        assertEquals("11:55 PM", sBefore.opensAtLabel)
 
         val insideWrap = ZonedDateTime.of(2026, 12, 19, 0, 2, 30, 0, zone).toInstant().toEpochMilli()
         val sInside = InvincibleWindowStateMachine.evaluate(cfg, insideWrap, 1000L, "Asia/Kolkata")

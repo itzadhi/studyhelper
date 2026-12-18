@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/core/utils/time_format.dart';
 import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
@@ -178,7 +179,7 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
                         timeText: _format12h(_startTime),
                         colors: colors,
                         onTap: () async {
-                          final picked = await showTimePicker(
+                          final picked = await showTimePicker12h(
                             context: context,
                             initialTime: _startTime,
                           );
@@ -195,7 +196,7 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
                         timeText: _format12h(_endTime),
                         colors: colors,
                         onTap: () async {
-                          final picked = await showTimePicker(
+                          final picked = await showTimePicker12h(
                             context: context,
                             initialTime: _endTime,
                           );

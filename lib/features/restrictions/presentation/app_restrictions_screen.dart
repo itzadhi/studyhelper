@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/core/utils/time_format.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
@@ -577,7 +578,7 @@ class AppRestrictionsScreen extends ConsumerWidget {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () async {
-                        final p = await showTimePicker(
+                        final p = await showTimePicker12h(
                           context: ctx,
                           initialTime: TimeOfDay(
                             hour: startMin ~/ 60,
@@ -595,7 +596,7 @@ class AppRestrictionsScreen extends ConsumerWidget {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () async {
-                        final p = await showTimePicker(
+                        final p = await showTimePicker12h(
                           context: ctx,
                           initialTime: TimeOfDay(
                             hour: endMin ~/ 60,
@@ -756,9 +757,5 @@ class AppRestrictionsScreen extends ConsumerWidget {
     );
   }
 
-  String _fmtMin(int m) {
-    final h = (m ~/ 60).toString().padLeft(2, '0');
-    final min = (m % 60).toString().padLeft(2, '0');
-    return '$h:$min';
-  }
+  String _fmtMin(int m) => formatTime12h(m);
 }

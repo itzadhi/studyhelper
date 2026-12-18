@@ -1,7 +1,6 @@
 package dev.studyhelper.studyhelper
 
 import android.app.Activity
-import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -9,7 +8,6 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
-import android.view.WindowManager
 import androidx.core.view.WindowCompat
 import dev.studyhelper.studyhelper.bridge.AppThemeMode
 import dev.studyhelper.studyhelper.bridge.StudyHelperHostApi
@@ -47,22 +45,7 @@ class MainActivity : FlutterActivity() {
             isAppearanceLightNavigationBars = !isDark
         }
 
-        val invisible = prefs.getBoolean(KEY_INVISIBLE_WINDOW, false)
-        applyInvisibleWindow(invisible)
-
         super.onCreate(savedInstanceState)
-    }
-
-    fun applyInvisibleWindow(enabled: Boolean) {
-        if (enabled) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        }
-        val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-        am?.appTasks?.forEach { task ->
-            runCatching { task.setExcludeFromRecents(enabled) }
-        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -115,6 +98,5 @@ class MainActivity : FlutterActivity() {
     companion object {
         const val PREFS_NAME = "studyhelper_prefs"
         const val KEY_THEME_MODE = "theme_mode"
-        const val KEY_INVISIBLE_WINDOW = "invisible_window"
     }
 }

@@ -117,9 +117,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get backupLabel => 'உள்ளூர் காப்பு / மீட்டமைப்பு';
 
   @override
-  String get invisibleWindowTitle => 'மறைக்கப்பட்ட சாளரம்';
-
-  @override
   String get oemBatteryTitle => 'பேட்டரி & தானியங்கி தொடக்கம்';
 
   @override

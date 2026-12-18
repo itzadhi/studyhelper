@@ -22,9 +22,12 @@ class InternetBlockerScreen extends ConsumerStatefulWidget {
       _InternetBlockerScreenState();
 }
 
+enum _AppFilter { all, blocked, monitored }
+
 class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
     with WidgetsBindingObserver {
   String _searchQuery = '';
+  _AppFilter _filter = _AppFilter.all;
 
   @override
   void initState() {
@@ -134,123 +137,184 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
               data: (vpn) {
                 final hardening = hardeningAsync.valueOrNull;
                 final apps = appsAsync.valueOrNull ?? const <AppInfo>[];
+                final monitoredSet = ref
+                    .watch(monitoredAppsProvider)
+                    .map((a) => a.packageName)
+                    .toSet();
                 final filteredApps = apps.where((a) {
+                  final matchesFilter = switch (_filter) {
+                    _AppFilter.all => true,
+                    _AppFilter.blocked =>
+                      vpn.blockedPackages.contains(a.packageName) ||
+                          vpn.activeBlockedPackages.contains(a.packageName),
+                    _AppFilter.monitored => monitoredSet.contains(
+                      a.packageName,
+                    ),
+                  };
+                  if (!matchesFilter) return false;
                   if (_searchQuery.isEmpty) return true;
                   final q = _searchQuery.toLowerCase();
                   return a.appName.toLowerCase().contains(q) ||
                       a.packageName.toLowerCase().contains(q);
                 }).toList();
 
-                return SliverList.list(
-                  children: [
-                    const InvincibleLockBanner(),
-                    _StatusHeroCard(
-                      vpn: vpn,
-                      onPrimaryAction: () async {
-                        final ctrl = ref.read(vpnStateProvider.notifier);
-                        if (!vpn.hasConsent) {
-                          await ctrl.requestConsent();
-                        } else {
-                          final ok = await ctrl.setQuickToggle(
-                            !vpn.quickBlockEnabled,
-                          );
-                          if (!ok && context.mounted) {
-                            _showLockedSnack(context);
-                          }
-                        }
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    if (vpn.sharedUidWarnings.isNotEmpty) ...[
-                      _SharedUidBanner(warnings: vpn.sharedUidWarnings),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    _GroupsEntryCard(
-                      groupCount: vpn.groups.length,
-                      enabledCount: vpn.groups.where((g) => g.enabled).length,
-                      onTap: () => context.push('/groups'),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _HardeningChecklistCard(
-                      hardening: hardening,
-                      onOpenVpnSettings: () =>
-                          ref.read(vpnStateProvider.notifier).openVpnSettings(),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _TriggersCard(
-                      vpn: vpn,
-                      onChanged: (usage, overnight, focus) async {
-                        final ok = await ref
-                            .read(vpnStateProvider.notifier)
-                            .setTriggers(
-                              blockOnUsageLimit: usage,
-                              blockOnOvernight: overnight,
-                              blockOnFocus: focus,
-                            );
-                        if (!ok && context.mounted) _showLockedSnack(context);
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    Text(
-                      'Per-App Internet Block',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'Only chosen apps route through the local blackhole VPN. '
-                      'No traffic ever leaves your phone.',
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: colors.textSecondary),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    TextField(
-                      onChanged: (v) => setState(() => _searchQuery = v.trim()),
-                      decoration: const InputDecoration(
-                        hintText: 'Search apps...',
-                        prefixIcon: Icon(Icons.search_rounded),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Material(
-                      color: colors.bgSurface,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadii.card),
-                        side: BorderSide(color: colors.borderSubtle),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.sm,
+                return SliverMainAxisGroup(
+                  slivers: [
+                    SliverList.list(
+                      children: [
+                        const InvincibleLockBanner(),
+                        _StatusHeroCard(
+                          vpn: vpn,
+                          onPrimaryAction: () async {
+                            final ctrl = ref.read(vpnStateProvider.notifier);
+                            if (!vpn.hasConsent) {
+                              await ctrl.requestConsent();
+                            } else {
+                              final ok = await ctrl.setQuickToggle(
+                                !vpn.quickBlockEnabled,
+                              );
+                              if (!ok && context.mounted) {
+                                _showLockedSnack(context);
+                              }
+                            }
+                          },
                         ),
-                        child: Column(
+                        const SizedBox(height: AppSpacing.md),
+                        if (vpn.sharedUidWarnings.isNotEmpty) ...[
+                          _SharedUidBanner(warnings: vpn.sharedUidWarnings),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                        _GroupsEntryCard(
+                          groupCount: vpn.groups.length,
+                          enabledCount: vpn.groups
+                              .where((g) => g.enabled)
+                              .length,
+                          onTap: () => context.push('/groups'),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        _HardeningChecklistCard(
+                          hardening: hardening,
+                          onOpenVpnSettings: () => ref
+                              .read(vpnStateProvider.notifier)
+                              .openVpnSettings(),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        _TriggersCard(
+                          vpn: vpn,
+                          onChanged: (usage, overnight, focus) async {
+                            final ok = await ref
+                                .read(vpnStateProvider.notifier)
+                                .setTriggers(
+                                  blockOnUsageLimit: usage,
+                                  blockOnOvernight: overnight,
+                                  blockOnFocus: focus,
+                                );
+                            if (!ok && context.mounted) {
+                              _showLockedSnack(context);
+                            }
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.xl),
+                        Text(
+                          'Per-App Internet Block',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'Only chosen apps route through the local blackhole VPN. '
+                          'No traffic ever leaves your phone.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.textSecondary),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        TextField(
+                          onChanged: (v) =>
+                              setState(() => _searchQuery = v.trim()),
+                          decoration: const InputDecoration(
+                            hintText: 'Search apps...',
+                            prefixIcon: Icon(Icons.search_rounded),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Wrap(
+                          spacing: AppSpacing.sm,
                           children: [
-                            for (var i = 0; i < filteredApps.length; i++) ...[
-                              _AppInternetTile(
-                                app: filteredApps[i],
-                                blocked: vpn.blockedPackages.contains(
-                                  filteredApps[i].packageName,
-                                ),
-                                activeNow: vpn.activeBlockedPackages.contains(
-                                  filteredApps[i].packageName,
-                                ),
-                                onToggle: (val) async {
-                                  final ok = await ref
-                                      .read(vpnStateProvider.notifier)
-                                      .toggleApp(
-                                        filteredApps[i].packageName,
-                                        val,
-                                      );
-                                  if (!ok && context.mounted) {
-                                    _showLockedSnack(context);
-                                  }
-                                },
+                            ChoiceChip(
+                              label: Text('All (${apps.length})'),
+                              selected: _filter == _AppFilter.all,
+                              onSelected: (_) =>
+                                  setState(() => _filter = _AppFilter.all),
+                            ),
+                            ChoiceChip(
+                              label: Text(
+                                'Blocked (${vpn.blockedPackages.length})',
                               ),
-                              if (i < filteredApps.length - 1)
-                                Divider(height: 1, color: colors.borderSubtle),
-                            ],
+                              selected: _filter == _AppFilter.blocked,
+                              onSelected: (_) =>
+                                  setState(() => _filter = _AppFilter.blocked),
+                            ),
+                            ChoiceChip(
+                              label: Text('Monitored (${monitoredSet.length})'),
+                              selected: _filter == _AppFilter.monitored,
+                              onSelected: (_) => setState(
+                                () => _filter = _AppFilter.monitored,
+                              ),
+                            ),
                           ],
                         ),
-                      ),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                    ),
+                    SliverList.builder(
+                      itemCount: filteredApps.length,
+                      itemBuilder: (context, i) {
+                        final app = filteredApps[i];
+                        final isFirst = i == 0;
+                        final isLast = i == filteredApps.length - 1;
+                        return DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: colors.bgSurface,
+                            border: Border(
+                              left: BorderSide(color: colors.borderSubtle),
+                              right: BorderSide(color: colors.borderSubtle),
+                              top: isFirst
+                                  ? BorderSide(color: colors.borderSubtle)
+                                  : BorderSide.none,
+                              bottom: BorderSide(color: colors.borderSubtle),
+                            ),
+                            borderRadius: BorderRadius.vertical(
+                              top: isFirst
+                                  ? const Radius.circular(AppRadii.card)
+                                  : Radius.zero,
+                              bottom: isLast
+                                  ? const Radius.circular(AppRadii.card)
+                                  : Radius.zero,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                            ),
+                            child: _AppInternetTile(
+                              app: app,
+                              blocked: vpn.blockedPackages.contains(
+                                app.packageName,
+                              ),
+                              activeNow: vpn.activeBlockedPackages.contains(
+                                app.packageName,
+                              ),
+                              onToggle: (val) async {
+                                final ok = await ref
+                                    .read(vpnStateProvider.notifier)
+                                    .toggleApp(app.packageName, val);
+                                if (!ok && context.mounted) {
+                                  _showLockedSnack(context);
+                                }
+                              },
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 );

@@ -117,9 +117,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupLabel => 'Local Backup & Restore';
 
   @override
-  String get invisibleWindowTitle => 'Invisible Window';
-
-  @override
   String get oemBatteryTitle => 'OEM Battery & Autostart';
 
   @override

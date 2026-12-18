@@ -23,7 +23,9 @@ import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import dev.studyhelper.studyhelper.R
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.l10n.LocaleHelper
 
 /**
  * Instant WindowManager overlay (`TYPE_APPLICATION_OVERLAY`) that renders over
@@ -68,12 +70,23 @@ class BlockOverlayManager(
             if (!canDraw()) return@post
             persistOverlay = persistUntilDismiss
 
+            val lctx = LocaleHelper.localizedContext(context)
             val bgHex = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "#D6060608" else "#F5060608"
             val root = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 setBackgroundColor(Color.parseColor(bgHex))
                 setPadding(72, 84, 72, 84)
+                isFocusableInTouchMode = true
+                setOnKeyListener { _, keyCode, keyEvent ->
+                    if (keyCode == KeyEvent.KEYCODE_BACK && keyEvent.action == KeyEvent.ACTION_UP) {
+                        pauseBackgroundMedia()
+                        onGoHome()
+                        true
+                    } else {
+                        false
+                    }
+                }
             }
 
             val doodle = _BlockDoodleView(context).apply {
@@ -92,7 +105,7 @@ class BlockOverlayManager(
             }
 
             val title = TextView(context).apply {
-                text = "Take a Breath"
+                text = lctx.getString(R.string.block_take_a_breath)
                 textSize = 32f
                 setTextColor(Color.parseColor("#F2EAE4"))
                 typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
@@ -110,7 +123,11 @@ class BlockOverlayManager(
 
             val timer = TextView(context).apply {
                 text = if (persistUntilDismiss) {
-                    if (badgeLabel.contains("PROTECTION")) "Protected" else "Blocked"
+                    if (badgeLabel.contains("PROTECTION")) {
+                        lctx.getString(R.string.block_badge_protected)
+                    } else {
+                        lctx.getString(R.string.block_badge_blocked)
+                    }
                 } else {
                     "00:00"
                 }
@@ -139,7 +156,7 @@ class BlockOverlayManager(
             quoteView = quote
 
             val breathPrompt = TextView(context).apply {
-                text = "Inhale 4s  •  Hold 4s  •  Exhale 6s"
+                text = lctx.getString(R.string.block_breathe_prompt)
                 textSize = 14f
                 setTextColor(Color.parseColor("#8FCBE6"))
                 gravity = Gravity.CENTER
@@ -151,7 +168,7 @@ class BlockOverlayManager(
                 cornerRadius = 999f
             }
             val homeButton = Button(context).apply {
-                text = "Return Home"
+                text = lctx.getString(R.string.block_return_home)
                 textSize = 16f
                 isAllCaps = false
                 setTextColor(Color.parseColor("#1A1220"))
@@ -159,10 +176,8 @@ class BlockOverlayManager(
                 setPadding(72, 32, 72, 32)
                 setOnClickListener {
                     pauseBackgroundMedia()
-                    handler.postDelayed({
-                        dismiss()
-                        onGoHome()
-                    }, 160L)
+                    onGoHome()
+                    handler.postDelayed({ dismiss() }, 280L)
                 }
             }
 
@@ -207,6 +222,7 @@ class BlockOverlayManager(
             try {
                 pauseBackgroundMedia()
                 windowManager.addView(root, params)
+                root.requestFocus()
                 overlayView = root
                 handler.removeCallbacks(tickRunnable)
                 handler.post(tickRunnable)

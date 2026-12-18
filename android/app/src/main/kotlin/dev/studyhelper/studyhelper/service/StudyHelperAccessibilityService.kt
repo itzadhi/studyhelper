@@ -15,8 +15,10 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
+import dev.studyhelper.studyhelper.R
 import dev.studyhelper.studyhelper.apps.WhitelistManager
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.l10n.LocaleHelper
 import dev.studyhelper.studyhelper.protection.NsfwBlocker
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.protection.SettingsGuard
@@ -216,7 +218,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         if (event == null) return
         val eventType = event.eventType
         if (eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
-            checkActiveResumedForPipOrSplitScreen()
+            handler.postDelayed({ checkActiveResumedForPipOrSplitScreen() }, 220L)
             return
         }
         if (eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
@@ -254,15 +256,19 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         if (protection.guardsActive()) {
             val eventTexts = event.text.map { it.toString() }
             val cls = event.className?.toString()
-            if (settingsGuard.shouldBlock(pkg, cls, eventTexts)) {
+            val shouldGuard = settingsGuard.shouldBlock(pkg, cls, eventTexts) ||
+                (BlackholeVpnService.isServiceRunning &&
+                    settingsGuard.shouldBlockVpnSettings(pkg, cls, eventTexts))
+            if (shouldGuard) {
                 if (now - lastGuardTriggerElapsedMs > GUARD_RATE_LIMIT_MS) {
                     lastGuardTriggerElapsedMs = now
-                    protectionRepo.appendLog("tamper", "Blocked settings/uninstall access ($pkg).")
+                    protectionRepo.appendLog("tamper", "Blocked settings/VPN/uninstall access ($pkg).")
                     performGlobalAction(GLOBAL_ACTION_HOME)
                     if (overlayManager.canDraw()) {
+                        val lctx = LocaleHelper.localizedContext(this)
                         overlayManager.show(
-                            badgeLabel = "PROTECTION ACTIVE",
-                            subtitle = "StudyHelper is protected. To turn it off, file a 30-day request in the app.",
+                            badgeLabel = lctx.getString(R.string.guard_protection_badge),
+                            subtitle = lctx.getString(R.string.guard_protection_subtitle),
                             persistUntilDismiss = true,
                         )
                     }

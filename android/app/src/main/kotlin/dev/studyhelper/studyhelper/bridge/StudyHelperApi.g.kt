@@ -1383,8 +1383,6 @@ interface StudyHelperHostApi {
   fun getVpnDiagnostics(): VpnDiagnostics
   fun requestVpnConsent()
   fun openVpnSettings()
-  fun getInvisibleWindow(): Boolean
-  fun setInvisibleWindow(enabled: Boolean)
   fun openExternalUrl(url: String)
   fun getInvincibleWindowState(): InvincibleWindowState
   fun enableInvincibleMode(startMinute: Long, timezoneId: String, phrase: String): Boolean
@@ -2126,39 +2124,6 @@ interface StudyHelperHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               api.openVpnSettings()
-              listOf(null)
-            } catch (exception: Throwable) {
-              StudyHelperApiPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getInvisibleWindow$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { _, reply ->
-            val wrapped: List<Any?> = try {
-              listOf(api.getInvisibleWindow())
-            } catch (exception: Throwable) {
-              StudyHelperApiPigeonUtils.wrapError(exception)
-            }
-            reply.reply(wrapped)
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setInvisibleWindow$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val enabledArg = args[0] as Boolean
-            val wrapped: List<Any?> = try {
-              api.setInvisibleWindow(enabledArg)
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)

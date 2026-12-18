@@ -22,7 +22,9 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import dev.studyhelper.studyhelper.MainActivity
+import dev.studyhelper.studyhelper.R
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.l10n.LocaleHelper
 import dev.studyhelper.studyhelper.protection.EngineHealthWorker
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.protection.ProtectionStatus
@@ -63,14 +65,15 @@ class EngineForegroundService : Service() {
             return START_NOT_STICKY
         }
 
+        val lctx = LocaleHelper.localizedContext(this)
         val text = when {
-            focus.isActive() -> "Focus Session active (${focus.durationMinutes}m)"
-            overnight.isCurrentlyBlocking() -> "Overnight Block active (${overnight.nightStreak} Night Streak)"
-            protection.status == ProtectionStatus.REQUESTED -> "Protection active (30-day cooling-off)"
-            protection.status == ProtectionStatus.PROTECTED -> "Protection Mode active"
-            antiDoom.enabled -> "Anti-Doom active (${antiDoom.usageMinutes}m → ${antiDoom.blockMinutes}m)"
-            vpnActive -> "Internet Blocker active"
-            else -> "Overnight Block scheduled (${overnight.nightStreak} Night Streak)"
+            focus.isActive() -> lctx.getString(R.string.notif_focus_active, focus.durationMinutes)
+            overnight.isCurrentlyBlocking() -> lctx.getString(R.string.notif_overnight_active, overnight.nightStreak)
+            protection.status == ProtectionStatus.REQUESTED -> lctx.getString(R.string.notif_protection_active)
+            protection.status == ProtectionStatus.PROTECTED -> lctx.getString(R.string.notif_protection_active)
+            antiDoom.enabled -> lctx.getString(R.string.notif_anti_doom_active, antiDoom.usageMinutes, antiDoom.blockMinutes)
+            vpnActive -> lctx.getString(R.string.notif_vpn_active, BlackholeVpnService.activeBlockedPackages.size)
+            else -> lctx.getString(R.string.notif_overnight_active, overnight.nightStreak)
         }
 
         val notification = buildNotification(text)

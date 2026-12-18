@@ -6,12 +6,26 @@
     <string name="device_admin_description">கவனப் பூட்டு செயலில் உள்ளபோது தற்செயலாக செயலியை நீக்குவதைத் தடுக்கும் விருப்பத் தேர்வு பாதுகாப்பு.</string>
     <string name="block_return_home">முகப்புக்குச் செல்</string>
     <string name="block_emergency_unlock">அவசர திறப்பு</string>
-    <string name="block_breathe_prompt">மெதுவாக மூச்சு விடுங்கள்... கட்டுப்பாடு உங்கள் கையில்.</string>
+    <string name="block_breathe_prompt">4 விநாடி உள்ளிழு  •  4 விநாடி நிறுத்து  •  6 விநாடி வெளியிடு</string>
+    <string name="block_take_a_breath">மூச்சு விடுங்கள்</string>
+    <string name="block_badge_blocked">தடுக்கப்பட்டது</string>
+    <string name="block_badge_protected">பாதுகாக்கப்பட்டது</string>
+    <string name="block_badge_focus">கவன அமர்வு செயலில்</string>
+    <string name="block_badge_cooldown">ஓய்வு நேரம் செயலில்</string>
+    <string name="block_badge_overnight">இரவு நேரத் தடை</string>
+    <string name="notif_channel_engine_name">StudyHelper கவன இயந்திரம்</string>
+    <string name="notif_channel_engine_desc">கவன வரம்புகள், ஓய்வு நேரங்கள் மற்றும் அமைப்பு காவலை ஆஃப்லைனில் இயக்குகிறது.</string>
+    <string name="notif_channel_tamper_name">பாதுகாப்பு எச்சரிக்கைகள்</string>
+    <string name="notif_channel_tamper_desc">பூட்டு செயலில் உள்ளபோது பாதுகாப்பு அல்லது VPN அணைக்கப்பட்டால் எச்சரிக்கும்.</string>
+    <string name="notif_channel_vpn_name">உள்ளூர் இணையத் தடை</string>
+    <string name="notif_channel_vpn_desc">தேர்ந்தெடுத்த செயலிகளின் இணையத்தை ஆஃப்லைனில் தடுக்கும் உள்ளூர் VPN.</string>
     <string name="notif_focus_active">கவன அமர்வு செயலில் (%1$d நிமி)</string>
     <string name="notif_overnight_active">இரவு நேரத் தடை செயலில் (%1$d இரவு தொடர்ச்சி)</string>
     <string name="notif_protection_active">பாதுகாப்பு முறை செயலில்</string>
     <string name="notif_anti_doom_active">அதிகப் பயன்பாட்டுத் தடை செயலில் (%1$dநி → %2$dநி)</string>
     <string name="notif_vpn_active">இணையத் தடை செயலில் (%1$d செயலிகள்)</string>
+    <string name="notif_tamper_title">StudyHelper பாதுகாப்பு அணைக்கப்பட்டது</string>
+    <string name="notif_tamper_body">StudyHelper அணுகல்தன்மை சேவையை மீண்டும் இயக்கத் தட்டவும்.</string>
     <string name="guard_protection_badge">பாதுகாப்பு செயலில்</string>
     <string name="guard_protection_subtitle">StudyHelper பாதுகாக்கப்பட்டுள்ளது. அணைக்க, செயலியில் 30-நாள் கோரிக்கையைப் பதிவு செய்யவும்.</string>
 </resources>

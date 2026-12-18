@@ -32,22 +32,6 @@ class NsfwBlockController extends AsyncNotifier<bool> {
   }
 }
 
-final invisibleWindowProvider =
-    AsyncNotifierProvider<InvisibleWindowController, bool>(
-      InvisibleWindowController.new,
-    );
-
-class InvisibleWindowController extends AsyncNotifier<bool> {
-  @override
-  Future<bool> build() => ref.read(hostApiProvider).getInvisibleWindow();
-
-  Future<void> toggle() async {
-    final next = !(state.valueOrNull ?? false);
-    await ref.read(hostApiProvider).setInvisibleWindow(next);
-    state = AsyncData(next);
-  }
-}
-
 class SettingsTab extends ConsumerWidget {
   const SettingsTab({super.key});
 
@@ -62,8 +46,6 @@ class SettingsTab extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     final strings = AppStrings(locale);
     final nsfwEnabled = ref.watch(nsfwBlockProvider).valueOrNull ?? true;
-    final invisibleWindow =
-        ref.watch(invisibleWindowProvider).valueOrNull ?? false;
     final vpn = ref.watch(vpnStateProvider).valueOrNull;
     final invincible = ref.watch(invincibleWindowProvider).valueOrNull;
     final versionInfo = ref.watch(appVersionInfoProvider).valueOrNull;
@@ -270,15 +252,6 @@ class SettingsTab extends ConsumerWidget {
                     trailingText: 'JSON',
                     colors: colors,
                     onTap: () => _showBackupDialog(context, ref),
-                  ),
-                  Divider(height: 1, color: colors.borderSubtle),
-                  _SettingsRow(
-                    icon: Icons.visibility_off_outlined,
-                    title: 'Hide from Recents & Screenshots',
-                    trailingText: invisibleWindow ? 'Hidden' : 'Off',
-                    colors: colors,
-                    onTap: () =>
-                        ref.read(invisibleWindowProvider.notifier).toggle(),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(

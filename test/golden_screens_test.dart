@@ -287,12 +287,6 @@ class _GoldenFakeApi extends StudyHelperHostApi {
   Future<void> openVpnSettings() async {}
 
   @override
-  Future<bool> getInvisibleWindow() async => false;
-
-  @override
-  Future<void> setInvisibleWindow(bool enabled) async {}
-
-  @override
   Future<void> openExternalUrl(String url) async {}
 
   @override

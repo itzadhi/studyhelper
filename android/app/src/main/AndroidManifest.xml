@@ -76,6 +76,7 @@
             android:name=".ui.BlockActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:resizeableActivity="false"
             android:launchMode="singleTop"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 

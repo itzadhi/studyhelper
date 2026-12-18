@@ -83,6 +83,30 @@ class SettingsGuard(private val config: GuardMatchersConfig) {
     }
 
     /**
+     * Guards Android's VPN disconnect/forget dialog & VPN settings while our
+     * Blackhole VPN is running and Protection is active, even when the system
+     * dialog omits the app name from top-level accessibility event text.
+     */
+    fun shouldBlockVpnSettings(
+        packageName: String?,
+        className: String?,
+        eventTexts: List<String>,
+    ): Boolean {
+        if (packageName.isNullOrBlank()) return false
+        if (!config.settingsPackages.contains(packageName)) return false
+        val cls = className ?: ""
+        val combined = eventTexts.joinToString(" ")
+        val isVpnClass = cls.contains("VpnDialog", ignoreCase = true) ||
+            cls.contains("AppVpnSettings", ignoreCase = true) ||
+            cls.contains("VpnSettings", ignoreCase = true)
+        val hasVpnAction = combined.contains("Disconnect VPN", ignoreCase = true) ||
+            combined.contains("Forget VPN", ignoreCase = true) ||
+            combined.contains("Always-on VPN", ignoreCase = true) ||
+            combined.contains("Block connections without VPN", ignoreCase = true)
+        return isVpnClass || hasVpnAction
+    }
+
+    /**
      * Guards Developer options, USB/Wireless debugging, and `StudyHelper Link` App Info
      * when Enhanced Protection is active (and `BuildConfig.DEV_MODE` is false).
      */

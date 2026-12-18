@@ -1,44 +1,26 @@
-# StudyHelper Fix Pack & Dark-Theme Polish
+# StudyHelper Update 7B — 12h Time, Complete L10n, Anti-Bypass Hardening & UI Redesign
 
 * **Author:** Adhi
 * **Date:** 2026-12-18
 
 ## Overview
-StudyHelper's core blocking, Invincible Window gating, dark-theme contrast, and GitHub CI workflows had logic and integration gaps across Kotlin and Flutter. This brief records the multi-lens review findings and fixes for: (1) opt-in Invincible Window + one-way policy alignment, (2) per-app/group usage limits + automatic local Blackhole VPN enforcement, (3) pure OLED dark theme + borderless mascot integration without a radial glow halo, and (4) GitHub Actions CI & Release workflow parity.
+A multi-lens audit of StudyHelper identified remaining 24-hour time strings, incomplete Tamil localization across Flutter and native Kotlin services, VPN/overlay bypass vectors, broken Restriction Group toggle/delete/select flows, unvirtualized Internet Blocker lists, outdated Changelog entries, and the unwanted `InvisibleWindow` ("Hide from Recents & Screenshots") setting.
 
 ## Analysis
-1. **Invincible Window & One-Way Policy Gaps:**
-   - `StrictnessPolicy.VpnGroupRule.toFull()` hardcoded `dailyLimitMinutes = 0`, `daysMask = 0b1111111`, and `cutInternet = true`, skipping one-way checks on group limits/days/internet toggles.
-   - `RestrictionGroupsScreen` (`onToggle`) omitted `dailyLimitMinutes`, `daysMask`, and `cutInternet` when toggling a group, resetting group settings and triggering false `LOOSEN` rejections.
-   - `AppRestrictionsScreen._joinGroup` blocked leaving a group even when Invincible Mode was OFF.
-   - `StudyHelperHostApiImpl.undoSessionChange` restored `PerAppRule` without removing `internetBlocked` from `vpn_rules.blockedPackages` or syncing `EngineForegroundService`.
-   - `openVpnEditWindow` (`VpnChangePolicy`) overlapped with `InvincibleWindowStateMachine`.
-2. **Per-App Limit + VPN Enforcement Gaps:**
-   - `BlackholeVpnService.computeCurrentBlockedSet` read only SQLite `used_ms`, diverging from `UsageLimitEngine` (`max(sqlite, UsageEvents) + liveDelta`).
-   - `EngineDatabaseHelper` defaulted `blockOnUsageLimit` to `false`, and `EngineForegroundService.sync` omitted `vpnActive` and active per-app rules when deciding whether to keep the foreground engine alive.
-   - `AppRestrictionsScreen` and `RestrictionGroupsScreen` did not prompt for VPN consent (`requestVpnConsent`) when enabling internet blocks without consent.
-3. **Dark Mode Purity & Mascot Glow:**
-   - `MascotHeader` rendered a 148dp circular `RadialGradient` behind the dragon in dark mode, creating a detached halo over the header gradient.
-   - `AppColors.dark` (`#0D0D0F` / `#1B1B1E`) and `docs/DESIGN.md` needed pure OLED neutral alignment (`#000000` canvas, `#121215` surface, `#1C1C22` alt) and cleaner header tinting.
-4. **GitHub CI & Release Failures:**
-   - `.github/workflows/ci.yml` ran `flutter build apk --release --split-per-abi` without `--flavor offline` and `./gradlew testDebugUnitTest` instead of flavor-qualified `testOfflineDebugUnitTest testGithubDebugUnitTest`.
-   - `restriction_groups_screen.dart` had an unused `_fmtMin` method (`unused_element`) and unformatted Dart files failed `dart format --output=none --set-exit-if-changed`.
-   - `.github/workflows/release.yml` lacked `actions/setup-java@v4` and used swapped APK names (`app-offline-arm64-v8a-release.apk` instead of `app-arm64-v8a-offline-release.apk`).
+1. **12-Hour Format Everywhere:** `InvincibleWindowStateMachine.formatMinute`, `app_restrictions_screen.dart._fmtMin`, OS-dependent `TimeOfDay.format(context)`, and `showTimePicker` without `alwaysUse24HourFormat: false` leaked 24-hour times. A single `formatTime12h` + `showTimePicker12h` utility and updated `InvincibleWindowStateMachine.formatMinute` enforce `h:mm AM/PM` everywhere.
+2. **Complete English/Tamil Localization:** `LocaleHelper.localizedContext` was unused by `BlockOverlayManager`, `BlockActivity`, `EngineForegroundService`, `BlackholeVpnService`, and `StudyHelperAccessibilityService`, and Flutter screens contained hardcoded English literals. Centralizing native strings in `values/` + `values-ta/` and expanding `app_en.arb`/`app_ta.arb` + `AppStrings` fixes both layers.
+3. **VPN & Overlay Hardening:** `SettingsGuard` required `mentionsOurApp` (`"StudyHelper"`) even on Android's `VpnDialog`, allowing Disconnect/Forget bypasses. `BlockOverlayManager` lacked `KEYCODE_BACK` interception and dismissed before `onGoHome()`, creating a reopen race, and `BlockActivity` lacked `resizeableActivity="false"`.
+4. **Restriction Groups, Internet Blocker & Changelog:** `_GroupDoodleCard` disabled `Switch` whenever `group.enabled` was true, omitted the `onDelete` button, hardcoded `progress: 0.35`, and ignored `daysMask` in `_WeekMapCard`. `InternetBlockerScreen` lacked list virtualization and filter chips. `assets/changelog.json` only contained `1.0.0` in English.
+5. **Remove `InvisibleWindow`:** Removed `invisibleWindowProvider`, UI row, ARB keys, Pigeon methods, `StudyHelperHostApiImpl` overrides, and `MainActivity.applyInvisibleWindow`.
 
 ## Goals vs. Non-Goals
-* **In-Scope Goals:**
-  - Single opt-in Invincible Window gate (OFF = free editing/loosening; ON = read-only outside window, one-way tightening inside window).
-  - Unified `UsageLimitEngine` + `BlackholeVpnService` usage calculation, `blockOnUsageLimit` enabled by default for per-app/group limits, and VPN consent prompt from Restrictions/Groups.
-  - Pure `#000000` OLED dark canvas, `#121215` surfaces, and zero radial glow halo in `MascotHeader`.
-  - All `.github/workflows/ci.yml` and `release.yml` checks passing locally and in GitHub Actions.
-* **Out-of-Scope Non-Goals:**
-  - Adding `INTERNET` permission to the `offline` build.
-  - Defending against `adb`, root, safe mode, or factory reset (`docs/THREAT_MODEL.md`).
+* **In-Scope Goals:** Consistent 12h AM/PM time, complete `en`/`ta` localization, hardened VPN Settings Guard + anti-bypass overlay, working Restriction Group toggle/delete/select + redesigned cards, virtualized Internet Blocker with filters, localized Changelog, and removal of `InvisibleWindow`.
+* **Out-of-Scope Non-Goals:** Changing `offline` APK's zero-`INTERNET` guarantee or claiming defense against `adb`/root/safe-mode (`docs/THREAT_MODEL.md`).
 
 ## Alternatives Weighed
-* **Per-App Limit -> VPN Block:** Keep behind `blockOnUsageLimit = false` vs. default `true` and prompt VPN consent on save. Chosen: default `true` and prompt consent on save so per-app internet blocking works out-of-the-box.
-* **Dark Mode Canvas:** `#08080A` near-black vs. `#000000` pure OLED black with `#121215` surfaces. Chosen: `#000000` canvas + `#121215` surface for clean contrast once the mascot halo is removed.
-* **Edit Window Gate:** Keep both `VpnChangePolicy` and `InvincibleWindowStateMachine` vs. deprecate `openVpnEditWindow` in favor of `InvincibleWindowStateMachine`. Chosen: single `InvincibleWindowStateMachine` gate.
+* **12h Time:** OS-dependent `DateFormat.jm` vs forced `formatTime12h` + `alwaysUse24HourFormat: false` (chosen: prevents 24h OS leaks).
+* **Native L10n:** Passing strings over Pigeon vs `values-ta/strings.xml` + `LocaleHelper.localizedContext` (chosen: works in boot/background services before Flutter starts).
+* **Overlay Hardening:** `BlockActivity` only vs hardened `BlockOverlayManager` + `resizeableActivity="false"` + post-Home re-check (chosen: stops Recents/Back/Split-screen races).
 
 ## Key Decisions & Staging for Next Steps
-* Fix `StrictnessPolicy.toFull()`, `undoSessionChange`, `EngineForegroundService.sync`, `BlackholeVpnService` usage reconciliation, `AppRestrictionsScreen`, `RestrictionGroupsScreen`, `MascotHeader`, `AppColors.dark`, `ci.yml`, and `release.yml` immediately.
+* Implement `time_format.dart`, remove `InvisibleWindow` and regenerate Pigeon, wire `LocaleHelper` across all Kotlin services, harden `SettingsGuard` + `BlockOverlayManager`, redesign `RestrictionGroupsScreen` / `InternetBlockerScreen` / `ChangelogScreen`, and verify all CI checks + device install.

@@ -90,7 +90,11 @@
         <service
             android:name=".vpn.BlackholeVpnService"
             android:exported="false"
+            android:foregroundServiceType="specialUse"
             android:permission="android.permission.BIND_VPN_SERVICE">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="On-device local blackhole VPN for per-app internet blocking" />
             <intent-filter>
                 <action android:name="android.net.VpnService" />
             </intent-filter>

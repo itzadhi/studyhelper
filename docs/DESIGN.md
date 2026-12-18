@@ -2,7 +2,7 @@
 
 ## Aesthetic Direction
 - **Layout & Structure:** Reference-matched rounded cards (`28dp`), `32dp` header bottom radius, flat pastel cards in Light mode, floating capsule bottom nav (`PillNav`), and mixed-weight geometric headings.
-- **Dark Theme (Default — Obsidian Slate-Mist):** Deep obsidian (`#07090B`) canvas with a dithered top-center slate-mist radial spotlight (`#242B33` -> `#12161B` -> `#07090B`) in `_DarkGlassBackdrop`, `#101318` opaque card surfaces, `#191E26` surface-high, `#F3F3F7` primary text, `#A4A6B3` secondary text, `#26FFFFFF` subtle border, deep tinted cards (`#1F1933` lavender, `#112330` sky, `#2C171E` pink, `#181D36` periwinkle), `#957BFF` indigo primary accent, `#3DD6F5` cyan, `#FF7A59` ember, `#4BE3A3` mint.
+- **Dark Theme (Default — Pure Dark Black):** Pure OLED black (`#000000`) canvas with zero background glassmorphism/blur, `#101318` opaque card surfaces, `#191E26` surface-high, `#F3F3F7` primary text, `#A4A6B3` secondary text, `#26FFFFFF` subtle border, deep tinted cards (`#1F1933` lavender, `#112330` sky, `#2C171E` pink, `#181D36` periwinkle), `#957BFF` indigo primary accent, `#3DD6F5` cyan, `#FF7A59` ember, `#4BE3A3` mint.
 - **Light Theme (Pastel Calm):** `#EFEFF4` canvas, `#FFFFFF` surface, `#1A1220` ink, flat pastel cards (`#D5B9F2` lavender, `#9ED1EA` sky, `#FFC1D1` pink, `#BFC6F2` periwinkle).
 - **Theme Persistence:** System / Light / Dark persisted via Android `SharedPreferences` and applied in `MainActivity.onCreate` before the first Flutter frame to prevent cold-start flashes.
 

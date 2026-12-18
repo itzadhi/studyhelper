@@ -107,9 +107,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color navInactiveBg;
   final Color navInactiveFg;
 
-  /// Deep obsidian + slate-mist dark theme: #07090B canvas, #101318 surfaces, #957BFF indigo, #3DD6F5 cyan.
+  /// Pure OLED dark black theme: #000000 canvas, #101318 surfaces, #957BFF indigo, #3DD6F5 cyan.
   static const dark = AppColors(
-    bgCanvas: Color(0xFF07090B),
+    bgCanvas: Color(0xFF000000),
     bgSurface: Color(0xFF101318),
     bgSurfaceAlt: Color(0xFF191E26),
     textPrimary: Color(0xFFF3F3F7),
@@ -272,13 +272,13 @@ abstract final class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      scaffoldBackgroundColor: isDark ? Colors.transparent : colors.bgCanvas,
+      scaffoldBackgroundColor: colors.bgCanvas,
       colorScheme: colorScheme,
       splashColor: colors.accentLavender.withValues(alpha: 0.14),
       highlightColor: colors.accentLavender.withValues(alpha: 0.08),
       dividerColor: colors.borderSubtle,
       appBarTheme: AppBarTheme(
-        backgroundColor: isDark ? Colors.transparent : colors.bgCanvas,
+        backgroundColor: colors.bgCanvas,
         foregroundColor: colors.textPrimary,
         surfaceTintColor: Colors.transparent,
         systemOverlayStyle: isDark

@@ -46,62 +46,6 @@ class StudyHelperApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
       routerConfig: router,
-      builder: (context, child) {
-        if (!isDark) return child ?? const SizedBox.shrink();
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            const RepaintBoundary(child: _DarkGlassBackdrop()),
-            ?child,
-          ],
-        );
-      },
     );
   }
-}
-
-/// Cached obsidian + top slate-mist radial spotlight behind dark-mode routes.
-class _DarkGlassBackdrop extends StatelessWidget {
-  const _DarkGlassBackdrop();
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _ObsidianSpotlightPainter(baseColor: AppColors.dark.bgCanvas),
-      child: const SizedBox.expand(),
-    );
-  }
-}
-
-class _ObsidianSpotlightPainter extends CustomPainter {
-  const _ObsidianSpotlightPainter({required this.baseColor});
-
-  final Color baseColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = baseColor);
-
-    final center = Offset(size.width * 0.5, size.height * 0.14);
-    final radius = size.longestSide * 0.68;
-    final spotlight = RadialGradient(
-      colors: [
-        const Color(0xFF242B33),
-        const Color(0xFF12161B),
-        baseColor.withValues(alpha: 0.0),
-      ],
-      stops: const [0.0, 0.48, 1.0],
-    );
-    final paint = Paint()
-      ..isAntiAlias = true
-      ..shader = spotlight.createShader(
-        Rect.fromCircle(center: center, radius: radius),
-      );
-    canvas.drawRect(rect, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ObsidianSpotlightPainter oldDelegate) =>
-      oldDelegate.baseColor != baseColor;
 }

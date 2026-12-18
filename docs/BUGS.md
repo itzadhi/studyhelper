@@ -27,3 +27,8 @@
   2. `selfStopping` was never reset to `false` in `onStartCommand`.
   3. No `killBackgroundProcesses` was called for newly blocked packages, and no `AlarmManager` transition was scheduled for group schedule end times.
 - **Fix:** Establish the new TUN interface and start the new reader thread before closing the old TUN, reset `selfStopping = false` on start, call `killBackgroundProcesses` on newly blocked packages, schedule exact group transition alarms, and include exceeded per-app/group daily limits in `computeCurrentBlockedSet`.
+
+## 5. Tamil Translation Not Applied Across Material Widgets, Native Engine, or Font Shaping — FIXED
+- **Symptom:** Switching language to Tamil left Material pickers/dates, native block overlays/notifications, and many screens in English, and Tamil glyphs lacked a bundled fallback font.
+- **Root Cause:** `MaterialApp.router` in `lib/app/app.dart` had no `locale` / `supportedLocales` / `localizationsDelegates` (`flutter_localizations` + `gen_l10n`), Android had no `res/values-ta/strings.xml` or `locales_config.xml` (`LocaleManager`), and no Tamil font (`NotoSansTamil`) was bundled.
+- **Fix:** Added `flutter_localizations` + `l10n.yaml` + `lib/l10n/app_{en,ta}.arb`, `NotoSansTamil.ttf` (OFL) font fallback, `res/values-ta/strings.xml`, `res/xml/locales_config.xml`, `LocaleHelper.kt`, System/English/தமிழ் picker, and `scripts/check_l10n.dart` CI check.

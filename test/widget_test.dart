@@ -1014,6 +1014,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Language'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('தமிழ் (Tamil)'));
+    await tester.pumpAndSettle();
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 420));
     await tester.pumpAndSettle();

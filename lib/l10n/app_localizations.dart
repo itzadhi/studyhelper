@@ -1,0 +1,389 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ta.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ta'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'StudyHelper'**
+  String get appTitle;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get navStats;
+
+  /// No description provided for @navGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get navGroups;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @dailyCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily check in'**
+  String get dailyCheckIn;
+
+  /// No description provided for @greeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, there'**
+  String get greeting;
+
+  /// No description provided for @goalPromptLine1.
+  ///
+  /// In en, this message translates to:
+  /// **'What is your\n'**
+  String get goalPromptLine1;
+
+  /// No description provided for @goalPromptLine2.
+  ///
+  /// In en, this message translates to:
+  /// **'goal for today?'**
+  String get goalPromptLine2;
+
+  /// No description provided for @chooseGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a goal'**
+  String get chooseGoal;
+
+  /// No description provided for @appMonitoring.
+  ///
+  /// In en, this message translates to:
+  /// **'App Monitoring'**
+  String get appMonitoring;
+
+  /// No description provided for @setAntiDoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Anti-Doom\nScrolling'**
+  String get setAntiDoom;
+
+  /// No description provided for @blockAllApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Block All Apps\nNow'**
+  String get blockAllApps;
+
+  /// No description provided for @overnightBlockCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Overnight Block'**
+  String get overnightBlockCard;
+
+  /// No description provided for @nightStreakLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Night Streak'**
+  String nightStreakLabel(int count);
+
+  /// No description provided for @internetBlockCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet Block'**
+  String get internetBlockCard;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @focusAndEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus & Engine'**
+  String get focusAndEngine;
+
+  /// No description provided for @antiDoomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anti-Doom Scrolling'**
+  String get antiDoomTitle;
+
+  /// No description provided for @monitoredAppsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitored apps'**
+  String get monitoredAppsTitle;
+
+  /// No description provided for @overnightBlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overnight block'**
+  String get overnightBlockTitle;
+
+  /// No description provided for @restrictionGroupsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restriction Groups'**
+  String get restrictionGroupsTitle;
+
+  /// No description provided for @appSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App settings'**
+  String get appSettingsTitle;
+
+  /// No description provided for @protectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'30-Day Protection'**
+  String get protectionTitle;
+
+  /// No description provided for @invincibleWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invincible Window'**
+  String get invincibleWindowTitle;
+
+  /// No description provided for @permissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions & Engine'**
+  String get permissionsTitle;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get languageSystem;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageTamil.
+  ///
+  /// In en, this message translates to:
+  /// **'தமிழ் (Tamil)'**
+  String get languageTamil;
+
+  /// No description provided for @backupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Backup & Restore'**
+  String get backupLabel;
+
+  /// No description provided for @invisibleWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invisible Window'**
+  String get invisibleWindowTitle;
+
+  /// No description provided for @oemBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OEM Battery & Autostart'**
+  String get oemBatteryTitle;
+
+  /// No description provided for @communitySupportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Community & Support'**
+  String get communitySupportTitle;
+
+  /// No description provided for @whatsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s New & Changelog'**
+  String get whatsNewTitle;
+
+  /// No description provided for @blockOverlayReturnHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Home'**
+  String get blockOverlayReturnHome;
+
+  /// No description provided for @blockOverlayEmergency.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Unlock'**
+  String get blockOverlayEmergency;
+
+  /// No description provided for @blockOverlayBreathe.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe in slowly... you are in control.'**
+  String get blockOverlayBreathe;
+
+  /// No description provided for @lockedOutsideWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked outside Invincible Window. Opens at {time}.'**
+  String lockedOutsideWindow(String time);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ta'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ta':
+      return AppLocalizationsTa();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

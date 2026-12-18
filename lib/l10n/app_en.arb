@@ -1,0 +1,56 @@
+{
+  "@@locale": "en",
+  "appTitle": "StudyHelper",
+  "navHome": "Home",
+  "navStats": "Stats",
+  "navGroups": "Groups",
+  "navSettings": "Settings",
+  "dailyCheckIn": "Daily check in",
+  "greeting": "Hi, there",
+  "goalPromptLine1": "What is your\n",
+  "goalPromptLine2": "goal for today?",
+  "chooseGoal": "Choose a goal",
+  "appMonitoring": "App Monitoring",
+  "setAntiDoom": "Set Anti-Doom\nScrolling",
+  "blockAllApps": "Block All Apps\nNow",
+  "overnightBlockCard": "Overnight Block",
+  "nightStreakLabel": "{count} Night Streak",
+  "@nightStreakLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "internetBlockCard": "Internet Block",
+  "settingsTitle": "Settings",
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "focusAndEngine": "Focus & Engine",
+  "antiDoomTitle": "Anti-Doom Scrolling",
+  "monitoredAppsTitle": "Monitored apps",
+  "overnightBlockTitle": "Overnight block",
+  "restrictionGroupsTitle": "Restriction Groups",
+  "appSettingsTitle": "App settings",
+  "protectionTitle": "30-Day Protection",
+  "invincibleWindowTitle": "Invincible Window",
+  "permissionsTitle": "Permissions & Engine",
+  "languageLabel": "Language",
+  "languageSystem": "System default",
+  "languageEnglish": "English",
+  "languageTamil": "தமிழ் (Tamil)",
+  "backupLabel": "Local Backup & Restore",
+  "invisibleWindowTitle": "Invisible Window",
+  "oemBatteryTitle": "OEM Battery & Autostart",
+  "communitySupportTitle": "Community & Support",
+  "whatsNewTitle": "What's New & Changelog",
+  "blockOverlayReturnHome": "Return Home",
+  "blockOverlayEmergency": "Emergency Unlock",
+  "blockOverlayBreathe": "Breathe in slowly... you are in control.",
+  "lockedOutsideWindow": "Locked outside Invincible Window. Opens at {time}.",
+  "@lockedOutsideWindow": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  }
+}

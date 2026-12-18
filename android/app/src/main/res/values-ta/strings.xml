@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_label">StudyHelper செயலி காவல்</string>
+    <string name="accessibility_service_description">உங்கள் கவனம் வரம்புகளைச் செயல்படுத்தவும், பூட்டு செயலில் உள்ளபோது அமைப்புகளைப் பாதுகாக்கவும் தற்போதைய செயலியை மட்டும் கண்டறிகிறது. திரை உரையை ஒருபோதும் படிக்காது.</string>
+    <string name="device_admin_label">StudyHelper நீக்கல் பாதுகாப்பு</string>
+    <string name="device_admin_description">கவனப் பூட்டு செயலில் உள்ளபோது தற்செயலாக செயலியை நீக்குவதைத் தடுக்கும் விருப்பத் தேர்வு பாதுகாப்பு.</string>
+    <string name="block_return_home">முகப்புக்குச் செல்</string>
+    <string name="block_emergency_unlock">அவசர திறப்பு</string>
+    <string name="block_breathe_prompt">மெதுவாக மூச்சு விடுங்கள்... கட்டுப்பாடு உங்கள் கையில்.</string>
+    <string name="notif_focus_active">கவன அமர்வு செயலில் (%1$d நிமி)</string>
+    <string name="notif_overnight_active">இரவு நேரத் தடை செயலில் (%1$d இரவு தொடர்ச்சி)</string>
+    <string name="notif_protection_active">பாதுகாப்பு முறை செயலில்</string>
+    <string name="notif_anti_doom_active">அதிகப் பயன்பாட்டுத் தடை செயலில் (%1$dநி → %2$dநி)</string>
+    <string name="notif_vpn_active">இணையத் தடை செயலில் (%1$d செயலிகள்)</string>
+    <string name="guard_protection_badge">பாதுகாப்பு செயலில்</string>
+    <string name="guard_protection_subtitle">StudyHelper பாதுகாக்கப்பட்டுள்ளது. அணைக்க, செயலியில் 30-நாள் கோரிக்கையைப் பதிவு செய்யவும்.</string>
+</resources>

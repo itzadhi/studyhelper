@@ -21,6 +21,7 @@
         android:label="StudyHelper"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config"
         android:allowBackup="false">
 
         <activity

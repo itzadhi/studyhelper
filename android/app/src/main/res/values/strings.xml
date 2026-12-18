@@ -4,4 +4,14 @@
     <string name="accessibility_service_description">Detects which app is currently in the foreground so StudyHelper can enforce your focus limits and guard its own settings while a lock is active. Never reads or stores screen text.</string>
     <string name="device_admin_label">StudyHelper Uninstall Guard</string>
     <string name="device_admin_description">Optional friction guard that prevents accidental one-tap uninstallation while a focus lock is active.</string>
+    <string name="block_return_home">Return Home</string>
+    <string name="block_emergency_unlock">Emergency Unlock</string>
+    <string name="block_breathe_prompt">Breathe in slowly... you are in control.</string>
+    <string name="notif_focus_active">Focus Session active (%1$dm)</string>
+    <string name="notif_overnight_active">Overnight Block active (%1$d Night Streak)</string>
+    <string name="notif_protection_active">Protection Mode active</string>
+    <string name="notif_anti_doom_active">Anti-Doom active (%1$dm → %2$dm)</string>
+    <string name="notif_vpn_active">Internet Blocker active (%1$d apps)</string>
+    <string name="guard_protection_badge">PROTECTION ACTIVE</string>
+    <string name="guard_protection_subtitle">StudyHelper is protected. To turn it off, file a 30-day request in the app.</string>
 </resources>

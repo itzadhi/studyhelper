@@ -173,6 +173,8 @@ class StudyHelperHostApiImpl(
     override fun setLocale(localeCode: String) {
         val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString("app_locale", localeCode).apply()
+        dev.studyhelper.studyhelper.l10n.LocaleHelper.applyAppLocale(activity, localeCode)
+        EngineForegroundService.sync(activity)
     }
 
     override fun getNsfwBlockEnabled(): Boolean = dbHelper.isNsfwBlockEnabled()

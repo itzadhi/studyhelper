@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 
-enum AppLocale { en, ta }
+enum AppLocale { system, en, ta }
 
 final localeProvider = NotifierProvider<LocaleController, AppLocale>(
   LocaleController.new,
@@ -25,6 +25,8 @@ class LocaleController extends Notifier<AppLocale> {
       final code = await ref.read(hostApiProvider).getLocale();
       if (code == 'ta' && state != AppLocale.ta) {
         state = AppLocale.ta;
+      } else if (code == 'system' && state != AppLocale.system) {
+        state = AppLocale.system;
       }
     } catch (_) {
       // Ignore in widget tests without a platform channel.
@@ -48,9 +50,19 @@ class AppStrings {
 
   static AppStrings of(WidgetRef ref) => AppStrings(ref.watch(localeProvider));
 
-  bool get isTamil => locale == AppLocale.ta;
+  bool get isTamil {
+    if (locale == AppLocale.ta) return true;
+    if (locale == AppLocale.system) {
+      return WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'ta';
+    }
+    return false;
+  }
 
-  Locale get flutterLocale => isTamil ? const Locale('ta') : const Locale('en');
+  Locale? get flutterLocale => switch (locale) {
+    AppLocale.system => null,
+    AppLocale.en => const Locale('en'),
+    AppLocale.ta => const Locale('ta'),
+  };
 
   String get navHome => isTamil ? 'முகப்பு' : 'Home';
   String get navStats => isTamil ? 'புள்ளிவிவரம்' : 'Stats';

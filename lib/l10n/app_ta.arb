@@ -1,0 +1,56 @@
+{
+  "@@locale": "ta",
+  "appTitle": "StudyHelper",
+  "navHome": "முகப்பு",
+  "navStats": "புள்ளிவிவரம்",
+  "navGroups": "குழுக்கள்",
+  "navSettings": "அமைப்புகள்",
+  "dailyCheckIn": "தினசரி சரிபார்ப்பு",
+  "greeting": "வணக்கம்",
+  "goalPromptLine1": "இன்றைய உங்கள்\n",
+  "goalPromptLine2": "இலக்கு என்ன?",
+  "chooseGoal": "இலக்கைத் தேர்ந்தெடு",
+  "appMonitoring": "செயலி கண்காணிப்பு",
+  "setAntiDoom": "அதிகப் பயன்பாட்டுத்\nதடை",
+  "blockAllApps": "அனைத்தையும்\nஇப்போது தடு",
+  "overnightBlockCard": "இரவு நேரத் தடை",
+  "nightStreakLabel": "{count} இரவு தொடர்ச்சி",
+  "@nightStreakLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "internetBlockCard": "இணையத் தடை",
+  "settingsTitle": "அமைப்புகள்",
+  "appearance": "தோற்றம்",
+  "themeSystem": "கணினி",
+  "themeLight": "ஒளி",
+  "themeDark": "இருள்",
+  "focusAndEngine": "கவனம் & இயந்திரம்",
+  "antiDoomTitle": "அதிகப் பயன்பாட்டுத் தடை",
+  "monitoredAppsTitle": "கண்காணிக்கப்படும் செயலிகள்",
+  "overnightBlockTitle": "இரவு நேரத் தடை",
+  "restrictionGroupsTitle": "கட்டுப்பாட்டு குழுக்கள்",
+  "appSettingsTitle": "செயலி அமைப்புகள்",
+  "protectionTitle": "30-நாள் பாதுகாப்பு",
+  "invincibleWindowTitle": "மாற்ற முடியாத நேரம்",
+  "permissionsTitle": "அனுமதிகள் & இயந்திரம்",
+  "languageLabel": "மொழி",
+  "languageSystem": "கணினி இயல்புநிலை",
+  "languageEnglish": "English",
+  "languageTamil": "தமிழ்",
+  "backupLabel": "உள்ளூர் காப்பு / மீட்டமைப்பு",
+  "invisibleWindowTitle": "மறைக்கப்பட்ட சாளரம்",
+  "oemBatteryTitle": "பேட்டரி & தானியங்கி தொடக்கம்",
+  "communitySupportTitle": "சமூகம் & ஆதரவு",
+  "whatsNewTitle": "புதியவை & மாற்றங்கள்",
+  "blockOverlayReturnHome": "முகப்புக்குச் செல்",
+  "blockOverlayEmergency": "அவசர திறப்பு",
+  "blockOverlayBreathe": "மெதுவாக மூச்சு விடுங்கள்... கட்டுப்பாடு உங்கள் கையில்.",
+  "lockedOutsideWindow": "மாற்ற முடியாத நேரத்திற்கு வெளியே பூட்டப்பட்டுள்ளது. {time} மணிக்கு திறக்கும்.",
+  "@lockedOutsideWindow": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  }
+}

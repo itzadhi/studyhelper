@@ -254,14 +254,13 @@ class SettingsTab extends ConsumerWidget {
                   _SettingsRow(
                     icon: Icons.translate_rounded,
                     title: strings.languageLabel,
-                    trailingText: locale == AppLocale.ta ? 'தமிழ்' : 'English',
-                    colors: colors,
-                    onTap: () {
-                      final next = locale == AppLocale.en
-                          ? AppLocale.ta
-                          : AppLocale.en;
-                      ref.read(localeProvider.notifier).setLocale(next);
+                    trailingText: switch (locale) {
+                      AppLocale.system => 'System',
+                      AppLocale.ta => 'தமிழ்',
+                      AppLocale.en => 'English',
                     },
+                    colors: colors,
+                    onTap: () => _showLanguageDialog(context, ref, locale),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
@@ -363,6 +362,55 @@ class SettingsTab extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Future<void> _showLanguageDialog(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocale current,
+  ) async {
+    final colors = context.appColors;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: colors.bgSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.hero)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppStrings(current).languageLabel,
+                style: Theme.of(ctx).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              for (final option in [
+                (AppLocale.system, 'System default'),
+                (AppLocale.en, 'English'),
+                (AppLocale.ta, 'தமிழ் (Tamil)'),
+              ])
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadii.tile),
+                  ),
+                  title: Text(option.$2),
+                  trailing: current == option.$1
+                      ? Icon(Icons.check_circle_rounded, color: colors.accentLavender)
+                      : null,
+                  onTap: () {
+                    ref.read(localeProvider.notifier).setLocale(option.$1);
+                    Navigator.pop(ctx);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

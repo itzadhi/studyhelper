@@ -358,31 +358,37 @@ abstract final class AppTheme {
     );
 
     return base.copyWith(
-      textTheme: base.textTheme.copyWith(
-        headlineMedium: TextStyle(
-          fontSize: 28,
-          fontWeight: FontWeight.w400,
-          letterSpacing: -0.5,
-          color: colors.textPrimary,
-          height: 1.18,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-          color: colors.textPrimary,
-        ),
-        titleMedium: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: colors.textPrimary,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-          color: colors.textSecondary,
-          height: 1.4,
-        ),
-      ),
+      textTheme: base.textTheme
+          .apply(fontFamilyFallback: const ['NotoSansTamil'])
+          .copyWith(
+            headlineMedium: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w400,
+              letterSpacing: -0.5,
+              color: colors.textPrimary,
+              height: 1.24,
+              fontFamilyFallback: const ['NotoSansTamil'],
+            ),
+            titleLarge: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+              fontFamilyFallback: const ['NotoSansTamil'],
+            ),
+            titleMedium: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+              fontFamilyFallback: const ['NotoSansTamil'],
+            ),
+            bodyMedium: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: colors.textSecondary,
+              height: 1.45,
+              fontFamilyFallback: const ['NotoSansTamil'],
+            ),
+          ),
     );
   }
 }

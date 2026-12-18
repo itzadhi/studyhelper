@@ -203,7 +203,7 @@ class _DailyCheckInBody extends ConsumerWidget {
           child: MascotHeader(
             headerColor: colors.cardSky,
             mascotAccent: colors.accentSky,
-            mascotVariant: MascotVariant.starBlue,
+            mascotVariant: MascotVariant.dragonBlue,
             topBar: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -228,7 +228,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    WindowChip(onTap: onOpenSettings),
+                    const WindowChip(),
                     Material(
                       color: colors.bgCanvas.withValues(alpha: 0.18),
                       shape: const CircleBorder(),

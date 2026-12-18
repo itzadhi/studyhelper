@@ -13,6 +13,7 @@ import 'package:studyhelper/features/internet_blocker/application/internet_block
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
+import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
 import 'package:studyhelper/features/settings/application/backup_service.dart';
 import 'package:studyhelper/shared/widgets/window_chip.dart';
 
@@ -86,9 +87,7 @@ class SettingsTab extends ConsumerWidget {
                           ?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
                     ),
                   ),
-                  WindowChip(
-                    onTap: () => _showInvincibleDialog(context, ref, invincible),
-                  ),
+                  const WindowChip(),
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -236,10 +235,10 @@ class SettingsTab extends ConsumerWidget {
                     trailingText: invincible == null || !invincible.enabled
                         ? 'Off · Tap to lock in'
                         : (invincible.isOpen
-                              ? 'Open (${invincible.opensAtLabel})'
-                              : 'Locked · ${invincible.opensAtLabel}'),
+                              ? 'Open (${formatMinuteOfDay(context, invincible.windowStartMinute)})'
+                              : 'Locked · ${formatMinuteOfDay(context, invincible.windowStartMinute)}'),
                     colors: colors,
-                    onTap: () => _showInvincibleDialog(context, ref, invincible),
+                    onTap: () => showInvincibleWindowSheet(context, ref),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
@@ -364,136 +363,6 @@ class SettingsTab extends ConsumerWidget {
           ),
         ),
       ],
-    );
-  }
-
-  Future<void> _showInvincibleDialog(
-    BuildContext context,
-    WidgetRef ref,
-    InvincibleWindowState? current,
-  ) async {
-    final colors = context.appColors;
-    final initialMin = current?.windowStartMinute ?? 21 * 60;
-    var pickedTime = TimeOfDay(hour: initialMin ~/ 60, minute: initialMin % 60);
-    final phraseCtrl = TextEditingController();
-
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          final formatted = pickedTime.format(ctx);
-          final enabled = current?.enabled ?? false;
-          final isOpen = current?.isOpen ?? true;
-          return AlertDialog(
-            backgroundColor: colors.bgSurface,
-            title: const Text('Invincible Window (10 min/day)'),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    enabled
-                        ? (isOpen
-                              ? 'Window is currently OPEN. You can schedule a new time (takes effect in 24h).'
-                              : 'Locked until ${current?.opensAtLabel}. Changes are blocked outside the window.')
-                        : 'Lock all settings except during one 10-minute daily window.',
-                    style: Theme.of(ctx).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  OutlinedButton.icon(
-                    onPressed: (!enabled || isOpen)
-                        ? () async {
-                            final chosen = await showTimePicker(
-                              context: ctx,
-                              initialTime: pickedTime,
-                            );
-                            if (chosen != null) {
-                              setDialogState(() => pickedTime = chosen);
-                            }
-                          }
-                        : null,
-                    icon: const Icon(Icons.schedule_rounded),
-                    label: Text('Window Time: $formatted'),
-                  ),
-                  if (current != null && current.pendingStartMinute >= 0) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'Pending change: ${(current.pendingStartMinute ~/ 60).toString().padLeft(2, '0')}:${(current.pendingStartMinute % 60).toString().padLeft(2, '0')} from tomorrow',
-                      style: Theme.of(ctx).textTheme.bodySmall
-                          ?.copyWith(color: colors.accentSky),
-                    ),
-                  ],
-                  if (!enabled) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    TextField(
-                      controller: phraseCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Type LOCK IN to enable',
-                        hintText: 'LOCK IN',
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Close'),
-              ),
-              if (!enabled)
-                FilledButton(
-                  onPressed: () async {
-                    final mins = pickedTime.hour * 60 + pickedTime.minute;
-                    final ok = await ref
-                        .read(invincibleWindowProvider.notifier)
-                        .enableMode(
-                          startMinute: mins,
-                          timezoneId: DateTime.now().timeZoneName,
-                          phrase: phraseCtrl.text,
-                        );
-                    if (ctx.mounted) {
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            ok
-                                ? 'Invincible Mode locked in ($formatted daily).'
-                                : 'Type LOCK IN exactly to enable.',
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: const Text('Lock In'),
-                )
-              else if (isOpen)
-                FilledButton(
-                  onPressed: () async {
-                    final mins = pickedTime.hour * 60 + pickedTime.minute;
-                    final ok = await ref
-                        .read(invincibleWindowProvider.notifier)
-                        .scheduleWindowTime(mins);
-                    if (ctx.mounted) {
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            ok
-                                ? 'New window ($formatted) will apply after 24h.'
-                                : 'Locked outside Invincible Window.',
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: const Text('Save Time'),
-                ),
-            ],
-          );
-        },
-      ),
     );
   }
 

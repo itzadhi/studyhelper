@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
+  <!-- Cute curved tail on the left -->
+  <path d="M58 140 C34 142 22 126 28 112 C32 104 42 108 38 116" fill="none" stroke="#1A1220" stroke-width="10" stroke-linecap="round"/>
+  <path d="M58 140 C34 142 22 126 28 112 C32 104 42 108 38 116" fill="none" stroke="#22AEEF" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M26 108 L18 100 L31 101 L33 112 Z" fill="#1888C9" stroke="#1A1220" stroke-width="2.4" stroke-linejoin="round"/>
+
+  <!-- Small dragon wings behind body -->
+  <path d="M62 84 C42 74 36 86 44 98 C50 96 56 98 60 102 Z" fill="#1888C9" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M142 84 C162 74 168 86 160 98 C154 96 148 98 144 102 Z" fill="#1888C9" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Raised waving arm (left) -->
+  <path d="M62 102 C42 94 34 74 40 56" fill="none" stroke="#1A1220" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M62 102 C42 94 34 74 40 56" fill="none" stroke="#22AEEF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M33 57 C28 47 33 37 42 38 C50 39 52 49 46 56 C43 60 36 60 33 57 Z" fill="#22AEEF" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Motion dashes near waving hand -->
+  <path d="M23 44 C21 40 23 36 26 34" fill="none" stroke="#1A1220" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M54 32 C58 31 61 34 62 38" fill="none" stroke="#1A1220" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Right arm relaxed -->
+  <path d="M142 108 C160 120 164 138 156 150" fill="none" stroke="#1A1220" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M142 108 C160 120 164 138 156 150" fill="none" stroke="#22AEEF" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="155" cy="153" r="6.5" fill="#22AEEF" stroke="#1A1220" stroke-width="2.6"/>
+
+  <!-- Noodle legs & chunky dragon feet -->
+  <path d="M84 154 C82 172 82 186 84 196" fill="none" stroke="#1A1220" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M84 154 C82 172 82 186 84 196" fill="none" stroke="#22AEEF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M118 154 C122 172 122 186 120 196" fill="none" stroke="#1A1220" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M118 154 C122 172 122 186 120 196" fill="none" stroke="#22AEEF" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M68 197 C66 190 77 187 89 191 C94 193 95 203 88 205 L70 205 C65 205 64 200 68 197 Z" fill="#1888C9" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M112 197 C110 190 121 187 134 191 C140 193 141 203 133 205 L114 205 C109 205 108 200 112 197 Z" fill="#1888C9" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Cute dragon horns & crest -->
+  <path d="M82 52 C74 36 78 24 88 28 C90 36 92 44 92 50 Z" fill="#9EDEFB" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M122 52 C130 36 126 24 116 28 C114 36 112 44 112 50 Z" fill="#9EDEFB" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M98 46 L102 32 L106 46 Z" fill="#1888C9" stroke="#1A1220" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- Dragon body + head -->
+  <path d="M102 44 C128 44 142 62 140 86 C148 102 148 134 132 150 C122 160 82 160 72 150 C56 134 56 102 64 86 C62 62 76 44 102 44 Z" fill="#22AEEF" stroke="#1A1220" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Soft lighter belly patch -->
+  <path d="M80 110 C80 100 124 100 124 110 C126 134 118 150 102 150 C86 150 78 134 80 110 Z" fill="#9EDEFB" stroke="#1A1220" stroke-width="2.2"/>
+  <path d="M88 122 Q102 126 116 122" fill="none" stroke="#1888C9" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M86 134 Q102 138 118 134" fill="none" stroke="#1888C9" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Big expressive eyes -->
+  <ellipse cx="89" cy="76" rx="9.5" ry="13" fill="#FFFFFF" stroke="#1A1220" stroke-width="2.6"/>
+  <ellipse cx="115" cy="76" rx="9.5" ry="13" fill="#FFFFFF" stroke="#1A1220" stroke-width="2.6"/>
+  <ellipse cx="91" cy="77" rx="4.2" ry="6.2" fill="#1A1220"/>
+  <ellipse cx="113" cy="77" rx="4.2" ry="6.2" fill="#1A1220"/>
+  <circle cx="93" cy="74" r="1.8" fill="#FFFFFF"/>
+  <circle cx="115" cy="74" r="1.8" fill="#FFFFFF"/>
+
+  <!-- Tiny nostrils & welcoming smile -->
+  <circle cx="96" cy="91" r="1.5" fill="#1A1220"/>
+  <circle cx="108" cy="91" r="1.5" fill="#1A1220"/>
+  <path d="M90 96 C97 103 107 103 114 96" fill="none" stroke="#1A1220" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

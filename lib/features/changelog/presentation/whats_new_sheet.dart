@@ -39,7 +39,7 @@ class WhatsNewSheet extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const MascotSvg(variant: MascotVariant.starPurple, size: 46),
+                const MascotSvg(variant: MascotVariant.dragonPurple, size: 46),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(

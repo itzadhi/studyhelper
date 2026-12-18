@@ -510,6 +510,16 @@ class StudyHelperHostApiImpl(
         )
     }
 
+    private fun resolveIanaZoneId(raw: String): String {
+        val candidate = raw.trim()
+        val available = java.time.ZoneId.getAvailableZoneIds()
+        return if (candidate.isNotEmpty() && available.contains(candidate)) {
+            candidate
+        } else {
+            java.time.ZoneId.systemDefault().id
+        }
+    }
+
     override fun enableInvincibleMode(
         startMinute: Long,
         timezoneId: String,
@@ -518,7 +528,7 @@ class StudyHelperHostApiImpl(
         if (phrase.trim().uppercase() != InvincibleWindowStateMachine.LOCK_IN_PHRASE) {
             return false
         }
-        val zone = timezoneId.trim().ifEmpty { java.time.ZoneId.systemDefault().id }
+        val zone = resolveIanaZoneId(timezoneId)
         val current = dbHelper.getInvincibleWindowConfig()
         dbHelper.saveInvincibleWindowConfig(
             current.copy(
@@ -557,7 +567,7 @@ class StudyHelperHostApiImpl(
         val st = evaluateInvincibleWindow()
         if (st.config.enabled && !st.isOpen) return false
         dbHelper.saveInvincibleWindowConfig(
-            st.config.copy(timezoneId = newTimezoneId.trim().ifEmpty { java.time.ZoneId.systemDefault().id }),
+            st.config.copy(timezoneId = resolveIanaZoneId(newTimezoneId)),
         )
         return true
     }

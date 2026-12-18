@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
+import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
 
 class InvincibleLockBanner extends ConsumerWidget {
   const InvincibleLockBanner({super.key});
@@ -16,6 +17,7 @@ class InvincibleLockBanner extends ConsumerWidget {
     final twoMinWarning = isOpen && st.remainingSeconds <= 120;
     final mins = (st.remainingSeconds ~/ 60).toString().padLeft(2, '0');
     final secs = (st.remainingSeconds % 60).toString().padLeft(2, '0');
+    final opensAt = formatMinuteOfDay(context, st.windowStartMinute);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -26,43 +28,47 @@ class InvincibleLockBanner extends ConsumerWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.card),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            children: [
-              Icon(
-                isOpen ? Icons.lock_open_rounded : Icons.lock_rounded,
-                color: colors.textPrimary,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isOpen
-                          ? (twoMinWarning
-                                ? 'Invincible Window closing · $mins:$secs left'
-                                : 'Invincible Window Open · $mins:$secs left')
-                          : 'Invincible Mode Locked · Opens at ${st.opensAtLabel}',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isOpen
-                          ? 'Changes apply on save. Unsaved drafts are discarded when the window closes.'
-                          : 'Configuration is read-only until your daily 10-minute window.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.textPrimary.withValues(alpha: 0.8),
-                          ),
-                    ),
-                  ],
+        child: InkWell(
+          onTap: () => showInvincibleWindowSheet(context, ref),
+          borderRadius: BorderRadius.circular(AppRadii.card),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Row(
+              children: [
+                Icon(
+                  isOpen ? Icons.lock_open_rounded : Icons.lock_rounded,
+                  color: colors.textPrimary,
                 ),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isOpen
+                            ? (twoMinWarning
+                                  ? 'Invincible Window closing · $mins:$secs left'
+                                  : 'Invincible Window Open · $mins:$secs left')
+                            : 'Invincible Mode Locked · Opens at $opensAt',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        isOpen
+                            ? 'Changes apply on save. Unsaved drafts are discarded when the window closes.'
+                            : 'Configuration is read-only until your daily 10-minute window.',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: colors.textPrimary.withValues(alpha: 0.8),
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

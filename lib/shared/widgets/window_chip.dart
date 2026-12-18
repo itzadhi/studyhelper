@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
+import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
 
 class WindowChip extends ConsumerWidget {
   const WindowChip({super.key, this.onTap});
@@ -18,9 +19,10 @@ class WindowChip extends ConsumerWidget {
     final mins = (st.remainingSeconds ~/ 60).toString().padLeft(2, '0');
     final secs = (st.remainingSeconds % 60).toString().padLeft(2, '0');
     final progress = isOpen ? (st.remainingSeconds / 600.0).clamp(0.0, 1.0) : 0.0;
+    final opensAt = formatMinuteOfDay(context, st.windowStartMinute);
     final label = isOpen
         ? 'Window open, $mins:$secs left'
-        : 'Window opens ${st.opensAtLabel}';
+        : 'Window opens $opensAt';
 
     return Material(
       color: colors.bgSurface.withValues(alpha: 0.9),
@@ -31,7 +33,7 @@ class WindowChip extends ConsumerWidget {
         ),
       ),
       child: InkWell(
-        onTap: onTap,
+        onTap: onTap ?? () => showInvincibleWindowSheet(context, ref),
         borderRadius: BorderRadius.circular(AppRadii.pill),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

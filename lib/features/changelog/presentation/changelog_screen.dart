@@ -271,7 +271,7 @@ class _ReleaseCard extends ConsumerWidget {
                 ],
                 const Spacer(),
                 if (isLatest)
-                  const MascotSvg(variant: MascotVariant.starBlue, size: 32),
+                  const MascotSvg(variant: MascotVariant.dragonBlue, size: 32),
                 IconButton(
                   tooltip: 'Copy notes',
                   onPressed: () {

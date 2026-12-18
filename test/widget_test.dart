@@ -420,6 +420,47 @@ class _FakeHostApi extends StudyHelperHostApi {
   Future<void> openExternalUrl(String url) async {
     openedUrl = url;
   }
+
+  bool _invincibleEnabled = false;
+  int _invincibleStartMin = 21 * 60;
+
+  @override
+  Future<InvincibleWindowState> getInvincibleWindowState() async =>
+      InvincibleWindowState(
+        enabled: _invincibleEnabled,
+        isOpen: !_invincibleEnabled,
+        windowStartMinute: _invincibleStartMin,
+        timezoneId: 'UTC',
+        pendingStartMinute: -1,
+        remainingSeconds: 0,
+        opensAtLabel: '21:00',
+        notifyOnOpen: true,
+        timezoneMismatch: false,
+      );
+
+  @override
+  Future<bool> enableInvincibleMode(
+    int startMinute,
+    String timezoneId,
+    String phrase,
+  ) async {
+    if (phrase.trim().toUpperCase() != 'LOCK IN') return false;
+    _invincibleEnabled = true;
+    _invincibleStartMin = startMinute;
+    return true;
+  }
+
+  @override
+  Future<bool> scheduleInvincibleWindowTime(int newStartMinute) async {
+    _invincibleStartMin = newStartMinute;
+    return true;
+  }
+
+  @override
+  Future<bool> confirmInvincibleTimezone(String newTimezoneId) async => true;
+
+  @override
+  Future<bool> setInvincibleWindowNotify(bool notify) async => true;
 }
 
 void main() {
@@ -896,12 +937,12 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -420));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Language'));
     await tester.pumpAndSettle();
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 420));
     await tester.pumpAndSettle();
     expect(find.text('அமைப்புகள்'), findsOneWidget);
     expect(find.text('தோற்றம்'), findsOneWidget);

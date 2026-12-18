@@ -9,6 +9,7 @@ import 'package:studyhelper/features/internet_blocker/application/internet_block
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/circle_arrow_button.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
+import 'package:studyhelper/shared/widgets/invincible_lock_banner.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/timer_chip.dart';
 
@@ -131,6 +132,7 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
 
                 return SliverList.list(
                   children: [
+                    const InvincibleLockBanner(),
                     _StatusHeroCard(
                       vpn: vpn,
                       onPrimaryAction: () async {
@@ -263,7 +265,7 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'Loosening rules is locked. Unlock the 10-minute Edit Window with your PIN first.',
+          'Loosening rules is locked. Unlock the 10-minute Invincible Window first.',
         ),
       ),
     );
@@ -274,7 +276,7 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Unlock 10-Min Edit Window'),
+        title: const Text('Unlock 10-Min Invincible Window'),
         content: TextField(
           controller: ctrl,
           obscureText: true,
@@ -488,7 +490,7 @@ class _EditWindowLockedCard extends StatelessWidget {
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Text(
-                'You can add stricter blocks anytime. Unlock Edit Window to weaken rules.',
+                'You can add stricter blocks anytime. Unlock Invincible Window to weaken rules.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),

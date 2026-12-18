@@ -294,6 +294,36 @@ class _GoldenFakeApi extends StudyHelperHostApi {
 
   @override
   Future<void> openExternalUrl(String url) async {}
+
+  @override
+  Future<InvincibleWindowState> getInvincibleWindowState() async =>
+      InvincibleWindowState(
+        enabled: false,
+        isOpen: true,
+        windowStartMinute: 21 * 60,
+        timezoneId: 'UTC',
+        pendingStartMinute: -1,
+        remainingSeconds: 0,
+        opensAtLabel: '21:00',
+        notifyOnOpen: true,
+        timezoneMismatch: false,
+      );
+
+  @override
+  Future<bool> enableInvincibleMode(
+    int startMinute,
+    String timezoneId,
+    String phrase,
+  ) async => true;
+
+  @override
+  Future<bool> scheduleInvincibleWindowTime(int newStartMinute) async => true;
+
+  @override
+  Future<bool> confirmInvincibleTimezone(String newTimezoneId) async => true;
+
+  @override
+  Future<bool> setInvincibleWindowNotify(bool notify) async => true;
 }
 
 Widget _wrapScreen(Widget child, ThemeMode mode) {

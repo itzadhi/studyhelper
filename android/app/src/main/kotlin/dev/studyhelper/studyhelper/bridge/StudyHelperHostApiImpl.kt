@@ -26,6 +26,9 @@ import dev.studyhelper.studyhelper.MainActivity
 import dev.studyhelper.studyhelper.admin.StudyHelperDeviceAdminReceiver
 import dev.studyhelper.studyhelper.apps.InstalledAppsRepository
 import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.protection.InvincibleWindowConfig
+import dev.studyhelper.studyhelper.protection.InvincibleWindowStateMachine
+import dev.studyhelper.studyhelper.protection.InvincibleWindowStatus
 import dev.studyhelper.studyhelper.protection.ProtectionRecord
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.protection.ProtectionStatus
@@ -99,11 +102,13 @@ class StudyHelperHostApiImpl(
     }
 
     override fun setAppMonitored(packageName: String, monitored: Boolean) {
+        requireInvincibleWindowOpen()
         dbHelper.setAppMonitored(packageName, monitored)
         BlackholeVpnService.sync(activity)
     }
 
     override fun setMonitoredPackages(packages: List<String>) {
+        requireInvincibleWindowOpen()
         dbHelper.setMonitoredPackages(packages)
         BlackholeVpnService.sync(activity)
     }
@@ -139,6 +144,7 @@ class StudyHelperHostApiImpl(
         reelLimitEnabled: Boolean,
         maxReels: Long,
     ) {
+        requireInvincibleWindowOpen()
         dbHelper.setAntiDoomConfig(
             enabled = enabled,
             usageMinutes = usageMinutes.toInt(),
@@ -162,12 +168,14 @@ class StudyHelperHostApiImpl(
     override fun getNsfwBlockEnabled(): Boolean = dbHelper.isNsfwBlockEnabled()
 
     override fun setNsfwBlockEnabled(enabled: Boolean) {
+        requireInvincibleWindowOpen()
         dbHelper.setNsfwBlockEnabled(enabled)
     }
 
     override fun getCustomNsfwPatterns(): List<String> = dbHelper.getCustomNsfwPatterns()
 
     override fun setCustomNsfwPatterns(patterns: List<String>) {
+        requireInvincibleWindowOpen()
         dbHelper.setCustomNsfwPatterns(patterns)
     }
 
@@ -194,8 +202,12 @@ class StudyHelperHostApiImpl(
     }
 
     override fun startFocusSession(durationMinutes: Long, locked: Boolean) {
+        requireInvincibleWindowOpen(
+            allowOutside = InvincibleWindowStateMachine.ALLOW_BLOCK_NOW_OUTSIDE_WINDOW,
+        )
         dbHelper.startFocusSession(durationMinutes.toInt(), locked)
         EngineForegroundService.sync(activity)
+        BlackholeVpnService.sync(activity)
     }
 
     override fun stopFocusSession() {
@@ -229,6 +241,7 @@ class StudyHelperHostApiImpl(
         endHour: Long,
         endMinute: Long,
     ) {
+        requireInvincibleWindowOpen()
         dbHelper.setOvernightConfig(
             enabled = enabled,
             startHour = startHour.toInt(),
@@ -253,12 +266,14 @@ class StudyHelperHostApiImpl(
     }
 
     override fun requestDisable(pin: String, phrase: String): Boolean {
+        requireInvincibleWindowOpen()
         val ok = protectionRepo.requestDisable(pin.trim(), phrase)
         if (ok) EngineForegroundService.sync(activity)
         return ok
     }
 
     override fun requestPinReset(phrase: String): Boolean {
+        requireInvincibleWindowOpen()
         val ok = protectionRepo.requestPinReset(phrase)
         if (ok) EngineForegroundService.sync(activity)
         return ok
@@ -464,14 +479,116 @@ class StudyHelperHostApiImpl(
         startActivitySafely(intent)
     }
 
+    override fun getInvincibleWindowState(): InvincibleWindowState {
+        val st = evaluateInvincibleWindow()
+        return InvincibleWindowState(
+            enabled = st.config.enabled,
+            isOpen = st.isOpen,
+            windowStartMinute = st.config.windowStartMinute.toLong(),
+            timezoneId = st.config.timezoneId,
+            pendingStartMinute = st.config.pendingStartMinute.toLong(),
+            remainingSeconds = st.remainingSeconds,
+            opensAtLabel = st.opensAtLabel,
+            notifyOnOpen = st.config.notifyOnOpen,
+            timezoneMismatch = st.timezoneMismatch,
+        )
+    }
+
+    override fun enableInvincibleMode(
+        startMinute: Long,
+        timezoneId: String,
+        phrase: String,
+    ): Boolean {
+        if (phrase.trim().uppercase() != InvincibleWindowStateMachine.LOCK_IN_PHRASE) {
+            return false
+        }
+        val zone = timezoneId.trim().ifEmpty { java.time.ZoneId.systemDefault().id }
+        val current = dbHelper.getInvincibleWindowConfig()
+        dbHelper.saveInvincibleWindowConfig(
+            current.copy(
+                enabled = true,
+                windowStartMinute = startMinute.toInt().coerceIn(0, 1439),
+                timezoneId = zone,
+                pendingStartMinute = -1,
+                pendingEffectiveTrustedMs = 0L,
+            ),
+        )
+        return true
+    }
+
+    override fun scheduleInvincibleWindowTime(newStartMinute: Long): Boolean {
+        val st = evaluateInvincibleWindow()
+        if (st.config.enabled && !st.isOpen) return false
+        val (_, snap) = protectionRepo.loadAndCheckpoint()
+        val next = if (!st.config.enabled) {
+            st.config.copy(
+                windowStartMinute = newStartMinute.toInt().coerceIn(0, 1439),
+                pendingStartMinute = -1,
+                pendingEffectiveTrustedMs = 0L,
+            )
+        } else {
+            st.config.copy(
+                pendingStartMinute = newStartMinute.toInt().coerceIn(0, 1439),
+                pendingEffectiveTrustedMs = snap.trustedElapsedMs +
+                    InvincibleWindowStateMachine.CHANGE_DELAY_MS,
+            )
+        }
+        dbHelper.saveInvincibleWindowConfig(next)
+        return true
+    }
+
+    override fun confirmInvincibleTimezone(newTimezoneId: String): Boolean {
+        val st = evaluateInvincibleWindow()
+        if (st.config.enabled && !st.isOpen) return false
+        dbHelper.saveInvincibleWindowConfig(
+            st.config.copy(timezoneId = newTimezoneId.trim().ifEmpty { java.time.ZoneId.systemDefault().id }),
+        )
+        return true
+    }
+
+    override fun setInvincibleWindowNotify(notify: Boolean): Boolean {
+        val st = evaluateInvincibleWindow()
+        if (st.config.enabled && !st.isOpen) return false
+        dbHelper.saveInvincibleWindowConfig(st.config.copy(notifyOnOpen = notify))
+        return true
+    }
+
+    private fun evaluateInvincibleWindow(): InvincibleWindowStatus {
+        val (_, snap) = protectionRepo.loadAndCheckpoint()
+        val cfg = dbHelper.getInvincibleWindowConfig()
+        val st = InvincibleWindowStateMachine.evaluate(
+            config = cfg,
+            nowWallMs = System.currentTimeMillis(),
+            trustedElapsedMs = snap.trustedElapsedMs,
+            deviceZoneId = java.time.ZoneId.systemDefault().id,
+        )
+        if (st.config != cfg) {
+            dbHelper.saveInvincibleWindowConfig(st.config)
+        }
+        return st
+    }
+
+    private fun requireInvincibleWindowOpen(allowOutside: Boolean = false) {
+        if (allowOutside) return
+        val st = evaluateInvincibleWindow()
+        if (st.config.enabled && !st.isOpen) {
+            throw FlutterError("LOCKED_UNTIL", "Opens at ${st.opensAtLabel}", st.opensAtLabel)
+        }
+    }
+
     private fun applyVpnConfigChange(
         oldConfig: VpnRuleConfig,
         newConfig: VpnRuleConfig,
     ): Boolean {
+        val st = evaluateInvincibleWindow()
+        if (st.config.enabled && !st.isOpen) {
+            Log.w(TAG, "Blocked VPN rule change outside Invincible Window")
+            return false
+        }
         val now = SystemClock.elapsedRealtime()
         val (rec, _) = protectionRepo.loadAndCheckpoint()
         if (!VpnChangePolicy.canApply(oldConfig, newConfig, now, rec.status)) {
-            Log.w(TAG, "Blocked VPN loosening change outside Edit Window")
+            Log.w(TAG, "Blocked VPN loosening change outside Invincible Window")
             return false
         }
         dbHelper.saveVpnRuleConfig(newConfig)

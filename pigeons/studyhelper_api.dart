@@ -310,6 +310,30 @@ class VpnDiagnostics {
   final bool anotherVpnActive;
 }
 
+class InvincibleWindowState {
+  const InvincibleWindowState({
+    required this.enabled,
+    required this.isOpen,
+    required this.windowStartMinute,
+    required this.timezoneId,
+    required this.pendingStartMinute,
+    required this.remainingSeconds,
+    required this.opensAtLabel,
+    required this.notifyOnOpen,
+    required this.timezoneMismatch,
+  });
+
+  final bool enabled;
+  final bool isOpen;
+  final int windowStartMinute;
+  final String timezoneId;
+  final int pendingStartMinute;
+  final int remainingSeconds;
+  final String opensAtLabel;
+  final bool notifyOnOpen;
+  final bool timezoneMismatch;
+}
+
 @HostApi()
 abstract class StudyHelperHostApi {
   PermissionStatus getPermissionStatus();
@@ -387,4 +411,10 @@ abstract class StudyHelperHostApi {
   bool getInvisibleWindow();
   void setInvisibleWindow(bool enabled);
   void openExternalUrl(String url);
+
+  InvincibleWindowState getInvincibleWindowState();
+  bool enableInvincibleMode(int startMinute, String timezoneId, String phrase);
+  bool scheduleInvincibleWindowTime(int newStartMinute);
+  bool confirmInvincibleTimezone(String newTimezoneId);
+  bool setInvincibleWindowNotify(bool notify);
 }

@@ -1102,6 +1102,87 @@ class VpnDiagnostics {
 ;
 }
 
+class InvincibleWindowState {
+  InvincibleWindowState({
+    required this.enabled,
+    required this.isOpen,
+    required this.windowStartMinute,
+    required this.timezoneId,
+    required this.pendingStartMinute,
+    required this.remainingSeconds,
+    required this.opensAtLabel,
+    required this.notifyOnOpen,
+    required this.timezoneMismatch,
+  });
+
+  bool enabled;
+
+  bool isOpen;
+
+  int windowStartMinute;
+
+  String timezoneId;
+
+  int pendingStartMinute;
+
+  int remainingSeconds;
+
+  String opensAtLabel;
+
+  bool notifyOnOpen;
+
+  bool timezoneMismatch;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      enabled,
+      isOpen,
+      windowStartMinute,
+      timezoneId,
+      pendingStartMinute,
+      remainingSeconds,
+      opensAtLabel,
+      notifyOnOpen,
+      timezoneMismatch,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static InvincibleWindowState decode(Object result) {
+    result as List<Object?>;
+    return InvincibleWindowState(
+      enabled: result[0]! as bool,
+      isOpen: result[1]! as bool,
+      windowStartMinute: result[2]! as int,
+      timezoneId: result[3]! as String,
+      pendingStartMinute: result[4]! as int,
+      remainingSeconds: result[5]! as int,
+      opensAtLabel: result[6]! as String,
+      notifyOnOpen: result[7]! as bool,
+      timezoneMismatch: result[8]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! InvincibleWindowState || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -1167,6 +1248,9 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is VpnDiagnostics) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
+    }    else if (value is InvincibleWindowState) {
+      buffer.putUint8(148);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -1216,6 +1300,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return VpnHardeningStatus.decode(readValue(buffer)!);
       case 147: 
         return VpnDiagnostics.decode(readValue(buffer)!);
+      case 148: 
+        return InvincibleWindowState.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -2440,6 +2526,146 @@ class StudyHelperHostApi {
       );
     } else {
       return;
+    }
+  }
+
+  Future<InvincibleWindowState> getInvincibleWindowState() async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getInvincibleWindowState$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as InvincibleWindowState?)!;
+    }
+  }
+
+  Future<bool> enableInvincibleMode(int startMinute, String timezoneId, String phrase) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.enableInvincibleMode$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[startMinute, timezoneId, phrase]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as bool?)!;
+    }
+  }
+
+  Future<bool> scheduleInvincibleWindowTime(int newStartMinute) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.scheduleInvincibleWindowTime$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[newStartMinute]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as bool?)!;
+    }
+  }
+
+  Future<bool> confirmInvincibleTimezone(String newTimezoneId) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.confirmInvincibleTimezone$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[newTimezoneId]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as bool?)!;
+    }
+  }
+
+  Future<bool> setInvincibleWindowNotify(bool notify) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setInvincibleWindowNotify$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[notify]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as bool?)!;
     }
   }
 }

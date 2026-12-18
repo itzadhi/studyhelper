@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.os.SystemClock
+import dev.studyhelper.studyhelper.protection.InvincibleWindowConfig
 import dev.studyhelper.studyhelper.vpn.VpnGroupRule
 import dev.studyhelper.studyhelper.vpn.VpnRuleConfig
 import dev.studyhelper.studyhelper.vpn.VpnRulesIntegrity
@@ -37,6 +38,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         createProtectionTables(db)
         createEnhancedTables(db)
         createVpnTables(db)
+        createInvincibleWindowTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -103,6 +105,26 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         if (oldVersion < 11) {
             createVpnTables(db)
         }
+        if (oldVersion < 12) {
+            createInvincibleWindowTable(db)
+        }
+    }
+
+    private fun createInvincibleWindowTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_INVINCIBLE_WINDOW (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                enabled INTEGER NOT NULL DEFAULT 0,
+                window_start_minute INTEGER NOT NULL DEFAULT 1260,
+                timezone_id TEXT NOT NULL DEFAULT 'UTC',
+                pending_start_minute INTEGER NOT NULL DEFAULT -1,
+                pending_effective_trusted_ms INTEGER NOT NULL DEFAULT 0,
+                notify_on_open INTEGER NOT NULL DEFAULT 1
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("INSERT OR IGNORE INTO $TABLE_INVINCIBLE_WINDOW (id) VALUES (1)")
     }
 
     private fun createVpnTables(db: SQLiteDatabase) {
@@ -730,7 +752,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 11
+        private const val DATABASE_VERSION = 12
         private const val TABLE_MONITORED_APPS = "monitored_apps"
         private const val TABLE_ENGINE_STATE = "engine_state"
         private const val TABLE_PROTECTION_STATE = "protection_state"
@@ -739,5 +761,42 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         private const val TABLE_PRIVILEGED_LOGS = "privileged_logs"
         private const val TABLE_VPN_RULES = "vpn_rules"
         private const val TABLE_VPN_ATTEMPT_STATS = "vpn_attempt_stats"
+        private const val TABLE_INVINCIBLE_WINDOW = "invincible_window"
+    }
+
+    fun getInvincibleWindowConfig(): InvincibleWindowConfig {
+        readableDatabase.rawQuery(
+            """
+            SELECT enabled, window_start_minute, timezone_id,
+                   pending_start_minute, pending_effective_trusted_ms, notify_on_open
+            FROM $TABLE_INVINCIBLE_WINDOW WHERE id = 1
+            """.trimIndent(),
+            null,
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                return InvincibleWindowConfig(
+                    enabled = cursor.getInt(0) == 1,
+                    windowStartMinute = cursor.getInt(1),
+                    timezoneId = cursor.getString(2)?.takeIf { it.isNotBlank() }
+                        ?: java.time.ZoneId.systemDefault().id,
+                    pendingStartMinute = cursor.getInt(3),
+                    pendingEffectiveTrustedMs = cursor.getLong(4),
+                    notifyOnOpen = cursor.getInt(5) == 1,
+                )
+            }
+        }
+        return InvincibleWindowConfig()
+    }
+
+    fun saveInvincibleWindowConfig(config: InvincibleWindowConfig) {
+        val values = ContentValues().apply {
+            put("enabled", if (config.enabled) 1 else 0)
+            put("window_start_minute", config.windowStartMinute.coerceIn(0, 1439))
+            put("timezone_id", config.timezoneId)
+            put("pending_start_minute", config.pendingStartMinute)
+            put("pending_effective_trusted_ms", config.pendingEffectiveTrustedMs)
+            put("notify_on_open", if (config.notifyOnOpen) 1 else 0)
+        }
+        writableDatabase.update(TABLE_INVINCIBLE_WINDOW, values, "id = 1", null)
     }
 }

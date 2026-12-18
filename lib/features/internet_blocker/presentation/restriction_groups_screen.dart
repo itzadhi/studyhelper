@@ -7,6 +7,7 @@ import 'package:studyhelper/features/app_picker/application/monitored_apps_contr
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
+import 'package:studyhelper/shared/widgets/invincible_lock_banner.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/timer_chip.dart';
 
@@ -81,7 +82,11 @@ class RestrictionGroupsScreen extends ConsumerWidget {
               data: (vpn) {
                 if (vpn.groups.isEmpty) {
                   return SliverToBoxAdapter(
-                    child: Material(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const InvincibleLockBanner(),
+                        Material(
                       color: colors.cardPeriwinkle,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadii.card),
@@ -128,6 +133,8 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
+                    ),
+                      ],
                     ),
                   );
                 }
@@ -176,7 +183,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text(
-                                            'Unlock the Edit Window in Internet Blocker to disable a group.',
+                                            'Locked outside Invincible Window.',
                                           ),
                                         ),
                                       );
@@ -193,7 +200,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text(
-                                            'Unlock the Edit Window in Internet Blocker to delete a group.',
+                                            'Locked outside Invincible Window.',
                                           ),
                                         ),
                                       );

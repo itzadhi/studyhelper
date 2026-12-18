@@ -802,6 +802,58 @@ data class VpnDiagnostics (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class InvincibleWindowState (
+  val enabled: Boolean,
+  val isOpen: Boolean,
+  val windowStartMinute: Long,
+  val timezoneId: String,
+  val pendingStartMinute: Long,
+  val remainingSeconds: Long,
+  val opensAtLabel: String,
+  val notifyOnOpen: Boolean,
+  val timezoneMismatch: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): InvincibleWindowState {
+      val enabled = pigeonVar_list[0] as Boolean
+      val isOpen = pigeonVar_list[1] as Boolean
+      val windowStartMinute = pigeonVar_list[2] as Long
+      val timezoneId = pigeonVar_list[3] as String
+      val pendingStartMinute = pigeonVar_list[4] as Long
+      val remainingSeconds = pigeonVar_list[5] as Long
+      val opensAtLabel = pigeonVar_list[6] as String
+      val notifyOnOpen = pigeonVar_list[7] as Boolean
+      val timezoneMismatch = pigeonVar_list[8] as Boolean
+      return InvincibleWindowState(enabled, isOpen, windowStartMinute, timezoneId, pendingStartMinute, remainingSeconds, opensAtLabel, notifyOnOpen, timezoneMismatch)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      enabled,
+      isOpen,
+      windowStartMinute,
+      timezoneId,
+      pendingStartMinute,
+      remainingSeconds,
+      opensAtLabel,
+      notifyOnOpen,
+      timezoneMismatch,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is InvincibleWindowState) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -900,6 +952,11 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
           VpnDiagnostics.fromList(it)
         }
       }
+      148.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          InvincibleWindowState.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -981,6 +1038,10 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(147)
         writeValue(stream, value.toList())
       }
+      is InvincibleWindowState -> {
+        stream.write(148)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -1035,6 +1096,11 @@ interface StudyHelperHostApi {
   fun getInvisibleWindow(): Boolean
   fun setInvisibleWindow(enabled: Boolean)
   fun openExternalUrl(url: String)
+  fun getInvincibleWindowState(): InvincibleWindowState
+  fun enableInvincibleMode(startMinute: Long, timezoneId: String, phrase: String): Boolean
+  fun scheduleInvincibleWindowTime(newStartMinute: Long): Boolean
+  fun confirmInvincibleTimezone(newTimezoneId: String): Boolean
+  fun setInvincibleWindowNotify(notify: Boolean): Boolean
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -1808,6 +1874,91 @@ interface StudyHelperHostApi {
             val wrapped: List<Any?> = try {
               api.openExternalUrl(urlArg)
               listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getInvincibleWindowState$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getInvincibleWindowState())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.enableInvincibleMode$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val startMinuteArg = args[0] as Long
+            val timezoneIdArg = args[1] as String
+            val phraseArg = args[2] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.enableInvincibleMode(startMinuteArg, timezoneIdArg, phraseArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.scheduleInvincibleWindowTime$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val newStartMinuteArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.scheduleInvincibleWindowTime(newStartMinuteArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.confirmInvincibleTimezone$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val newTimezoneIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.confirmInvincibleTimezone(newTimezoneIdArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setInvincibleWindowNotify$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val notifyArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              listOf(api.setInvincibleWindowNotify(notifyArg))
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)
             }

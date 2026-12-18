@@ -46,6 +46,23 @@ class StudyHelperApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
       routerConfig: router,
+      builder: (context, child) {
+        if (!isDark) return child ?? const SizedBox.shrink();
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            const ColoredBox(
+              color: Color(0xFF000000),
+              child: Image(
+                image: AssetImage('assets/images/dark_bg.jpg'),
+                fit: BoxFit.cover,
+              ),
+            ),
+            ColoredBox(color: Colors.black.withValues(alpha: 0.25)),
+            ?child,
+          ],
+        );
+      },
     );
   }
 }

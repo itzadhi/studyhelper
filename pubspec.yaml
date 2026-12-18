@@ -58,6 +58,7 @@ flutter:
   generate: true
   assets:
     - assets/illustrations/
+    - assets/images/
     - assets/guard_matchers.json
     - assets/nsfw_domains.json
     - assets/changelog.json

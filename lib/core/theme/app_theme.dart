@@ -127,9 +127,9 @@ class AppColors extends ThemeExtension<AppColors> {
     onAccent: Color(0xFF000000),
     circleButtonBg: Color(0xFFF3F3F7),
     circleButtonFg: Color(0xFF000000),
-    navBg: Color(0xCC0D1014),
-    navBorder: Color(0x33FFFFFF),
-    navInactiveBg: Color(0x1AFFFFFF),
+    navBg: Color(0xFF101318),
+    navBorder: Color(0xFF262A33),
+    navInactiveBg: Color(0xFF191E26),
     navInactiveFg: Color(0xFFA4A6B3),
   );
 
@@ -272,13 +272,13 @@ abstract final class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      scaffoldBackgroundColor: colors.bgCanvas,
+      scaffoldBackgroundColor: isDark ? Colors.transparent : colors.bgCanvas,
       colorScheme: colorScheme,
       splashColor: colors.accentLavender.withValues(alpha: 0.14),
       highlightColor: colors.accentLavender.withValues(alpha: 0.08),
       dividerColor: colors.borderSubtle,
       appBarTheme: AppBarTheme(
-        backgroundColor: colors.bgCanvas,
+        backgroundColor: isDark ? Colors.transparent : colors.bgCanvas,
         foregroundColor: colors.textPrimary,
         surfaceTintColor: Colors.transparent,
         systemOverlayStyle: isDark

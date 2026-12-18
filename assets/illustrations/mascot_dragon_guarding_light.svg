@@ -1,29 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
-  <!-- Tail -->
-  <path d="M58 144 C34 146 24 128 32 114" fill="none" stroke="#1A1220" stroke-width="10" stroke-linecap="round"/>
-  <path d="M58 144 C34 146 24 128 32 114" fill="none" stroke="#22AEEF" stroke-width="5.2" stroke-linecap="round"/>
-  <!-- Wings -->
-  <path d="M62 84 C42 74 36 86 44 98 C50 96 56 98 60 102 Z" fill="#1888C9" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M142 84 C162 74 168 86 160 98 C154 96 148 98 144 102 Z" fill="#1888C9" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
-  <!-- Legs -->
-  <path d="M84 154 L84 196" fill="none" stroke="#1A1220" stroke-width="10.5" stroke-linecap="round"/>
-  <path d="M84 154 L84 196" fill="none" stroke="#22AEEF" stroke-width="5.5" stroke-linecap="round"/>
-  <path d="M118 154 L120 196" fill="none" stroke="#1A1220" stroke-width="10.5" stroke-linecap="round"/>
-  <path d="M118 154 L120 196" fill="none" stroke="#22AEEF" stroke-width="5.5" stroke-linecap="round"/>
-  <path d="M68 197 C66 190 77 187 89 191 C94 193 95 203 88 205 L70 205 C65 205 64 200 68 197 Z" fill="#1888C9" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M112 197 C110 190 121 187 134 191 C140 193 141 203 133 205 L114 205 C109 205 108 200 112 197 Z" fill="#1888C9" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
-  <!-- Horns -->
-  <path d="M82 52 C74 36 78 24 88 28 C90 36 92 44 92 50 Z" fill="#9EDEFB" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M122 52 C130 36 126 24 116 28 C114 36 112 44 112 50 Z" fill="#9EDEFB" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
-  <!-- Body -->
-  <path d="M102 44 C128 44 142 62 140 86 C148 102 148 134 132 150 C122 160 82 160 72 150 C56 134 56 102 64 86 C62 62 76 44 102 44 Z" fill="#22AEEF" stroke="#1A1220" stroke-width="3"/>
-  <!-- Eyes & confident smile -->
-  <ellipse cx="89" cy="76" rx="9" ry="12" fill="#FFFFFF" stroke="#1A1220" stroke-width="2.6"/>
-  <ellipse cx="115" cy="76" rx="9" ry="12" fill="#FFFFFF" stroke="#1A1220" stroke-width="2.6"/>
-  <ellipse cx="91" cy="77" rx="4" ry="5.8" fill="#1A1220"/>
-  <ellipse cx="113" cy="77" rx="4" ry="5.8" fill="#1A1220"/>
-  <path d="M90 96 C97 102 107 102 114 96" fill="none" stroke="#1A1220" stroke-width="2.6" stroke-linecap="round"/>
-  <!-- Small Guard Shield in front -->
-  <path d="M102 108 L132 118 L128 148 C124 162 102 172 102 172 C102 172 80 162 76 148 L72 118 Z" fill="#D5B9F2" stroke="#1A1220" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M102 122 L102 156 M88 138 L116 138" fill="none" stroke="#1A1220" stroke-width="2.6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+  <path d="M84 96 C54 60 22 66 18 96 C30 92 40 98 44 108 C54 102 64 106 70 116 Z" fill="#17203D"/>
+  <path d="M80 96 C56 68 30 74 26 94 C36 92 44 98 48 106 C56 102 64 106 70 112 Z" fill="#D8EEFF"/>
+  <path d="M132 94 C162 56 196 64 200 96 C188 92 178 98 174 108 C164 102 154 106 146 116 Z" fill="#17203D"/>
+  <path d="M134 96 C160 66 186 72 192 94 C182 92 174 98 170 106 C162 102 154 106 146 112 Z" fill="#D8EEFF"/>
+  <path d="M126 168 C162 176 190 156 188 128 C186 116 176 114 172 124 C170 138 154 152 128 150 Z" fill="#1E2749"/>
+  <path d="M174 120 L166 104 L180 108 L188 96 L192 114 L204 116 L190 128 L178 128 Z" fill="#F4F6FB"/>
+  <path d="M78 106 C64 126 60 158 76 176 C88 188 128 188 140 174 C154 156 148 124 132 104 Z" fill="#1E2749"/>
+  <path d="M68 182 C68 174 86 172 94 180 C96 186 92 190 84 190 L70 190 C66 190 66 186 68 182 Z" fill="#17203D"/>
+  <path d="M118 180 C124 172 142 174 144 182 C146 186 144 190 140 190 L124 190 C118 190 116 186 118 180 Z" fill="#17203D"/>
+  <path d="M70 92 L62 80 L74 74 L68 60 L84 62 L92 48 L106 54 L120 46 L128 62 L144 62 L138 78 L146 90 C130 98 88 98 70 92 Z" fill="#F4F6FB"/>
+  <path d="M86 52 C74 34 62 24 54 28 C60 40 68 50 78 58 Z" fill="#8CD9FA"/>
+  <path d="M126 52 C138 34 150 24 158 28 C152 40 144 50 134 58 Z" fill="#8CD9FA"/>
+  <path d="M106 48 C128 48 142 64 138 86 C136 98 124 108 106 108 C88 108 74 98 72 86 C68 64 84 48 106 48 Z" fill="#1E2749"/>
+  <path d="M88 86 C88 78 122 78 122 86 C122 98 114 104 105 104 C96 104 88 98 88 86 Z" fill="#273461"/>
+  <path d="M90 52 L96 36 L105 46 L114 34 L120 52 Z" fill="#F4F6FB"/>
+  <ellipse cx="90" cy="74" rx="8.5" ry="10.5" fill="#F4F6FB"/>
+  <ellipse cx="120" cy="74" rx="8.5" ry="10.5" fill="#F4F6FB"/>
+  <circle cx="91" cy="75" r="5" fill="#14182E"/>
+  <circle cx="119" cy="75" r="5" fill="#14182E"/>
+  <circle cx="93" cy="72" r="2.2" fill="#8CD9FA"/>
+  <circle cx="121" cy="72" r="2.2" fill="#8CD9FA"/>
+  <path d="M95 94 C101 99 109 99 115 94" fill="none" stroke="#F4F6FB" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Cyan-glow shield held in front -->
+  <path d="M106 112 L138 122 L134 154 C130 168 106 178 106 178 C106 178 82 168 78 154 L74 122 Z" fill="#8CD9FA"/>
+  <path d="M106 120 L130 128 L127 152 C124 162 106 170 106 170 C106 170 88 162 85 152 L82 128 Z" fill="#D8EEFF"/>
+  <path d="M106 130 L106 160 M92 145 L120 145" fill="none" stroke="#1E2749" stroke-width="3" stroke-linecap="round"/>
 </svg>

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +8,7 @@ import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/features/goals/application/daily_goal_controller.dart';
+import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
 import 'package:studyhelper/features/settings/application/backup_service.dart';
@@ -27,6 +28,22 @@ class NsfwBlockController extends AsyncNotifier<bool> {
   }
 }
 
+final invisibleWindowProvider =
+    AsyncNotifierProvider<InvisibleWindowController, bool>(
+      InvisibleWindowController.new,
+    );
+
+class InvisibleWindowController extends AsyncNotifier<bool> {
+  @override
+  Future<bool> build() => ref.read(hostApiProvider).getInvisibleWindow();
+
+  Future<void> toggle() async {
+    final next = !(state.valueOrNull ?? false);
+    await ref.read(hostApiProvider).setInvisibleWindow(next);
+    state = AsyncData(next);
+  }
+}
+
 class SettingsTab extends ConsumerWidget {
   const SettingsTab({super.key});
 
@@ -41,6 +58,8 @@ class SettingsTab extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     final strings = AppStrings(locale);
     final nsfwEnabled = ref.watch(nsfwBlockProvider).valueOrNull ?? true;
+    final invisibleWindow = ref.watch(invisibleWindowProvider).valueOrNull ?? false;
+    final vpn = ref.watch(vpnStateProvider).valueOrNull;
 
     return CustomScrollView(
       slivers: [
@@ -153,6 +172,26 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => ref.read(nsfwBlockProvider.notifier).toggle(),
                   ),
+                  Divider(height: 1, color: colors.borderSubtle),
+                  _SettingsRow(
+                    icon: Icons.wifi_off_rounded,
+                    title: 'Internet Blocker (Local VPN)',
+                    trailingText: vpn == null
+                        ? 'Open'
+                        : (vpn.isRunning
+                              ? '${vpn.activeBlockedPackages.length} offline'
+                              : 'Off'),
+                    colors: colors,
+                    onTap: () => context.push('/vpn'),
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
+                  _SettingsRow(
+                    icon: Icons.layers_outlined,
+                    title: 'Restriction Groups',
+                    trailingText: '${vpn?.groups.length ?? 0} groups',
+                    colors: colors,
+                    onTap: () => context.push('/groups'),
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -209,12 +248,79 @@ class SettingsTab extends ConsumerWidget {
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
+                    icon: Icons.visibility_off_outlined,
+                    title: 'Invisible Window',
+                    trailingText: invisibleWindow ? 'Hidden' : 'Off',
+                    colors: colors,
+                    onTap: () =>
+                        ref.read(invisibleWindowProvider.notifier).toggle(),
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
+                  _SettingsRow(
                     icon: Icons.battery_saver_rounded,
                     title: 'OEM Battery & Autostart',
                     trailingText: 'System',
                     colors: colors,
                     onTap: () =>
                         ref.read(hostApiProvider).openOemBatterySettings(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                'Community & Support',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              _SectionCard(
+                colors: colors,
+                children: [
+                  _SettingsRow(
+                    icon: Icons.code_rounded,
+                    title: 'Contribute on GitHub',
+                    trailingText: 'FOSS',
+                    colors: colors,
+                    onTap: () => ref.read(hostApiProvider).openExternalUrl(
+                      'https://github.com/itzadhi/studyhelper',
+                    ),
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
+                  _SettingsRow(
+                    icon: Icons.lightbulb_outline_rounded,
+                    title: 'Suggest a Feature',
+                    trailingText: 'Idea',
+                    colors: colors,
+                    onTap: () => ref.read(hostApiProvider).openExternalUrl(
+                      'https://github.com/itzadhi/studyhelper/issues/new?template=feature_request.md',
+                    ),
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
+                  _SettingsRow(
+                    icon: Icons.bug_report_outlined,
+                    title: 'Report a Bug / Bug Fix',
+                    trailingText: 'GitHub',
+                    colors: colors,
+                    onTap: () async {
+                      final diag =
+                          'StudyHelper Diagnostics\n'
+                          '- Theme: ${themeMode.name}\n'
+                          '- Permissions: ${perms?.grantedCount ?? 0}/6\n'
+                          '- Monitored apps: $monitoredCount\n'
+                          '- VPN consent: ${vpn?.hasConsent ?? false}, running: ${vpn?.isRunning ?? false}';
+                      await Clipboard.setData(ClipboardData(text: diag));
+                      await ref.read(hostApiProvider).openExternalUrl(
+                        'https://github.com/itzadhi/studyhelper/issues/new?template=bug_report.md',
+                      );
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Diagnostics copied to clipboard. Opening GitHub issue page...',
+                            ),
+                          ),
+                        );
+                      }
+                    },
                   ),
                 ],
               ),

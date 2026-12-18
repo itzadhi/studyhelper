@@ -34,6 +34,7 @@ dependencies:
   go_router: ^14.8.1
   fl_chart: ^0.70.2
   flutter_svg: ^2.0.17
+  material_ui: ^1.14.0
 
 dev_dependencies:
   flutter_test:

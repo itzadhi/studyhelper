@@ -40,7 +40,7 @@ class InstalledAppsRepository(private val context: Context) {
             if (pkg == context.packageName || !seen.add(pkg)) {
                 continue
             }
-            val label = info.loadLabel(pm)?.toString()?.trim().takeUnless { it.isNullOrEmpty() } ?: pkg
+            val label = info.loadLabel(pm).toString().trim().takeUnless { it.isEmpty() } ?: pkg
             val iconBytes = if (includeIcons) {
                 drawableToPngBytes(info.loadIcon(pm))
             } else {

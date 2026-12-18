@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
@@ -305,6 +305,54 @@ abstract final class AppTheme {
         backgroundColor: colors.bgSurfaceAlt,
         contentTextStyle: TextStyle(color: colors.textPrimary),
         behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.tile),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: colors.accentLavender,
+          foregroundColor: colors.onAccent,
+          minimumSize: const Size(0, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colors.textPrimary,
+          side: BorderSide(color: colors.borderSubtle),
+          minimumSize: const Size(0, 46),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+          ),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.onAccent
+              : colors.textSecondary,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.accentLavender
+              : colors.bgSurfaceAlt,
+        ),
+        trackOutlineColor: WidgetStateProperty.all(colors.borderSubtle),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: colors.bgSurfaceAlt,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadii.tile),
+          borderSide: BorderSide(color: colors.borderSubtle),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadii.tile),
+          borderSide: BorderSide(color: colors.borderSubtle),
+        ),
       ),
       extensions: [colors],
     );

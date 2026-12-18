@@ -428,6 +428,26 @@ class StudyHelperHostApiImpl(
         startActivitySafely(BlackholeVpnService.openVpnSettingsIntent())
     }
 
+    override fun getInvisibleWindow(): Boolean {
+        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(MainActivity.KEY_INVISIBLE_WINDOW, false)
+    }
+
+    override fun setInvisibleWindow(enabled: Boolean) {
+        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(MainActivity.KEY_INVISIBLE_WINDOW, enabled).apply()
+        (activity as? MainActivity)?.applyInvisibleWindow(enabled)
+    }
+
+    override fun openExternalUrl(url: String) {
+        val trimmed = url.trim()
+        if (!trimmed.startsWith("https://")) return
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(trimmed)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        startActivitySafely(intent)
+    }
+
     private fun applyVpnConfigChange(
         oldConfig: VpnRuleConfig,
         newConfig: VpnRuleConfig,
@@ -470,6 +490,7 @@ class StudyHelperHostApiImpl(
     private fun hasUsageStatsPermission(): Boolean {
         val appOps = activity.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            @Suppress("DEPRECATION")
             appOps.unsafeCheckOpNoThrow(
                 AppOpsManager.OPSTR_GET_USAGE_STATS,
                 Process.myUid(),

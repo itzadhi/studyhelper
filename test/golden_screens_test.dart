@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
@@ -271,6 +271,15 @@ class _GoldenFakeApi extends StudyHelperHostApi {
 
   @override
   Future<void> openVpnSettings() async {}
+
+  @override
+  Future<bool> getInvisibleWindow() async => false;
+
+  @override
+  Future<void> setInvisibleWindow(bool enabled) async {}
+
+  @override
+  Future<void> openExternalUrl(String url) async {}
 }
 
 Widget _wrapScreen(Widget child, ThemeMode mode) {

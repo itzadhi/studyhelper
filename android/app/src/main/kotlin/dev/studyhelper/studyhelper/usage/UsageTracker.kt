@@ -76,8 +76,8 @@ class UsageTracker(private val context: Context) {
             } catch (_: PackageManager.NameNotFoundException) {
                 return null
             }
-            val label = pm.getApplicationLabel(appInfo)?.toString()?.trim()
-                .takeUnless { it.isNullOrEmpty() } ?: pkg
+            val label = pm.getApplicationLabel(appInfo).toString().trim()
+                .takeUnless { it.isEmpty() } ?: pkg
             val meta = Pair(label, drawableToPngBytes(pm.getApplicationIcon(appInfo)))
             appMetaCache[pkg] = meta
             return meta

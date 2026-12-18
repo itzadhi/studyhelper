@@ -356,4 +356,8 @@ abstract class StudyHelperHostApi {
   VpnHardeningStatus getVpnHardeningStatus();
   void requestVpnConsent();
   void openVpnSettings();
+
+  bool getInvisibleWindow();
+  void setInvisibleWindow(bool enabled);
+  void openExternalUrl(String url);
 }

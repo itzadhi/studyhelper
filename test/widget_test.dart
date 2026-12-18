@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studyhelper/app/app.dart';
@@ -390,6 +390,22 @@ class _FakeHostApi extends StudyHelperHostApi {
 
   @override
   Future<void> openVpnSettings() async {}
+
+  bool invisibleWindow = false;
+  String? openedUrl;
+
+  @override
+  Future<bool> getInvisibleWindow() async => invisibleWindow;
+
+  @override
+  Future<void> setInvisibleWindow(bool enabled) async {
+    invisibleWindow = enabled;
+  }
+
+  @override
+  Future<void> openExternalUrl(String url) async {
+    openedUrl = url;
+  }
 }
 
 void main() {
@@ -589,6 +605,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Appearance'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Permissions & Engine'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(CustomScrollView).last,
+        matching: find.byType(Scrollable),
+      ),
+    );
     expect(find.text('Permissions & Engine'), findsOneWidget);
   });
 
@@ -929,5 +953,21 @@ void main() {
     await tester.pumpAndSettle();
     final state = await fakeApi.getVpnState();
     expect(state.blockedPackages, contains('com.android.chrome'));
+
+    await tester.scrollUntilVisible(
+      find.text('Restriction Groups & Schedules'),
+      -200,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(find.text('Restriction Groups & Schedules'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Restriction Groups & Schedules'));
+    await tester.pumpAndSettle();
+    expect(find.text('No groups yet'), findsOneWidget);
   });
 }

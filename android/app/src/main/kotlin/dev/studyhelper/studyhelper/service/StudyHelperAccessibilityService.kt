@@ -153,7 +153,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         // 0. Settings Guard (active in PROTECTED and REQUESTED states).
         val (protection, _) = protectionRepo.loadAndCheckpoint()
         if (protection.guardsActive()) {
-            val eventTexts = event.text?.map { it.toString() } ?: emptyList()
+            val eventTexts = event.text.map { it.toString() }
             val cls = event.className?.toString()
             if (settingsGuard.shouldBlock(pkg, cls, eventTexts)) {
                 if (now - lastGuardTriggerElapsedMs > GUARD_RATE_LIMIT_MS) {
@@ -497,8 +497,8 @@ class StudyHelperAccessibilityService : AccessibilityService() {
                 @Suppress("DEPRECATION")
                 packageManager.getApplicationInfo(pkg, 0)
             }
-            packageManager.getApplicationLabel(info)?.toString()?.trim()
-                .takeUnless { it.isNullOrEmpty() } ?: pkg
+            packageManager.getApplicationLabel(info).toString().trim()
+                .takeUnless { it.isEmpty() } ?: pkg
         } catch (_: Exception) {
             pkg
         }

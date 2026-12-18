@@ -284,6 +284,32 @@ class VpnHardeningStatus {
   final bool rulesIntegrityValid;
 }
 
+class VpnDiagnostics {
+  const VpnDiagnostics({
+    required this.hasConsent,
+    required this.isRunning,
+    required this.allowedPackageCount,
+    required this.lastException,
+    required this.packetsRead,
+    required this.packetsDropped,
+    required this.fastFailSent,
+    required this.activeRuleSet,
+    required this.lastSyncEpochMs,
+    required this.anotherVpnActive,
+  });
+
+  final bool hasConsent;
+  final bool isRunning;
+  final int allowedPackageCount;
+  final String lastException;
+  final int packetsRead;
+  final int packetsDropped;
+  final int fastFailSent;
+  final List<String> activeRuleSet;
+  final int lastSyncEpochMs;
+  final bool anotherVpnActive;
+}
+
 @HostApi()
 abstract class StudyHelperHostApi {
   PermissionStatus getPermissionStatus();
@@ -354,6 +380,7 @@ abstract class StudyHelperHostApi {
   bool openVpnEditWindow(String pin);
   List<VpnAttemptStat> getBlockedAttemptStats();
   VpnHardeningStatus getVpnHardeningStatus();
+  VpnDiagnostics getVpnDiagnostics();
   void requestVpnConsent();
   void openVpnSettings();
 

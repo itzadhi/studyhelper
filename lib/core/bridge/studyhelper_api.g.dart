@@ -1016,6 +1016,92 @@ class VpnHardeningStatus {
 ;
 }
 
+class VpnDiagnostics {
+  VpnDiagnostics({
+    required this.hasConsent,
+    required this.isRunning,
+    required this.allowedPackageCount,
+    required this.lastException,
+    required this.packetsRead,
+    required this.packetsDropped,
+    required this.fastFailSent,
+    required this.activeRuleSet,
+    required this.lastSyncEpochMs,
+    required this.anotherVpnActive,
+  });
+
+  bool hasConsent;
+
+  bool isRunning;
+
+  int allowedPackageCount;
+
+  String lastException;
+
+  int packetsRead;
+
+  int packetsDropped;
+
+  int fastFailSent;
+
+  List<String> activeRuleSet;
+
+  int lastSyncEpochMs;
+
+  bool anotherVpnActive;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      hasConsent,
+      isRunning,
+      allowedPackageCount,
+      lastException,
+      packetsRead,
+      packetsDropped,
+      fastFailSent,
+      activeRuleSet,
+      lastSyncEpochMs,
+      anotherVpnActive,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static VpnDiagnostics decode(Object result) {
+    result as List<Object?>;
+    return VpnDiagnostics(
+      hasConsent: result[0]! as bool,
+      isRunning: result[1]! as bool,
+      allowedPackageCount: result[2]! as int,
+      lastException: result[3]! as String,
+      packetsRead: result[4]! as int,
+      packetsDropped: result[5]! as int,
+      fastFailSent: result[6]! as int,
+      activeRuleSet: (result[7] as List<Object?>?)!.cast<String>(),
+      lastSyncEpochMs: result[8]! as int,
+      anotherVpnActive: result[9]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! VpnDiagnostics || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -1078,6 +1164,9 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is VpnHardeningStatus) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
+    }    else if (value is VpnDiagnostics) {
+      buffer.putUint8(147);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -1125,6 +1214,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return VpnAttemptStat.decode(readValue(buffer)!);
       case 146: 
         return VpnHardeningStatus.decode(readValue(buffer)!);
+      case 147: 
+        return VpnDiagnostics.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -2201,6 +2292,34 @@ class StudyHelperHostApi {
       );
     } else {
       return (pigeonVar_replyList[0] as VpnHardeningStatus?)!;
+    }
+  }
+
+  Future<VpnDiagnostics> getVpnDiagnostics() async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getVpnDiagnostics$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as VpnDiagnostics?)!;
     }
   }
 

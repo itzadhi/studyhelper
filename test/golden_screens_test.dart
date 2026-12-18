@@ -267,6 +267,20 @@ class _GoldenFakeApi extends StudyHelperHostApi {
       );
 
   @override
+  Future<VpnDiagnostics> getVpnDiagnostics() async => VpnDiagnostics(
+    hasConsent: true,
+    isRunning: false,
+    allowedPackageCount: 0,
+    lastException: '',
+    packetsRead: 0,
+    packetsDropped: 0,
+    fastFailSent: 0,
+    activeRuleSet: const [],
+    lastSyncEpochMs: 0,
+    anotherVpnActive: false,
+  );
+
+  @override
   Future<void> requestVpnConsent() async {}
 
   @override

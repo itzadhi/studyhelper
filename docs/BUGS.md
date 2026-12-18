@@ -1,0 +1,13 @@
+# Confirmed Bugs & Root-Cause Log (`BUGS.md`)
+
+## 1. Blackhole VPN Crash on Android 15/16 (`targetSDK=36`) — FIXED in `2935304`
+- **Symptom:** App repeatedly crashed ("StudyHelper keeps stopping") whenever `BlackholeVpnService` started.
+- **Root Cause (`adb logcat`):** `android.app.MissingForegroundServiceTypeException: Starting FGS without a type ... targetSDK=36` at `BlackholeVpnService.onStartCommand`.
+- **Fix:** Declared `android:foregroundServiceType="specialUse"` + `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` in `AndroidManifest.xml` and passed `ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE` on API 34+.
+
+## 2. Silent No-Op When Toggling Apps Before VPN Consent — FIXED
+- **Symptom:** Toggling an app's internet-block switch before tapping "Grant Local VPN Permission" saved the rule in SQLite, but `BlackholeVpnService.sync()` aborted silently (`"Cannot start Blackhole VPN: user consent needed"`) without prompting Android's `VpnService.prepare()` dialog.
+- **Device Evidence (`RZCW81WJY8Y`):**
+  - `aapt dump permissions` confirmed zero `android.permission.INTERNET`.
+  - Once consent is granted, `dumpsys connectivity` and `ip route` / `ip -6 route` confirmed `tun0` IS established without `INTERNET` permission (`UIDs: [10233-10233, 20233-20233]`, `default dev tun0` IPv4 + `default dev tun0` IPv6).
+- **Fix:** Toggling any internet-block switch/trigger/group ON while `!hasConsent` now automatically triggers `requestVpnConsent()`, and a debug-only `VpnDiagnosticsScreen` exposes live tunnel/packet/sync/error telemetry.

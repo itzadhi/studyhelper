@@ -411,6 +411,22 @@ class StudyHelperHostApiImpl(
         )
     }
 
+    override fun getVpnDiagnostics(): VpnDiagnostics {
+        val active = BlackholeVpnService.activeBlockedPackages
+        return VpnDiagnostics(
+            hasConsent = BlackholeVpnService.hasConsent(activity),
+            isRunning = BlackholeVpnService.isServiceRunning,
+            allowedPackageCount = active.size.toLong(),
+            lastException = BlackholeVpnService.lastError,
+            packetsRead = BlackholeVpnService.totalPacketsRead,
+            packetsDropped = BlackholeVpnService.totalPacketsDropped,
+            fastFailSent = BlackholeVpnService.totalFastFailSent,
+            activeRuleSet = active.sorted(),
+            lastSyncEpochMs = BlackholeVpnService.lastSyncEpochMs,
+            anotherVpnActive = BlackholeVpnService.isAnotherVpnActive(activity),
+        )
+    }
+
     override fun requestVpnConsent() {
         val prepareIntent = VpnService.prepare(activity)
         if (prepareIntent != null) {

@@ -175,6 +175,7 @@ class BlackholeVpnService : VpnService() {
         val tun = try {
             builder.establish()
         } catch (e: Exception) {
+            lastError = "${e.javaClass.simpleName}: ${e.message}"
             Log.e(TAG, "Failed to establish Blackhole VPN: ${e.message}")
             null
         }
@@ -192,6 +193,8 @@ class BlackholeVpnService : VpnService() {
         currentBlockedPackages = blocked
         activeBlockedPackages = blocked
         isServiceRunning = true
+        lastError = ""
+        lastSyncEpochMs = System.currentTimeMillis()
         running.set(true)
 
         readerThread = Thread(
@@ -222,9 +225,13 @@ class BlackholeVpnService : VpnService() {
                 if (len < 0) break
                 if (len == 0) continue
 
+                totalPacketsRead++
+                totalPacketsDropped++
                 val reply = PacketResponder.buildFastFailReply(buffer, len)
                 if (reply != null) {
-                    runCatching { output.write(reply) }
+                    runCatching { output.write(reply) }.onSuccess {
+                        totalFastFailSent++
+                    }
                 }
 
                 pendingAttempts++
@@ -240,6 +247,7 @@ class BlackholeVpnService : VpnService() {
             }
         } catch (e: Exception) {
             if (running.get()) {
+                lastError = "${e.javaClass.simpleName}: ${e.message}"
                 Log.w(TAG, "Blackhole VPN reader exited: ${e.message}")
             }
         } finally {
@@ -416,6 +424,35 @@ class BlackholeVpnService : VpnService() {
         @Volatile
         var isLockdownCached: Boolean = false
             private set
+
+        @Volatile
+        var totalPacketsRead: Long = 0L
+            private set
+
+        @Volatile
+        var totalPacketsDropped: Long = 0L
+            private set
+
+        @Volatile
+        var totalFastFailSent: Long = 0L
+            private set
+
+        @Volatile
+        var lastError: String = ""
+            private set
+
+        @Volatile
+        var lastSyncEpochMs: Long = 0L
+            private set
+
+        fun isAnotherVpnActive(context: Context): Boolean {
+            if (isServiceRunning) return false
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+                ?: return false
+            val activeNet = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(activeNet) ?: return false
+            return caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        }
 
         fun hasConsent(context: Context): Boolean = prepare(context) == null
 

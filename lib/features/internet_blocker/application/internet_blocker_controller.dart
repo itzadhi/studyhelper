@@ -17,6 +17,12 @@ final vpnAttemptStatsProvider = FutureProvider<List<VpnAttemptStat>>((ref) async
   return api.getBlockedAttemptStats();
 });
 
+final vpnDiagnosticsProvider = FutureProvider<VpnDiagnostics>((ref) async {
+  ref.watch(vpnStateProvider);
+  final api = ref.watch(hostApiProvider);
+  return api.getVpnDiagnostics();
+});
+
 class VpnStateController extends AsyncNotifier<VpnState> {
   @override
   Future<VpnState> build() async {
@@ -32,7 +38,13 @@ class VpnStateController extends AsyncNotifier<VpnState> {
   Future<bool> toggleApp(String packageName, bool enabled) async {
     final api = ref.read(hostApiProvider);
     final ok = await api.setInternetBlock(packageName, enabled);
-    if (ok) await refresh();
+    if (ok) {
+      if (enabled && !(state.valueOrNull?.hasConsent ?? true)) {
+        await requestConsent();
+      } else {
+        await refresh();
+      }
+    }
     return ok;
   }
 

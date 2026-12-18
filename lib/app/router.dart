@@ -7,6 +7,7 @@ import 'package:studyhelper/features/focus_session/presentation/focus_session_sc
 import 'package:studyhelper/features/home/presentation/home_screen.dart';
 import 'package:studyhelper/features/internet_blocker/presentation/internet_blocker_screen.dart';
 import 'package:studyhelper/features/internet_blocker/presentation/restriction_groups_screen.dart';
+import 'package:studyhelper/features/internet_blocker/presentation/vpn_diagnostics_screen.dart';
 import 'package:studyhelper/features/nsfw/presentation/nsfw_blocker_screen.dart';
 import 'package:studyhelper/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:studyhelper/features/overnight/presentation/overnight_screen.dart';
@@ -99,6 +100,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/groups',
         pageBuilder: (context, state) =>
             _smoothPage(state, const RestrictionGroupsScreen()),
+      ),
+      GoRoute(
+        path: '/vpn-diagnostics',
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const VpnDiagnosticsScreen()),
       ),
     ],
   );

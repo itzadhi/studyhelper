@@ -386,6 +386,20 @@ class _FakeHostApi extends StudyHelperHostApi {
       );
 
   @override
+  Future<VpnDiagnostics> getVpnDiagnostics() async => VpnDiagnostics(
+    hasConsent: true,
+    isRunning: _vpnQuick && _vpnBlocked.isNotEmpty,
+    allowedPackageCount: _vpnBlocked.length,
+    lastException: '',
+    packetsRead: 0,
+    packetsDropped: 0,
+    fastFailSent: 0,
+    activeRuleSet: _vpnBlocked.toList(),
+    lastSyncEpochMs: 0,
+    anotherVpnActive: false,
+  );
+
+  @override
   Future<void> requestVpnConsent() async {}
 
   @override

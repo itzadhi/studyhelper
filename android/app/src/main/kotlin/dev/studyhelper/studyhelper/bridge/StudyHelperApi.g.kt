@@ -747,6 +747,61 @@ data class VpnHardeningStatus (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class VpnDiagnostics (
+  val hasConsent: Boolean,
+  val isRunning: Boolean,
+  val allowedPackageCount: Long,
+  val lastException: String,
+  val packetsRead: Long,
+  val packetsDropped: Long,
+  val fastFailSent: Long,
+  val activeRuleSet: List<String>,
+  val lastSyncEpochMs: Long,
+  val anotherVpnActive: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): VpnDiagnostics {
+      val hasConsent = pigeonVar_list[0] as Boolean
+      val isRunning = pigeonVar_list[1] as Boolean
+      val allowedPackageCount = pigeonVar_list[2] as Long
+      val lastException = pigeonVar_list[3] as String
+      val packetsRead = pigeonVar_list[4] as Long
+      val packetsDropped = pigeonVar_list[5] as Long
+      val fastFailSent = pigeonVar_list[6] as Long
+      val activeRuleSet = pigeonVar_list[7] as List<String>
+      val lastSyncEpochMs = pigeonVar_list[8] as Long
+      val anotherVpnActive = pigeonVar_list[9] as Boolean
+      return VpnDiagnostics(hasConsent, isRunning, allowedPackageCount, lastException, packetsRead, packetsDropped, fastFailSent, activeRuleSet, lastSyncEpochMs, anotherVpnActive)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      hasConsent,
+      isRunning,
+      allowedPackageCount,
+      lastException,
+      packetsRead,
+      packetsDropped,
+      fastFailSent,
+      activeRuleSet,
+      lastSyncEpochMs,
+      anotherVpnActive,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is VpnDiagnostics) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -840,6 +895,11 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
           VpnHardeningStatus.fromList(it)
         }
       }
+      147.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnDiagnostics.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -917,6 +977,10 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(146)
         writeValue(stream, value.toList())
       }
+      is VpnDiagnostics -> {
+        stream.write(147)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -965,6 +1029,7 @@ interface StudyHelperHostApi {
   fun openVpnEditWindow(pin: String): Boolean
   fun getBlockedAttemptStats(): List<VpnAttemptStat>
   fun getVpnHardeningStatus(): VpnHardeningStatus
+  fun getVpnDiagnostics(): VpnDiagnostics
   fun requestVpnConsent()
   fun openVpnSettings()
   fun getInvisibleWindow(): Boolean
@@ -1645,6 +1710,21 @@ interface StudyHelperHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.getVpnHardeningStatus())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getVpnDiagnostics$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getVpnDiagnostics())
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)
             }

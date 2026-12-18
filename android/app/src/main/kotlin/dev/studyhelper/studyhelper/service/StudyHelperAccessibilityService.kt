@@ -3,8 +3,10 @@ package dev.studyhelper.studyhelper.service
 import android.accessibilityservice.AccessibilityService
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
@@ -21,6 +23,7 @@ import dev.studyhelper.studyhelper.protection.SettingsGuard
 import dev.studyhelper.studyhelper.ui.BlockActivity
 import dev.studyhelper.studyhelper.ui.BlockOverlayManager
 import dev.studyhelper.studyhelper.ui.ReelsDynamicIslandManager
+import dev.studyhelper.studyhelper.usage.UsageLimitEngine
 import dev.studyhelper.studyhelper.usage.UsageTracker
 import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
 import dev.studyhelper.studyhelper.vpn.VpnRuleResolver
@@ -41,8 +44,10 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     private lateinit var protectionRepo: ProtectionRepository
     private lateinit var settingsGuard: SettingsGuard
     private lateinit var nsfwBlocker: NsfwBlocker
+    private lateinit var usageLimitEngine: UsageLimitEngine
     private val handler = Handler(Looper.getMainLooper())
     private val imePackages = HashSet<String>()
+    private var screenReceiverRegistered = false
 
     private var currentForegroundPkg: String? = null
     private var lastLaunchedPkg: String? = null
@@ -51,6 +56,79 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     private var lastShortCheckElapsedMs: Long = 0L
     private var inShortVideoMode: Boolean = false
     private val reelDetector = ReelScrollDetector()
+
+    private val dailyLimitCheckRunnable = Runnable {
+        val now = SystemClock.elapsedRealtime()
+        usageLimitEngine.flushActiveHeartbeat(now)
+        val pkg = currentForegroundPkg ?: return@Runnable
+        if (!whitelistManager.isAlwaysAllowed(pkg)) {
+            val launchCount = dbHelper.getDailyLaunchCount(pkg)
+            val decision = usageLimitEngine.evaluatePackage(
+                pkg = pkg,
+                appName = resolveAppName(pkg),
+                nowElapsedMs = now,
+                launchCount = launchCount,
+            )
+            if (decision.isBlocked) {
+                Log.i(TAG, "Mid-session limit reached on $pkg: ${decision.badgeLabel}")
+                triggerBlock(
+                    pkg = pkg,
+                    badgeLabel = decision.badgeLabel,
+                    subtitle = decision.subtitle,
+                    isFocusSession = true,
+                    persistUntilDismiss = true,
+                )
+                return@Runnable
+            }
+            decision.nextEnforcementDelayMs?.let { delayMs ->
+                scheduleDailyLimitCheck(delayMs)
+            }
+        }
+        checkActiveResumedForPipOrSplitScreen()
+    }
+
+    private val usageHeartbeatRunnable: Runnable = object : Runnable {
+        override fun run() {
+            val now = SystemClock.elapsedRealtime()
+            usageLimitEngine.flushActiveHeartbeat(now)
+            if (currentForegroundPkg != null && usageLimitEngine.isInteractive()) {
+                handler.postDelayed(this, USAGE_HEARTBEAT_MS)
+            }
+        }
+    }
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val now = SystemClock.elapsedRealtime()
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    usageLimitEngine.onScreenOff(now)
+                    handler.removeCallbacks(dailyLimitCheckRunnable)
+                    handler.removeCallbacks(usageHeartbeatRunnable)
+                    handler.removeCallbacks(antiDoomTicker)
+                }
+                Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
+                    val pkg = currentForegroundPkg
+                    if (pkg != null && !IGNORED_SYSTEM_PACKAGES.contains(pkg)) {
+                        usageLimitEngine.onForegroundChanged(setOf(pkg), now)
+                        handler.post(dailyLimitCheckRunnable)
+                        handler.removeCallbacks(usageHeartbeatRunnable)
+                        handler.postDelayed(usageHeartbeatRunnable, USAGE_HEARTBEAT_MS)
+                    }
+                }
+                UsageLimitEngine.ACTION_ENFORCE_USAGE_LIMIT -> {
+                    handler.post(dailyLimitCheckRunnable)
+                }
+            }
+        }
+    }
+
+    private fun scheduleDailyLimitCheck(delayMs: Long) {
+        val clamped = delayMs.coerceAtLeast(250L)
+        handler.removeCallbacks(dailyLimitCheckRunnable)
+        handler.postDelayed(dailyLimitCheckRunnable, clamped)
+        usageLimitEngine.scheduleExactEnforcement(clamped)
+    }
 
     private val limitRunnable = Runnable {
         val pkg = currentForegroundPkg ?: return@Runnable
@@ -107,12 +185,29 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         protectionRepo = ProtectionRepository(this)
         settingsGuard = SettingsGuard.loadFromAssets(this)
         nsfwBlocker = NsfwBlocker.loadFromAssets(this)
+        usageLimitEngine = UsageLimitEngine(this, dbHelper)
+        activeUsageLimitEngine = usageLimitEngine
         reelsIsland = ReelsDynamicIslandManager(this)
         overlayManager = BlockOverlayManager(this, dbHelper) {
             performGlobalAction(GLOBAL_ACTION_HOME)
         }
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
         imm?.inputMethodList?.forEach { imePackages.add(it.packageName) }
+        if (!screenReceiverRegistered) {
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
+                addAction(UsageLimitEngine.ACTION_ENFORCE_USAGE_LIMIT)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(screenReceiver, filter, RECEIVER_NOT_EXPORTED)
+            } else {
+                @Suppress("UnspecifiedRegisterReceiverFlag")
+                registerReceiver(screenReceiver, filter)
+            }
+            screenReceiverRegistered = true
+        }
         EngineForegroundService.sync(this)
         Log.i(TAG, "StudyHelperAccessibilityService connected")
     }
@@ -207,89 +302,38 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         }
 
         // 2b. Per-App & Restriction Group Rules (launch limit, active period, daily timer, group schedule/limit).
+        usageLimitEngine.onForegroundChanged(setOf(pkg), now)
+        handler.removeCallbacks(usageHeartbeatRunnable)
+        handler.postDelayed(usageHeartbeatRunnable, USAGE_HEARTBEAT_MS)
+        handler.removeCallbacks(dailyLimitCheckRunnable)
+        usageLimitEngine.cancelExactEnforcement()
+
         if (!whitelistManager.isAlwaysAllowed(pkg)) {
             val isNewLaunch = pkg != lastLaunchedPkg
             lastLaunchedPkg = pkg
-            val perApp = dbHelper.getPerAppRule(pkg)
             val launchCount = if (isNewLaunch) {
                 dbHelper.incrementDailyLaunch(pkg)
             } else {
                 dbHelper.getDailyLaunchCount(pkg)
             }
-            if (perApp.launchLimit > 0 && launchCount > perApp.launchLimit) {
+            val decision = usageLimitEngine.evaluatePackage(
+                pkg = pkg,
+                appName = resolveAppName(pkg),
+                nowElapsedMs = now,
+                launchCount = launchCount,
+            )
+            if (decision.isBlocked) {
                 triggerBlock(
                     pkg = pkg,
-                    badgeLabel = "LAUNCH LIMIT REACHED",
-                    subtitle = "${resolveAppName(pkg)} reached ${perApp.launchLimit} opens today.",
+                    badgeLabel = decision.badgeLabel,
+                    subtitle = decision.subtitle,
                     isFocusSession = true,
                     persistUntilDismiss = true,
                 )
                 return
             }
-            val cal = Calendar.getInstance()
-            val minuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
-            if (perApp.hasActivePeriod() &&
-                !VpnRuleResolver.isMinuteInSchedule(
-                    minuteOfDay,
-                    perApp.activeStartMinute,
-                    perApp.activeEndMinute,
-                )
-            ) {
-                triggerBlock(
-                    pkg = pkg,
-                    badgeLabel = "OUTSIDE ACTIVE PERIOD",
-                    subtitle = "${resolveAppName(pkg)} is paused outside its allowed hours.",
-                    isFocusSession = true,
-                    persistUntilDismiss = true,
-                )
-                return
-            }
-
-            val vpnCfg = dbHelper.getVpnRuleConfig()
-            val matchingGroups = vpnCfg.groups.filter { it.enabled && it.packages.contains(pkg) }
-            val scheduledGroup = matchingGroups.firstOrNull {
-                it.scheduleEnabled && VpnRuleResolver.isMinuteInSchedule(minuteOfDay, it.startMinute, it.endMinute)
-            }
-            if (scheduledGroup != null) {
-                triggerBlock(
-                    pkg = pkg,
-                    badgeLabel = "GROUP SCHEDULE",
-                    subtitle = "${resolveAppName(pkg)} is paused by ${scheduledGroup.name}.",
-                    isFocusSession = true,
-                    persistUntilDismiss = true,
-                )
-                return
-            }
-            val needsUsageCheck = perApp.dailyTimerMinutes > 0 || matchingGroups.any { it.dailyLimitMinutes > 0 }
-            if (needsUsageCheck) {
-                val trackedPkgs = (setOf(pkg) + matchingGroups.flatMap { it.packages }).toSet()
-                val snap = UsageTracker(this).collectSnapshot(true, trackedPkgs)
-                val byPkgSec = snap.appUsages.associate { it.packageName to it.totalSeconds }
-                val appSec = byPkgSec[pkg] ?: 0L
-                if (perApp.dailyTimerMinutes > 0 && appSec >= perApp.dailyTimerMinutes * 60L) {
-                    triggerBlock(
-                        pkg = pkg,
-                        badgeLabel = "DAILY TIMER REACHED",
-                        subtitle = "${resolveAppName(pkg)} reached its ${perApp.dailyTimerMinutes}m daily limit.",
-                        isFocusSession = true,
-                        persistUntilDismiss = true,
-                    )
-                    return
-                }
-                for (g in matchingGroups) {
-                    if (g.dailyLimitMinutes <= 0) continue
-                    val groupSec = g.packages.sumOf { p -> byPkgSec[p] ?: 0L }
-                    if (groupSec >= g.dailyLimitMinutes * 60L) {
-                        triggerBlock(
-                            pkg = pkg,
-                            badgeLabel = "GROUP LIMIT REACHED",
-                            subtitle = "${g.name} reached its ${g.dailyLimitMinutes}m combined daily limit.",
-                            isFocusSession = true,
-                            persistUntilDismiss = true,
-                        )
-                        return
-                    }
-                }
+            decision.nextEnforcementDelayMs?.let { delayMs ->
+                scheduleDailyLimitCheck(delayMs)
             }
         }
 
@@ -445,6 +489,9 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         handler.removeCallbacks(limitRunnable)
         handler.removeCallbacks(antiDoomTicker)
         handler.removeCallbacks(resetGraceRunnable)
+        handler.removeCallbacks(dailyLimitCheckRunnable)
+        handler.removeCallbacks(usageHeartbeatRunnable)
+        usageLimitEngine.onScreenOff(SystemClock.elapsedRealtime())
         overlayManager.dismiss()
         reelsIsland.dismiss()
         Log.w(TAG, "StudyHelperAccessibilityService interrupted")
@@ -454,6 +501,16 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         handler.removeCallbacks(limitRunnable)
         handler.removeCallbacks(antiDoomTicker)
         handler.removeCallbacks(resetGraceRunnable)
+        handler.removeCallbacks(dailyLimitCheckRunnable)
+        handler.removeCallbacks(usageHeartbeatRunnable)
+        if (::usageLimitEngine.isInitialized) {
+            usageLimitEngine.onScreenOff(SystemClock.elapsedRealtime())
+        }
+        if (screenReceiverRegistered) {
+            runCatching { unregisterReceiver(screenReceiver) }
+            screenReceiverRegistered = false
+        }
+        activeUsageLimitEngine = null
         overlayManager.dismiss()
         reelsIsland.dismiss()
         super.onDestroy()
@@ -465,7 +522,6 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         val overnightActive = dbHelper.getOvernightState().isCurrentlyBlocking()
         val antiDoom = dbHelper.getAntiDoomState()
         val cooldownActive = antiDoom.enabled && antiDoom.cooldownRemainingSeconds(now) > 0L
-        if (!focusActive && !overnightActive && !cooldownActive) return
 
         val usm = getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return
         val endMs = System.currentTimeMillis()
@@ -487,6 +543,9 @@ class StudyHelperAccessibilityService : AccessibilityService() {
                 UsageEvents.Event.ACTIVITY_STOPPED -> resumed.remove(p)
             }
         }
+        if (resumed.isNotEmpty() && ::usageLimitEngine.isInitialized) {
+            usageLimitEngine.onForegroundChanged(resumed, now)
+        }
         val monitored = dbHelper.getMonitoredPackages()
         for (pkg in resumed) {
             if ((focusActive || overnightActive) && !whitelistManager.isAlwaysAllowed(pkg)) {
@@ -506,6 +565,24 @@ class StudyHelperAccessibilityService : AccessibilityService() {
                     isFocusSession = false,
                 )
                 return
+            }
+            if (!whitelistManager.isAlwaysAllowed(pkg) && ::usageLimitEngine.isInitialized) {
+                val decision = usageLimitEngine.evaluatePackage(
+                    pkg = pkg,
+                    appName = resolveAppName(pkg),
+                    nowElapsedMs = now,
+                    launchCount = dbHelper.getDailyLaunchCount(pkg),
+                )
+                if (decision.isBlocked) {
+                    triggerBlock(
+                        pkg = pkg,
+                        badgeLabel = decision.badgeLabel,
+                        subtitle = decision.subtitle,
+                        isFocusSession = true,
+                        persistUntilDismiss = true,
+                    )
+                    return
+                }
             }
         }
     }
@@ -597,7 +674,11 @@ class StudyHelperAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val TAG = "StudyHelperEngine"
+        private const val USAGE_HEARTBEAT_MS = 15_000L
         private const val GRACE_RESET_MS = 15_000L
+        @Volatile
+        var activeUsageLimitEngine: UsageLimitEngine? = null
+            private set
         private const val GUARD_RATE_LIMIT_MS = 1_200L
         private const val SHORT_CHECK_THROTTLE_MS = 350L
         private const val REEL_SCROLL_DEBOUNCE_MS = 1_400L

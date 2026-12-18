@@ -42,6 +42,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         createVpnTables(db)
         createInvincibleWindowTable(db)
         createUpdate5Tables(db)
+        createDailyUsageStateTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -114,6 +115,24 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         if (oldVersion < 13) {
             createUpdate5Tables(db)
         }
+        if (oldVersion < 14) {
+            createDailyUsageStateTable(db)
+        }
+    }
+
+    private fun createDailyUsageStateTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_DAILY_USAGE_STATE (
+                day_key TEXT NOT NULL,
+                package_name TEXT NOT NULL,
+                used_ms INTEGER NOT NULL DEFAULT 0,
+                last_heartbeat_elapsed_ms INTEGER NOT NULL DEFAULT 0,
+                session_start_elapsed_ms INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (day_key, package_name)
+            )
+            """.trimIndent(),
+        )
     }
 
     private fun createUpdate5Tables(db: SQLiteDatabase) {
@@ -815,7 +834,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 13
+        private const val DATABASE_VERSION = 14
         private const val TABLE_MONITORED_APPS = "monitored_apps"
         private const val TABLE_ENGINE_STATE = "engine_state"
         private const val TABLE_PROTECTION_STATE = "protection_state"
@@ -827,6 +846,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         private const val TABLE_INVINCIBLE_WINDOW = "invincible_window"
         private const val TABLE_PER_APP_RULES = "per_app_rules"
         private const val TABLE_DAILY_LAUNCH_COUNTS = "daily_launch_counts"
+        private const val TABLE_DAILY_USAGE_STATE = "daily_usage_state"
         private const val TABLE_SESSION_UNDO = "session_undo"
         private const val TABLE_PENDING_REMOVALS = "pending_removals"
     }
@@ -914,6 +934,99 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
             arrayOf<Any>(dayKey, packageName),
         )
         return getDailyLaunchCount(packageName)
+    }
+
+    fun todayDayKey(): String {
+        return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
+    }
+
+    fun getDailyUsageMs(packageName: String, dayKey: String = todayDayKey()): Long {
+        readableDatabase.rawQuery(
+            "SELECT used_ms FROM $TABLE_DAILY_USAGE_STATE WHERE day_key = ? AND package_name = ?",
+            arrayOf(dayKey, packageName),
+        ).use { c ->
+            if (c.moveToFirst()) return c.getLong(0).coerceAtLeast(0L)
+        }
+        return 0L
+    }
+
+    fun getAllTodayUsageMs(dayKey: String = todayDayKey()): Map<String, Long> {
+        val out = HashMap<String, Long>()
+        readableDatabase.rawQuery(
+            "SELECT package_name, used_ms FROM $TABLE_DAILY_USAGE_STATE WHERE day_key = ?",
+            arrayOf(dayKey),
+        ).use { c ->
+            while (c.moveToNext()) {
+                out[c.getString(0)] = c.getLong(1).coerceAtLeast(0L)
+            }
+        }
+        return out
+    }
+
+    fun addDailyUsageMs(
+        packageName: String,
+        deltaMs: Long,
+        heartbeatElapsedMs: Long,
+        dayKey: String = todayDayKey(),
+    ): Long {
+        val safeDelta = deltaMs.coerceAtLeast(0L)
+        writableDatabase.execSQL(
+            """
+            INSERT INTO $TABLE_DAILY_USAGE_STATE (day_key, package_name, used_ms, last_heartbeat_elapsed_ms, session_start_elapsed_ms)
+            VALUES (?, ?, ?, ?, 0)
+            ON CONFLICT(day_key, package_name) DO UPDATE SET
+                used_ms = used_ms + excluded.used_ms,
+                last_heartbeat_elapsed_ms = excluded.last_heartbeat_elapsed_ms,
+                session_start_elapsed_ms = 0
+            """.trimIndent(),
+            arrayOf<Any>(dayKey, packageName, safeDelta, heartbeatElapsedMs),
+        )
+        return getDailyUsageMs(packageName, dayKey)
+    }
+
+    fun markOpenSessionHeartbeat(
+        packageName: String,
+        sessionStartElapsedMs: Long,
+        heartbeatElapsedMs: Long,
+        dayKey: String = todayDayKey(),
+    ) {
+        writableDatabase.execSQL(
+            """
+            INSERT INTO $TABLE_DAILY_USAGE_STATE (day_key, package_name, used_ms, last_heartbeat_elapsed_ms, session_start_elapsed_ms)
+            VALUES (?, ?, 0, ?, ?)
+            ON CONFLICT(day_key, package_name) DO UPDATE SET
+                last_heartbeat_elapsed_ms = excluded.last_heartbeat_elapsed_ms,
+                session_start_elapsed_ms = excluded.session_start_elapsed_ms
+            """.trimIndent(),
+            arrayOf<Any>(dayKey, packageName, heartbeatElapsedMs, sessionStartElapsedMs),
+        )
+    }
+
+    fun recoverOpenUsageSessions(dayKey: String = todayDayKey()) {
+        val rows = ArrayList<Triple<String, Long, Long>>()
+        readableDatabase.rawQuery(
+            """
+            SELECT package_name, last_heartbeat_elapsed_ms, session_start_elapsed_ms
+            FROM $TABLE_DAILY_USAGE_STATE
+            WHERE day_key = ? AND session_start_elapsed_ms > 0 AND last_heartbeat_elapsed_ms > session_start_elapsed_ms
+            """.trimIndent(),
+            arrayOf(dayKey),
+        ).use { c ->
+            while (c.moveToNext()) {
+                rows.add(Triple(c.getString(0), c.getLong(1), c.getLong(2)))
+            }
+        }
+        for ((pkg, heartbeat, start) in rows) {
+            val delta = (heartbeat - start).coerceIn(0L, 60_000L)
+            writableDatabase.execSQL(
+                """
+                UPDATE $TABLE_DAILY_USAGE_STATE
+                SET used_ms = used_ms + ?, session_start_elapsed_ms = 0
+                WHERE day_key = ? AND package_name = ?
+                """.trimIndent(),
+                arrayOf<Any>(delta, dayKey, pkg),
+            )
+        }
     }
 
     fun getDailyLaunchCount(packageName: String): Int {

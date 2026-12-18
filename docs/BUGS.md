@@ -11,3 +11,11 @@
   - `aapt dump permissions` confirmed zero `android.permission.INTERNET`.
   - Once consent is granted, `dumpsys connectivity` and `ip route` / `ip -6 route` confirmed `tun0` IS established without `INTERNET` permission (`UIDs: [10233-10233, 20233-20233]`, `default dev tun0` IPv4 + `default dev tun0` IPv6).
 - **Fix:** Toggling any internet-block switch/trigger/group ON while `!hasConsent` now automatically triggers `requestVpnConsent()`, and a debug-only `VpnDiagnosticsScreen` exposes live tunnel/packet/sync/error telemetry.
+
+## 3. App Usage Limits Not Enforced Mid-Session or During Screen-Off/Split-Screen — FIXED
+- **Symptom:** Per-app daily timers and group combined daily limits only triggered on app launch (`TYPE_WINDOW_STATE_CHANGED`), never mid-session when crossing the limit, and split-screen / crash recovery / screen-off tracking were inaccurate.
+- **Root Cause:**
+  1. `StudyHelperAccessibilityService` checked `dailyTimerMinutes` and `group.dailyLimitMinutes` only inside `TYPE_WINDOW_STATE_CHANGED` without scheduling a `Handler` timer or `AlarmManager` exact alarm for `limit - used`.
+  2. `UsageTracker.collectSnapshot` ran a full 7-day + PNG icon encode synchronously on launch and did not close active intervals on `SCREEN_NON_INTERACTIVE` / `DEVICE_SHUTDOWN`, nor persist incremental foreground heartbeats for crash recovery.
+  3. `checkActiveResumedForPipOrSplitScreen` only checked Focus/Overnight/Cooldown and skipped per-app and group daily limits.
+- **Fix:** Added `UsageLimitEvaluator` + `UsageLimitEngine` + `ExactLimitReceiver` + `daily_usage_state` SQLite table (separate from `ConfigGate`), scheduling exact `AlarmManager` + in-service `Handler` enforcement at `limit - used`, 15s interactive-only heartbeats with `ACTION_SCREEN_OFF` flush, split-screen evaluation, and debug `UsageDiagnosticsScreen`.

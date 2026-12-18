@@ -124,6 +124,18 @@ class UsageTracker(private val context: Context) {
         )
     }
 
+    /**
+     * Fast today-only UsageEvents query (no 7-day scan, no icon PNG encoding)
+     * for live engine limit checks.
+     */
+    fun computeTodayPerPackageMs(): Map<String, Long> {
+        val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
+            ?: return emptyMap()
+        val now = System.currentTimeMillis()
+        val todayStart = startOfDayMillis(0)
+        return computeDayUsage(usm, todayStart, now).perPackageMs
+    }
+
     private data class RawSession(
         val packageName: String,
         val startMillis: Long,
@@ -162,6 +174,8 @@ class UsageTracker(private val context: Context) {
                 type == UsageEvents.Event.ACTIVITY_STOPPED ||
                 @Suppress("DEPRECATION")
                 (type == UsageEvents.Event.MOVE_TO_BACKGROUND)
+            val isScreenOffOrShutdown = type == UsageEvents.Event.SCREEN_NON_INTERACTIVE ||
+                type == UsageEvents.Event.DEVICE_SHUTDOWN
 
             if (isResume) {
                 // Close any previous foreground app if OEM skipped its pause event.
@@ -174,6 +188,11 @@ class UsageTracker(private val context: Context) {
             } else if (isPause) {
                 val startedAt = activeStarts.remove(pkg) ?: continue
                 recordInterval(startedAt, event.timeStamp, startMs, pkg, perPackageMs, hourlyMs, rawSessions)
+            } else if (isScreenOffOrShutdown) {
+                for ((activePkg, startedAt) in activeStarts.entries.toList()) {
+                    recordInterval(startedAt, event.timeStamp, startMs, activePkg, perPackageMs, hourlyMs, rawSessions)
+                }
+                activeStarts.clear()
             }
         }
 

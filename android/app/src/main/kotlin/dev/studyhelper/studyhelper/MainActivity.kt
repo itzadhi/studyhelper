@@ -15,9 +15,11 @@ import dev.studyhelper.studyhelper.bridge.AppThemeMode
 import dev.studyhelper.studyhelper.bridge.StudyHelperHostApi
 import dev.studyhelper.studyhelper.bridge.StudyHelperHostApiImpl
 import dev.studyhelper.studyhelper.service.EngineForegroundService
+import dev.studyhelper.studyhelper.service.StudyHelperAccessibilityService
 import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,6 +71,36 @@ class MainActivity : FlutterActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             StudyHelperHostApiImpl(this),
         )
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "dev.studyhelper/usage_diagnostics",
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "getDiagnostics") {
+                val engine = StudyHelperAccessibilityService.activeUsageLimitEngine
+                val entries = engine?.snapshotDiagnostics()?.map { e ->
+                    mapOf(
+                        "packageName" to e.packageName,
+                        "usedMsToday" to e.usedMsToday,
+                        "limitMs" to e.limitMs,
+                        "dataSource" to e.dataSource,
+                        "launchCount" to e.launchCount,
+                        "launchLimit" to e.launchLimit,
+                        "nextEnforcementMs" to e.nextEnforcementMs,
+                        "lastDecision" to e.lastDecision,
+                        "lastReason" to e.lastReason,
+                    )
+                } ?: emptyList()
+                result.success(
+                    mapOf(
+                        "serviceRunning" to (engine != null),
+                        "lastEvents" to (engine?.lastEventsSummary ?: "service_inactive"),
+                        "entries" to entries,
+                    ),
+                )
+            } else {
+                result.notImplemented()
+            }
+        }
     }
 
     @Deprecated("Deprecated in Java")

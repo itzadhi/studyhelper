@@ -724,6 +724,89 @@ data class PendingRemovalItem (
 }
 
 /** Generated class from Pigeon that represents data sent in messages. */
+data class RemoteReleaseInfo (
+  val tagName: String,
+  val publishedAt: String,
+  val body: String,
+  val htmlUrl: String,
+  val checkedAtMs: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): RemoteReleaseInfo {
+      val tagName = pigeonVar_list[0] as String
+      val publishedAt = pigeonVar_list[1] as String
+      val body = pigeonVar_list[2] as String
+      val htmlUrl = pigeonVar_list[3] as String
+      val checkedAtMs = pigeonVar_list[4] as Long
+      return RemoteReleaseInfo(tagName, publishedAt, body, htmlUrl, checkedAtMs)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      tagName,
+      publishedAt,
+      body,
+      htmlUrl,
+      checkedAtMs,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is RemoteReleaseInfo) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class AppVersionInfo (
+  val versionName: String,
+  val versionCode: Long,
+  val lastSeenVersionCode: Long,
+  val onlineCheckSupported: Boolean,
+  val autoCheckEnabled: Boolean,
+  val cachedRemoteRelease: RemoteReleaseInfo? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): AppVersionInfo {
+      val versionName = pigeonVar_list[0] as String
+      val versionCode = pigeonVar_list[1] as Long
+      val lastSeenVersionCode = pigeonVar_list[2] as Long
+      val onlineCheckSupported = pigeonVar_list[3] as Boolean
+      val autoCheckEnabled = pigeonVar_list[4] as Boolean
+      val cachedRemoteRelease = pigeonVar_list[5] as RemoteReleaseInfo?
+      return AppVersionInfo(versionName, versionCode, lastSeenVersionCode, onlineCheckSupported, autoCheckEnabled, cachedRemoteRelease)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      versionName,
+      versionCode,
+      lastSeenVersionCode,
+      onlineCheckSupported,
+      autoCheckEnabled,
+      cachedRemoteRelease,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is AppVersionInfo) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
 data class VpnSharedUidWarning (
   val sharedUid: String,
   val packages: List<String>
@@ -1102,30 +1185,40 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
       }
       147.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnSharedUidWarning.fromList(it)
+          RemoteReleaseInfo.fromList(it)
         }
       }
       148.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnState.fromList(it)
+          AppVersionInfo.fromList(it)
         }
       }
       149.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnAttemptStat.fromList(it)
+          VpnSharedUidWarning.fromList(it)
         }
       }
       150.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnHardeningStatus.fromList(it)
+          VpnState.fromList(it)
         }
       }
       151.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnDiagnostics.fromList(it)
+          VpnAttemptStat.fromList(it)
         }
       }
       152.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnHardeningStatus.fromList(it)
+        }
+      }
+      153.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnDiagnostics.fromList(it)
+        }
+      }
+      154.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           InvincibleWindowState.fromList(it)
         }
@@ -1207,28 +1300,36 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is VpnSharedUidWarning -> {
+      is RemoteReleaseInfo -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is VpnState -> {
+      is AppVersionInfo -> {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is VpnAttemptStat -> {
+      is VpnSharedUidWarning -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is VpnHardeningStatus -> {
+      is VpnState -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is VpnDiagnostics -> {
+      is VpnAttemptStat -> {
         stream.write(151)
         writeValue(stream, value.toList())
       }
-      is InvincibleWindowState -> {
+      is VpnHardeningStatus -> {
         stream.write(152)
+        writeValue(stream, value.toList())
+      }
+      is VpnDiagnostics -> {
+        stream.write(153)
+        writeValue(stream, value.toList())
+      }
+      is InvincibleWindowState -> {
+        stream.write(154)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1300,6 +1401,10 @@ interface StudyHelperHostApi {
   fun requestRuleRemoval(targetType: String, targetId: String, label: String, pin: String): Boolean
   fun cancelRemovalRequest(removalId: Long)
   fun executeMaturedRemovals(): Long
+  fun getAppVersionInfo(): AppVersionInfo
+  fun markChangelogSeen(versionCode: Long)
+  fun setAutoUpdateCheck(enabled: Boolean)
+  fun checkForUpdatesNow(callback: (Result<RemoteReleaseInfo?>) -> Unit)
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -2332,6 +2437,75 @@ interface StudyHelperHostApi {
               StudyHelperApiPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getAppVersionInfo$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getAppVersionInfo())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.markChangelogSeen$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val versionCodeArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              api.markChangelogSeen(versionCodeArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setAutoUpdateCheck$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setAutoUpdateCheck(enabledArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.checkForUpdatesNow$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            api.checkForUpdatesNow{ result: Result<RemoteReleaseInfo?> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(StudyHelperApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(StudyHelperApiPigeonUtils.wrapResult(data))
+              }
+            }
           }
         } else {
           channel.setMessageHandler(null)

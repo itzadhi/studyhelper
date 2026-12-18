@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/l10n/app_strings.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
+import 'package:studyhelper/features/changelog/application/changelog_controller.dart';
+import 'package:studyhelper/features/changelog/domain/changelog_models.dart';
+import 'package:studyhelper/features/changelog/presentation/whats_new_sheet.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
 import 'package:studyhelper/features/goals/application/daily_goal_controller.dart';
@@ -11,6 +14,7 @@ import 'package:studyhelper/features/internet_blocker/application/internet_block
 import 'package:studyhelper/features/internet_blocker/presentation/restriction_groups_screen.dart';
 import 'package:studyhelper/features/nsfw/application/nsfw_controller.dart';
 import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
+import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
 import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
 import 'package:studyhelper/features/stats/presentation/stats_tab.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
@@ -32,11 +36,42 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _tabIndex = 0;
   late final PageController _pageController;
+  bool _checkedWhatsNew = false;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController(initialPage: _tabIndex);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowWhatsNew());
+  }
+
+  Future<void> _maybeShowWhatsNew() async {
+    if (_checkedWhatsNew || !mounted) return;
+    _checkedWhatsNew = true;
+    try {
+      final info = await ref.read(appVersionInfoProvider.future);
+      if (!mounted) return;
+      final inv = ref.read(invincibleWindowProvider).valueOrNull;
+      if (inv != null && inv.enabled && inv.isOpen) return;
+      final releases = await ref.read(changelogReleasesProvider.future);
+      final pending = ChangelogParser.releasesSince(
+        releases,
+        lastSeenVersionCode: info.lastSeenVersionCode,
+        currentVersionCode: info.versionCode,
+      );
+      if (pending.isEmpty || !mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => WhatsNewSheet(
+          releases: pending,
+          onDismiss: () =>
+              ref.read(appVersionInfoProvider.notifier).markSeen(info.versionCode),
+        ),
+      );
+    } catch (_) {
+      return;
+    }
   }
 
   @override

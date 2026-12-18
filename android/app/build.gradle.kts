@@ -29,6 +29,23 @@ android {
         versionName = flutter.versionName
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("offline") {
+            dimension = "distribution"
+            isDefault = true
+            buildConfigField("boolean", "ENABLE_ONLINE_UPDATE_CHECK", "false")
+        }
+        create("github") {
+            dimension = "distribution"
+            buildConfigField("boolean", "ENABLE_ONLINE_UPDATE_CHECK", "true")
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

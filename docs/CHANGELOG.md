@@ -4,6 +4,12 @@ All notable changes to StudyHelper will be documented in this file.
 
 ## [Unreleased]
 
+### Update 6 — Automatic "What's New" Changelog & Optional GitHub Check
+- Added `scripts/generate_changelog.py`, `cliff.toml`, `.github/workflows/release.yml`, `assets/changelog.json`, and 500-char Fastlane changelogs.
+- Built `ChangelogParser`, `SafeMarkdown` AST sanitizer, `CategoryDoodleIcon` (8 custom doodle line icons), `WhatsNewSheet` (auto-shown once after upgrades, aggregated skipped versions), and `ChangelogScreen` (`/changelog`).
+- Split Android product flavors into `offline` (default/F-Droid, zero `INTERNET` permission) and `github` (isolated `GitHubUpdateChecker.kt` + `UpdateCheckWorker` with ETag, 10s timeout, rate-limit backoff, opt-in default OFF).
+- Added `docs/RELEASING.md`, `docs/FDROID.md`, `docs/CHANGELOG_TEST.md`, ADR-008, and `test/changelog_test.dart`.
+
 ### Update 5 — One-Way Restrictions Policy + Per-App Restrictions & Redesigned Groups
 - Added `StrictnessPolicy.kt` (one-way ratchet: `TIGHTEN`/`SAME`/`LOOSEN` classification, `ALLOW_DELAYED_REMOVAL = true`), `SessionUndo`, and 30-day `PendingRemoval` in `EngineDatabaseHelper` (v13) + `StudyHelperHostApiImpl.kt`.
 - Enforced per-app daily timers, launch limits, allowed active periods, and combined group daily limits in `StudyHelperAccessibilityService.kt`.

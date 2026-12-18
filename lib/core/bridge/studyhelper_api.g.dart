@@ -966,6 +966,133 @@ class PendingRemovalItem {
 ;
 }
 
+class RemoteReleaseInfo {
+  RemoteReleaseInfo({
+    required this.tagName,
+    required this.publishedAt,
+    required this.body,
+    required this.htmlUrl,
+    required this.checkedAtMs,
+  });
+
+  String tagName;
+
+  String publishedAt;
+
+  String body;
+
+  String htmlUrl;
+
+  int checkedAtMs;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      tagName,
+      publishedAt,
+      body,
+      htmlUrl,
+      checkedAtMs,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static RemoteReleaseInfo decode(Object result) {
+    result as List<Object?>;
+    return RemoteReleaseInfo(
+      tagName: result[0]! as String,
+      publishedAt: result[1]! as String,
+      body: result[2]! as String,
+      htmlUrl: result[3]! as String,
+      checkedAtMs: result[4]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! RemoteReleaseInfo || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
+class AppVersionInfo {
+  AppVersionInfo({
+    required this.versionName,
+    required this.versionCode,
+    required this.lastSeenVersionCode,
+    required this.onlineCheckSupported,
+    required this.autoCheckEnabled,
+    this.cachedRemoteRelease,
+  });
+
+  String versionName;
+
+  int versionCode;
+
+  int lastSeenVersionCode;
+
+  bool onlineCheckSupported;
+
+  bool autoCheckEnabled;
+
+  RemoteReleaseInfo? cachedRemoteRelease;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      versionName,
+      versionCode,
+      lastSeenVersionCode,
+      onlineCheckSupported,
+      autoCheckEnabled,
+      cachedRemoteRelease,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static AppVersionInfo decode(Object result) {
+    result as List<Object?>;
+    return AppVersionInfo(
+      versionName: result[0]! as String,
+      versionCode: result[1]! as int,
+      lastSeenVersionCode: result[2]! as int,
+      onlineCheckSupported: result[3]! as bool,
+      autoCheckEnabled: result[4]! as bool,
+      cachedRemoteRelease: result[5] as RemoteReleaseInfo?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! AppVersionInfo || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
 class VpnSharedUidWarning {
   VpnSharedUidWarning({
     required this.sharedUid,
@@ -1469,23 +1596,29 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is PendingRemovalItem) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnSharedUidWarning) {
+    }    else if (value is RemoteReleaseInfo) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnState) {
+    }    else if (value is AppVersionInfo) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnAttemptStat) {
+    }    else if (value is VpnSharedUidWarning) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnHardeningStatus) {
+    }    else if (value is VpnState) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnDiagnostics) {
+    }    else if (value is VpnAttemptStat) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    }    else if (value is InvincibleWindowState) {
+    }    else if (value is VpnHardeningStatus) {
       buffer.putUint8(152);
+      writeValue(buffer, value.encode());
+    }    else if (value is VpnDiagnostics) {
+      buffer.putUint8(153);
+      writeValue(buffer, value.encode());
+    }    else if (value is InvincibleWindowState) {
+      buffer.putUint8(154);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1536,16 +1669,20 @@ class _PigeonCodec extends StandardMessageCodec {
       case 146: 
         return PendingRemovalItem.decode(readValue(buffer)!);
       case 147: 
-        return VpnSharedUidWarning.decode(readValue(buffer)!);
+        return RemoteReleaseInfo.decode(readValue(buffer)!);
       case 148: 
-        return VpnState.decode(readValue(buffer)!);
+        return AppVersionInfo.decode(readValue(buffer)!);
       case 149: 
-        return VpnAttemptStat.decode(readValue(buffer)!);
+        return VpnSharedUidWarning.decode(readValue(buffer)!);
       case 150: 
-        return VpnHardeningStatus.decode(readValue(buffer)!);
+        return VpnState.decode(readValue(buffer)!);
       case 151: 
-        return VpnDiagnostics.decode(readValue(buffer)!);
+        return VpnAttemptStat.decode(readValue(buffer)!);
       case 152: 
+        return VpnHardeningStatus.decode(readValue(buffer)!);
+      case 153: 
+        return VpnDiagnostics.decode(readValue(buffer)!);
+      case 154: 
         return InvincibleWindowState.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -3176,6 +3313,103 @@ class StudyHelperHostApi {
       );
     } else {
       return (pigeonVar_replyList[0] as int?)!;
+    }
+  }
+
+  Future<AppVersionInfo> getAppVersionInfo() async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getAppVersionInfo$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as AppVersionInfo?)!;
+    }
+  }
+
+  Future<void> markChangelogSeen(int versionCode) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.markChangelogSeen$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[versionCode]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
+  Future<void> setAutoUpdateCheck(bool enabled) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setAutoUpdateCheck$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
+  Future<RemoteReleaseInfo?> checkForUpdatesNow() async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.checkForUpdatesNow$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return (pigeonVar_replyList[0] as RemoteReleaseInfo?);
     }
   }
 }

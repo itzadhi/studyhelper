@@ -269,6 +269,40 @@ class PendingRemovalItem {
   final bool matured;
 }
 
+class RemoteReleaseInfo {
+  const RemoteReleaseInfo({
+    required this.tagName,
+    required this.publishedAt,
+    required this.body,
+    required this.htmlUrl,
+    required this.checkedAtMs,
+  });
+
+  final String tagName;
+  final String publishedAt;
+  final String body;
+  final String htmlUrl;
+  final int checkedAtMs;
+}
+
+class AppVersionInfo {
+  const AppVersionInfo({
+    required this.versionName,
+    required this.versionCode,
+    required this.lastSeenVersionCode,
+    required this.onlineCheckSupported,
+    required this.autoCheckEnabled,
+    this.cachedRemoteRelease,
+  });
+
+  final String versionName;
+  final int versionCode;
+  final int lastSeenVersionCode;
+  final bool onlineCheckSupported;
+  final bool autoCheckEnabled;
+  final RemoteReleaseInfo? cachedRemoteRelease;
+}
+
 class VpnSharedUidWarning {
   const VpnSharedUidWarning({
     required this.sharedUid,
@@ -494,4 +528,11 @@ abstract class StudyHelperHostApi {
   );
   void cancelRemovalRequest(int removalId);
   int executeMaturedRemovals();
+
+  AppVersionInfo getAppVersionInfo();
+  void markChangelogSeen(int versionCode);
+  void setAutoUpdateCheck(bool enabled);
+
+  @async
+  RemoteReleaseInfo? checkForUpdatesNow();
 }

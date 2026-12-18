@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/features/app_picker/presentation/app_picker_screen.dart';
+import 'package:studyhelper/features/changelog/presentation/changelog_screen.dart';
 import 'package:studyhelper/features/cooldown/presentation/cooldown_screen.dart';
 import 'package:studyhelper/features/focus_session/presentation/focus_session_screen.dart';
 import 'package:studyhelper/features/home/presentation/home_screen.dart';
@@ -115,6 +116,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             packageName: state.pathParameters['pkg'] ?? '',
           ),
         ),
+      ),
+      GoRoute(
+        path: '/changelog',
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const ChangelogScreen()),
       ),
     ],
   );

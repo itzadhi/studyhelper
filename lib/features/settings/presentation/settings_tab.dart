@@ -6,6 +6,7 @@ import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/l10n/app_strings.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
+import 'package:studyhelper/features/changelog/application/changelog_controller.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/features/goals/application/daily_goal_controller.dart';
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
@@ -63,6 +64,7 @@ class SettingsTab extends ConsumerWidget {
     final invisibleWindow = ref.watch(invisibleWindowProvider).valueOrNull ?? false;
     final vpn = ref.watch(vpnStateProvider).valueOrNull;
     final invincible = ref.watch(invincibleWindowProvider).valueOrNull;
+    final versionInfo = ref.watch(appVersionInfoProvider).valueOrNull;
 
     return CustomScrollView(
       slivers: [
@@ -299,6 +301,16 @@ class SettingsTab extends ConsumerWidget {
               _SectionCard(
                 colors: colors,
                 children: [
+                  _SettingsRow(
+                    icon: Icons.auto_awesome_outlined,
+                    title: "What's New & Changelog",
+                    trailingText: versionInfo == null
+                        ? 'History'
+                        : 'v${versionInfo.versionName}',
+                    colors: colors,
+                    onTap: () => context.push('/changelog'),
+                  ),
+                  Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.code_rounded,
                     title: 'Contribute on GitHub',

@@ -43,6 +43,7 @@ import java.util.Calendar
 import java.util.Locale
 import dev.studyhelper.studyhelper.service.EngineForegroundService
 import dev.studyhelper.studyhelper.service.StudyHelperAccessibilityService
+import dev.studyhelper.studyhelper.updatecheck.UpdateCheckBridge
 import dev.studyhelper.studyhelper.usage.UsageTracker
 import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
 import dev.studyhelper.studyhelper.vpn.VpnChangePolicy
@@ -784,6 +785,89 @@ class StudyHelperHostApiImpl(
             EngineForegroundService.sync(activity)
         }
         return executed
+    }
+
+    override fun getAppVersionInfo(): AppVersionInfo {
+        val pkgInfo = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                activity.packageManager.getPackageInfo(
+                    activity.packageName,
+                    PackageManager.PackageInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                activity.packageManager.getPackageInfo(activity.packageName, 0)
+            }
+        }.getOrNull()
+        val versionName = pkgInfo?.versionName ?: "1.0.0"
+        val versionCode = if (pkgInfo == null) {
+            1L
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            pkgInfo.longVersionCode % 1000L // strip ABI split multiplier if present
+        } else {
+            @Suppress("DEPRECATION")
+            pkgInfo.versionCode.toLong()
+        }.coerceAtLeast(1L)
+
+        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
+        val hasSeen = prefs.contains("last_seen_version_code")
+        val lastSeen = if (!hasSeen) {
+            // Fresh install: seed with currentVersionCode so What's New does not show on first run.
+            prefs.edit().putLong("last_seen_version_code", versionCode).apply()
+            versionCode
+        } else {
+            prefs.getLong("last_seen_version_code", versionCode)
+        }
+        val autoCheck = prefs.getBoolean("auto_update_check", false)
+        val cached = UpdateCheckBridge.getCachedRelease(activity)?.let { r ->
+            RemoteReleaseInfo(
+                tagName = r.tagName,
+                publishedAt = r.publishedAt,
+                body = r.body,
+                htmlUrl = r.htmlUrl,
+                checkedAtMs = r.checkedAtMs,
+            )
+        }
+        return AppVersionInfo(
+            versionName = versionName,
+            versionCode = versionCode,
+            lastSeenVersionCode = lastSeen,
+            onlineCheckSupported = UpdateCheckBridge.isSupported(),
+            autoCheckEnabled = autoCheck,
+            cachedRemoteRelease = cached,
+        )
+    }
+
+    override fun markChangelogSeen(versionCode: Long) {
+        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putLong("last_seen_version_code", versionCode).apply()
+    }
+
+    override fun setAutoUpdateCheck(enabled: Boolean) {
+        val prefs = activity.getSharedPreferences(MainActivity.PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("auto_update_check", enabled).apply()
+        UpdateCheckBridge.syncPeriodicCheck(activity, enabled)
+    }
+
+    override fun checkForUpdatesNow(callback: (Result<RemoteReleaseInfo?>) -> Unit) {
+        if (!UpdateCheckBridge.isSupported()) {
+            callback(Result.success(null))
+            return
+        }
+        ioExecutor.execute {
+            val res = runCatching {
+                UpdateCheckBridge.checkNow(activity)?.let { r ->
+                    RemoteReleaseInfo(
+                        tagName = r.tagName,
+                        publishedAt = r.publishedAt,
+                        body = r.body,
+                        htmlUrl = r.htmlUrl,
+                        checkedAtMs = r.checkedAtMs,
+                    )
+                }
+            }
+            mainHandler.post { callback(res) }
+        }
     }
 
     private fun currentSessionKey(st: InvincibleWindowStatus): String {

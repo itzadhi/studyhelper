@@ -10,3 +10,7 @@ StudyHelper is **100% offline**. There are no accounts, no analytics, no telemet
 
 ## Deleting Your Data
 - All data (monitored apps, usage stats, VPN rules, attempt counters, and PIN) is stored locally on your device. Uninstalling StudyHelper (or clearing app data in Android Settings after unlocking Protection Mode) permanently deletes all data.
+
+## Optional GitHub Update Check (`github` Flavor Only)
+- The default (`offline` / F-Droid) build has **zero `INTERNET` permission** and bundles release notes at build time (`assets/changelog.json`).
+- In the optional `github` flavor, **"Check for updates"** and **"Check automatically once a day"** are **OFF by default**. When turned on by the user, `GitHubUpdateChecker.kt` sends a conditional HTTPS GET (`If-None-Match` ETag) to `api.github.com/repos/itzadhi/studyhelper/releases/latest`. GitHub can see your IP address; zero device identifiers, cookies, auth tokens, or usage data are sent. StudyHelper never downloads or installs APKs in-app.

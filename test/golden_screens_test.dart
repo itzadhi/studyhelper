@@ -372,6 +372,24 @@ class _GoldenFakeApi extends StudyHelperHostApi {
 
   @override
   Future<int> executeMaturedRemovals() async => 0;
+
+  @override
+  Future<AppVersionInfo> getAppVersionInfo() async => AppVersionInfo(
+    versionName: '1.0.0',
+    versionCode: 1,
+    lastSeenVersionCode: 1,
+    onlineCheckSupported: false,
+    autoCheckEnabled: false,
+  );
+
+  @override
+  Future<void> markChangelogSeen(int versionCode) async {}
+
+  @override
+  Future<void> setAutoUpdateCheck(bool enabled) async {}
+
+  @override
+  Future<RemoteReleaseInfo?> checkForUpdatesNow() async => null;
 }
 
 Widget _wrapScreen(Widget child, ThemeMode mode) {

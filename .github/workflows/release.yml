@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate changelog.json and fastlane notes
+        run: python3 scripts/generate_changelog.py
+
+      - name: Generate release notes with git-cliff
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          args: --latest --strip header
+        env:
+          OUTPUT: RELEASE_NOTES.md
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build Offline & GitHub APKs
+        run: |
+          flutter pub get
+          flutter build apk --release --flavor offline --split-per-abi
+          flutter build apk --release --flavor github --split-per-abi
+
+      - name: Verify offline APK has zero INTERNET permission
+        run: |
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | head -n 1)
+          if "$AAPT" dump permissions build/app/outputs/flutter-apk/app-offline-arm64-v8a-release.apk | grep -q "android.permission.INTERNET"; then
+            echo "ERROR: Offline APK must not declare INTERNET permission"
+            exit 1
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          files: |
+            build/app/outputs/flutter-apk/app-offline-arm64-v8a-release.apk
+            build/app/outputs/flutter-apk/app-github-arm64-v8a-release.apk

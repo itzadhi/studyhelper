@@ -31,3 +31,7 @@
   - `MuntashirAkon/libadb-android` (`3.1.1`): **Dual GPL-3.0-or-later / Apache-2.0** — compatible with GPL-3.0.
   - `LSPosed/AndroidHiddenApiBypass` (`org.lsposed.hiddenapibypass:hiddenapibypass:6.2`): **Apache-2.0** — compatible with GPL-3.0.
 - **Reasoning:** Keeps the main `studyhelper` APK 100% free of `android.permission.INTERNET` (preserving the CI invariant and offline trust guarantee), while allowing users to pair wireless debugging locally without needing a PC or third-party Shizuku install. External Shizuku remains supported as an optional fallback via `PrivilegedBackend`.
+
+## ADR-008: `git-cliff` + `offline` / `github` Flavor Split for "What's New"
+- **Decision:** Use `git-cliff` (MIT/Apache-2.0, GPL-3.0 compatible) + `scripts/generate_changelog.py` at build time to bundle `assets/changelog.json` and 500-char Fastlane notes. Keep the default (`offline` / F-Droid) flavor 100% free of `INTERNET`, and isolate optional GitHub release checks into the `github` flavor (`GitHubUpdateChecker.kt`, opt-in, default OFF).
+- **Reasoning:** Zero network permission is ever added to the default/F-Droid build, while GitHub-release users can still opt into an explicit HTTPS check against `api.github.com`.

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "releases": [
+    {
+      "version": "1.0.0",
+      "versionCode": 1,
+      "date": "2026-12-18",
+      "title": "StudyHelper 1.0 — Offline Wellbeing, Blackhole VPN & One-Way Mode",
+      "highlights": [
+        "100% offline app blocker with zero INTERNET permission in the default build",
+        "Per-app Blackhole VPN internet blocker (IPv4 + IPv6) with fast-fail replies",
+        "One-way Invincible Window, per-app timers/launch limits, and Restriction Groups"
+      ],
+      "sections": [
+        {
+          "category": "added",
+          "items": [
+            {
+              "text": "Per-app **Blackhole VPN** internet blocker (`IPv4` + `IPv6`) without `INTERNET` permission",
+              "scope": "vpn",
+              "refs": []
+            },
+            {
+              "text": "Mindful-style **Invincible Window** (10 min/day) and one-way enable/tighten policy",
+              "scope": "protection",
+              "refs": []
+            },
+            {
+              "text": "Per-app **Restrictions** screen (app timer, launch limit, active period, internet block, groups) and redesigned **Restriction Groups**",
+              "scope": "ui",
+              "refs": []
+            },
+            {
+              "text": "Automatic offline **What's New** changelog sheet & full history viewer",
+              "scope": "changelog",
+              "refs": []
+            }
+          ]
+        },
+        {
+          "category": "security",
+          "items": [
+            {
+              "text": "30-day cooling-off unlock with monotonic `TrustedClock` and Settings Guard",
+              "scope": "protection",
+              "refs": []
+            },
+            {
+              "text": "Offline NSFW website blocker with custom regex patterns",
+              "scope": "engine",
+              "refs": []
+            }
+          ]
+        },
+        {
+          "category": "fixed",
+          "items": [
+            {
+              "text": "Reels Dynamic Island now activates strictly inside Shorts/Reels",
+              "scope": "engine",
+              "refs": []
+            }
+          ]
+        }
+      ],
+      "compareUrl": "https://github.com/itzadhi/studyhelper/commits/main",
+      "releaseUrl": "https://github.com/itzadhi/studyhelper/releases/tag/v1.0.0"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import 'package:studyhelper/features/cooldown/application/cooldown_controller.da
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
 import 'package:studyhelper/features/goals/application/daily_goal_controller.dart';
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
+import 'package:studyhelper/features/internet_blocker/presentation/restriction_groups_screen.dart';
 import 'package:studyhelper/features/nsfw/application/nsfw_controller.dart';
 import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
 import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
@@ -82,16 +83,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               children: [
                 _KeepAliveTab(
                   child: _DailyCheckInBody(
-                    onOpenSettings: () => _selectTab(2),
+                    onOpenSettings: () => _selectTab(3),
                   ),
                 ),
                 _KeepAliveTab(
                   child: SafeArea(
                     bottom: false,
                     child: StatsTab(
-                      onOpenSettings: () => _selectTab(2),
+                      onOpenSettings: () => _selectTab(3),
                     ),
                   ),
+                ),
+                const _KeepAliveTab(
+                  child: RestrictionGroupsScreen(embedded: true),
                 ),
                 const _KeepAliveTab(
                   child: SafeArea(bottom: false, child: SettingsTab()),

@@ -11,7 +11,9 @@ import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/timer_chip.dart';
 
 class RestrictionGroupsScreen extends ConsumerWidget {
-  const RestrictionGroupsScreen({super.key});
+  const RestrictionGroupsScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,15 +32,20 @@ class RestrictionGroupsScreen extends ConsumerWidget {
               mascotVariant: MascotVariant.starPurple,
               topBar: Row(
                 children: [
-                  Material(
-                    color: colors.bgCanvas.withValues(alpha: 0.2),
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                      tooltip: 'Back',
-                      onPressed: () => context.pop(),
-                      icon: Icon(Icons.arrow_back_rounded, color: colors.textPrimary),
+                  if (!embedded) ...[
+                    Material(
+                      color: colors.bgCanvas.withValues(alpha: 0.2),
+                      shape: const CircleBorder(),
+                      child: IconButton(
+                        tooltip: 'Back',
+                        onPressed: () => context.pop(),
+                        icon: Icon(
+                          Icons.arrow_back_rounded,
+                          color: colors.textPrimary,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                   const Spacer(),
                   FilledButton.icon(
                     onPressed: () => _showNewGroupSheet(context, ref, apps),
@@ -67,7 +74,8 @@ class RestrictionGroupsScreen extends ConsumerWidget {
               AppSpacing.xl,
               AppSpacing.xl,
               AppSpacing.xl,
-              AppSpacing.xxxl + MediaQuery.paddingOf(context).bottom,
+              (embedded ? 116 : AppSpacing.xxxl) +
+                  MediaQuery.paddingOf(context).bottom,
             ),
             sliver: vpnAsync.when(
               data: (vpn) {

@@ -14,8 +14,8 @@ class PillNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelect;
 
-  static const double _slotWidth = 50;
-  static const double _circleSize = 44;
+  static const double _slotWidth = 48;
+  static const double _circleSize = 42;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +24,7 @@ class PillNav extends StatelessWidget {
     const items = [
       (icon: Icons.sentiment_satisfied_rounded, label: 'Home'),
       (icon: Icons.bar_chart_rounded, label: 'Stats'),
+      (icon: Icons.layers_rounded, label: 'Groups'),
       (icon: Icons.settings_rounded, label: 'Settings'),
     ];
     final clampedIndex = selectedIndex.clamp(0, items.length - 1);

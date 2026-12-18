@@ -92,5 +92,15 @@
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
+  },
+  "focusScoreLabel": "கவன மதிப்பெண்",
+  "overnightPillar": "இரவு",
+  "focusPillar": "கவனம்",
+  "detoxPillar": "டிடாக்ஸ்",
+  "focusScoreExplainerTitle": "கவன மதிப்பெண் என்றால் என்ன?",
+  "focusScoreExplainerBody": "இரவு நேர பூட்டு தொடர்ச்சி, கவனம் & அதிகப் பயன்பாட்டுத் தடை அமைப்புகள் மற்றும் கண்காணிக்கப்படும் செயலிகளின் கட்டுப்பாடு ஆகியவற்றை 100% ஆஃப்லைனில் கணக்கிடுகிறது.",
+  "screenTimeLabel": "திரை நேரம்",
+  "distractingAppsLabel": "கவனச்சிதறல் செயலிகள்",
+  "avgLabel": "சராசரி",
+  "buildingBaseline": "7-நாள் அடிப்படை உருவாகிறது"
 }

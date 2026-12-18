@@ -223,4 +223,35 @@ class AppLocalizationsTa extends AppLocalizations {
   String grantedCountLabel(int count) {
     return '$count/6 அனுமதி';
   }
+
+  @override
+  String get focusScoreLabel => 'கவன மதிப்பெண்';
+
+  @override
+  String get overnightPillar => 'இரவு';
+
+  @override
+  String get focusPillar => 'கவனம்';
+
+  @override
+  String get detoxPillar => 'டிடாக்ஸ்';
+
+  @override
+  String get focusScoreExplainerTitle => 'கவன மதிப்பெண் என்றால் என்ன?';
+
+  @override
+  String get focusScoreExplainerBody =>
+      'இரவு நேர பூட்டு தொடர்ச்சி, கவனம் & அதிகப் பயன்பாட்டுத் தடை அமைப்புகள் மற்றும் கண்காணிக்கப்படும் செயலிகளின் கட்டுப்பாடு ஆகியவற்றை 100% ஆஃப்லைனில் கணக்கிடுகிறது.';
+
+  @override
+  String get screenTimeLabel => 'திரை நேரம்';
+
+  @override
+  String get distractingAppsLabel => 'கவனச்சிதறல் செயலிகள்';
+
+  @override
+  String get avgLabel => 'சராசரி';
+
+  @override
+  String get buildingBaseline => '7-நாள் அடிப்படை உருவாகிறது';
 }

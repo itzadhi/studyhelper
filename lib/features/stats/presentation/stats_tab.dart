@@ -7,9 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/l10n/app_strings.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
+import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
+import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
 import 'package:studyhelper/features/stats/application/usage_stats_controller.dart';
+import 'package:studyhelper/features/stats/presentation/widgets/focus_score_card.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/chart_card.dart';
 
@@ -91,6 +95,19 @@ class _StatsTabState extends ConsumerState<StatsTab>
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      FocusScoreCard(
+                        summary: FocusScoreSummary.compute(
+                          snapshot: snapshot,
+                          overnight: ref
+                              .watch(overnightConfigProvider)
+                              .valueOrNull,
+                          focus: ref.watch(focusSessionProvider).valueOrNull,
+                          antiDoom: ref
+                              .watch(antiDoomConfigProvider)
+                              .valueOrNull,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
                       ChartCard(
                         title: context.l10n.yourTimeDetoxed,
                         headlineValue: formatDurationSeconds(

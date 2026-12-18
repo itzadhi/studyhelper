@@ -107,18 +107,18 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color navInactiveBg;
   final Color navInactiveFg;
 
-  /// Pure OLED black glassmorphism theme: #000000 canvas, frosted translucent surfaces, crisp white rims.
+  /// Deep obsidian + slate-mist dark theme: #07090B canvas, #101318 surfaces, #957BFF indigo, #3DD6F5 cyan.
   static const dark = AppColors(
-    bgCanvas: Color(0xFF000000),
-    bgSurface: Color(0xFF14141A),
-    bgSurfaceAlt: Color(0xFF1E1E26),
+    bgCanvas: Color(0xFF07090B),
+    bgSurface: Color(0xFF101318),
+    bgSurfaceAlt: Color(0xFF191E26),
     textPrimary: Color(0xFFF3F3F7),
     textSecondary: Color(0xFFA4A6B3),
-    borderSubtle: Color(0x2EFFFFFF),
-    cardLavender: Color(0xFF231B38),
-    cardSky: Color(0xFF112736),
-    cardPink: Color(0xFF361923),
-    cardPeriwinkle: Color(0xFF1B2242),
+    borderSubtle: Color(0x26FFFFFF),
+    cardLavender: Color(0xFF1F1933),
+    cardSky: Color(0xFF112330),
+    cardPink: Color(0xFF2C171E),
+    cardPeriwinkle: Color(0xFF181D36),
     accentLavender: Color(0xFF957BFF),
     accentSky: Color(0xFF3DD6F5),
     accentBlush: Color(0xFFFF7A59),
@@ -127,7 +127,7 @@ class AppColors extends ThemeExtension<AppColors> {
     onAccent: Color(0xFF000000),
     circleButtonBg: Color(0xFFF3F3F7),
     circleButtonFg: Color(0xFF000000),
-    navBg: Color(0x990D0D12),
+    navBg: Color(0xCC0D1014),
     navBorder: Color(0x33FFFFFF),
     navInactiveBg: Color(0x1AFFFFFF),
     navInactiveFg: Color(0xFFA4A6B3),

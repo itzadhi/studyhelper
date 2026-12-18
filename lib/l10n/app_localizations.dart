@@ -502,6 +502,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count}/6 granted'**
   String grantedCountLabel(int count);
+
+  /// No description provided for @focusScoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus Score'**
+  String get focusScoreLabel;
+
+  /// No description provided for @overnightPillar.
+  ///
+  /// In en, this message translates to:
+  /// **'Overnight'**
+  String get overnightPillar;
+
+  /// No description provided for @focusPillar.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focusPillar;
+
+  /// No description provided for @detoxPillar.
+  ///
+  /// In en, this message translates to:
+  /// **'Detox'**
+  String get detoxPillar;
+
+  /// No description provided for @focusScoreExplainerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is Focus Score?'**
+  String get focusScoreExplainerTitle;
+
+  /// No description provided for @focusScoreExplainerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Combines your overnight lock streak, focus & anti-doom settings, and monitored-app restraint — 100% offline.'**
+  String get focusScoreExplainerBody;
+
+  /// No description provided for @screenTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen Time'**
+  String get screenTimeLabel;
+
+  /// No description provided for @distractingAppsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Distracting Apps'**
+  String get distractingAppsLabel;
+
+  /// No description provided for @avgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AVG'**
+  String get avgLabel;
+
+  /// No description provided for @buildingBaseline.
+  ///
+  /// In en, this message translates to:
+  /// **'Building 7-day baseline'**
+  String get buildingBaseline;
 }
 
 class _AppLocalizationsDelegate

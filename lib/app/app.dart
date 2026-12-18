@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,78 +60,48 @@ class StudyHelperApp extends ConsumerWidget {
   }
 }
 
-/// Cached pure-black frosted-glass backdrop behind dark-mode routes.
+/// Cached obsidian + top slate-mist radial spotlight behind dark-mode routes.
 class _DarkGlassBackdrop extends StatelessWidget {
   const _DarkGlassBackdrop();
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: const Color(0xFF000000),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned(
-            top: -120,
-            left: -80,
-            child: _GlowOrb(
-              color: Colors.white.withValues(alpha: 0.11),
-              size: 380,
-            ),
-          ),
-          Positioned(
-            top: 220,
-            right: -110,
-            child: _GlowOrb(
-              color: Colors.white.withValues(alpha: 0.08),
-              size: 360,
-            ),
-          ),
-          Positioned(
-            bottom: -100,
-            left: -40,
-            child: _GlowOrb(
-              color: Colors.white.withValues(alpha: 0.07),
-              size: 340,
-            ),
-          ),
-          BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 34, sigmaY: 34),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.07),
-                    Colors.black.withValues(alpha: 0.45),
-                    Colors.white.withValues(alpha: 0.03),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return CustomPaint(
+      painter: _ObsidianSpotlightPainter(baseColor: AppColors.dark.bgCanvas),
+      child: const SizedBox.expand(),
     );
   }
 }
 
-class _GlowOrb extends StatelessWidget {
-  const _GlowOrb({required this.color, required this.size});
+class _ObsidianSpotlightPainter extends CustomPainter {
+  const _ObsidianSpotlightPainter({required this.baseColor});
 
-  final Color color;
-  final double size;
+  final Color baseColor;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [color, color.withValues(alpha: 0.0)]),
-      ),
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(rect, Paint()..color = baseColor);
+
+    final center = Offset(size.width * 0.5, size.height * 0.14);
+    final radius = size.longestSide * 0.68;
+    final spotlight = RadialGradient(
+      colors: [
+        const Color(0xFF242B33),
+        const Color(0xFF12161B),
+        baseColor.withValues(alpha: 0.0),
+      ],
+      stops: const [0.0, 0.48, 1.0],
     );
+    final paint = Paint()
+      ..isAntiAlias = true
+      ..shader = spotlight.createShader(
+        Rect.fromCircle(center: center, radius: radius),
+      );
+    canvas.drawRect(rect, paint);
   }
+
+  @override
+  bool shouldRepaint(covariant _ObsidianSpotlightPainter oldDelegate) =>
+      oldDelegate.baseColor != baseColor;
 }

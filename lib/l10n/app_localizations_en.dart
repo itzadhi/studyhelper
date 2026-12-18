@@ -222,4 +222,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String grantedCountLabel(int count) {
     return '$count/6 granted';
   }
+
+  @override
+  String get focusScoreLabel => 'Focus Score';
+
+  @override
+  String get overnightPillar => 'Overnight';
+
+  @override
+  String get focusPillar => 'Focus';
+
+  @override
+  String get detoxPillar => 'Detox';
+
+  @override
+  String get focusScoreExplainerTitle => 'What is Focus Score?';
+
+  @override
+  String get focusScoreExplainerBody =>
+      'Combines your overnight lock streak, focus & anti-doom settings, and monitored-app restraint — 100% offline.';
+
+  @override
+  String get screenTimeLabel => 'Screen Time';
+
+  @override
+  String get distractingAppsLabel => 'Distracting Apps';
+
+  @override
+  String get avgLabel => 'AVG';
+
+  @override
+  String get buildingBaseline => 'Building 7-day baseline';
 }

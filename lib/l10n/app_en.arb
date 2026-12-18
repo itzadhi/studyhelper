@@ -92,5 +92,15 @@
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
+  },
+  "focusScoreLabel": "Focus Score",
+  "overnightPillar": "Overnight",
+  "focusPillar": "Focus",
+  "detoxPillar": "Detox",
+  "focusScoreExplainerTitle": "What is Focus Score?",
+  "focusScoreExplainerBody": "Combines your overnight lock streak, focus & anti-doom settings, and monitored-app restraint — 100% offline.",
+  "screenTimeLabel": "Screen Time",
+  "distractingAppsLabel": "Distracting Apps",
+  "avgLabel": "AVG",
+  "buildingBaseline": "Building 7-day baseline"
 }

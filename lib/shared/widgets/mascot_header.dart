@@ -41,8 +41,12 @@ class MascotHeader extends StatelessWidget {
                   end: Alignment.bottomCenter,
                   colors: [
                     Color.lerp(headerColor, colors.bgCanvas, 0.25)!,
-                    Color.lerp(headerColor, colors.bgCanvas, 0.78)!,
-                    colors.bgCanvas,
+                    Color.lerp(
+                      headerColor,
+                      colors.bgCanvas,
+                      0.78,
+                    )!.withValues(alpha: 0.55),
+                    colors.bgCanvas.withValues(alpha: 0.0),
                   ],
                   stops: const [0.0, 0.76, 1.0],
                 )

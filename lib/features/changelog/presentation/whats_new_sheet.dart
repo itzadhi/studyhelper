@@ -6,7 +6,6 @@ import 'package:studyhelper/features/changelog/domain/changelog_models.dart';
 import 'package:studyhelper/features/changelog/presentation/safe_markdown_text.dart';
 import 'package:studyhelper/shared/widgets/category_doodle_icon.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
-import 'package:studyhelper/shared/widgets/timer_chip.dart';
 
 class WhatsNewSheet extends ConsumerWidget {
   const WhatsNewSheet({
@@ -160,30 +159,6 @@ class _ReleaseSectionsList extends ConsumerWidget {
                       Localizations.localeOf(context).languageCode,
                     ),
                   ),
-                  if (item.scope != null || item.refs.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        if (item.scope != null) TimerChip(label: item.scope!),
-                        for (final r in item.refs)
-                          ActionChip(
-                            label: Text(r),
-                            onPressed: () {
-                              final url = r.startsWith('#')
-                                  ? 'https://github.com/itzadhi/studyhelper/issues/${r.substring(1)}'
-                                  : 'https://github.com/itzadhi/studyhelper/commit/$r';
-                              SafeMarkdownText.openSafeExternalLink(
-                                context,
-                                ref,
-                                url,
-                              );
-                            },
-                          ),
-                      ],
-                    ),
-                  ],
                 ],
               ),
             ),

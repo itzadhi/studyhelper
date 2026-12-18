@@ -356,10 +356,6 @@ class _ReleaseCard extends ConsumerWidget {
                           Localizations.localeOf(context).languageCode,
                         ),
                       ),
-                      if (item.scope != null) ...[
-                        const SizedBox(height: 4),
-                        TimerChip(label: item.scope!),
-                      ],
                     ],
                   ),
                 ),

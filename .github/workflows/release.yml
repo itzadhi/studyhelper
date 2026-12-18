@@ -58,5 +58,5 @@ jobs:
         with:
           body_path: RELEASE_NOTES.md
           files: |
-            build/app/outputs/flutter-apk/app-arm64-v8a-offline-release.apk
-            build/app/outputs/flutter-apk/app-arm64-v8a-github-release.apk
+            build/app/outputs/flutter-apk/app-*-offline-release.apk
+            build/app/outputs/flutter-apk/app-*-github-release.apk

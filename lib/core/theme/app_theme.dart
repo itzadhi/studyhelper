@@ -272,7 +272,7 @@ abstract final class AppTheme {
     final base = ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      scaffoldBackgroundColor: colors.bgCanvas,
+      scaffoldBackgroundColor: isDark ? Colors.transparent : colors.bgCanvas,
       colorScheme: colorScheme,
       splashColor: colors.accentLavender.withValues(alpha: 0.14),
       highlightColor: colors.accentLavender.withValues(alpha: 0.08),

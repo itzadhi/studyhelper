@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/shared/widgets/circle_arrow_button.dart';
+import 'package:studyhelper/shared/widgets/glass_container.dart';
 
 class ChartCard extends StatelessWidget {
   const ChartCard({
@@ -33,13 +34,8 @@ class ChartCard extends StatelessWidget {
       spots.addAll(const [FlSpot(0, 0), FlSpot(23, 0)]);
     }
 
-    return Container(
+    return GlassContainer(
       padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(color: colors.borderSubtle),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

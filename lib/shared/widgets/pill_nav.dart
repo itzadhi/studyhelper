@@ -36,7 +36,19 @@ class PillNav extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
-            color: colors.navBg.withValues(alpha: 0.88),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? null
+                : colors.navBg.withValues(alpha: 0.92),
+            gradient: Theme.of(context).brightness == Brightness.dark
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.14),
+                      colors.navBg.withValues(alpha: 0.72),
+                    ],
+                  )
+                : null,
             borderRadius: BorderRadius.circular(AppRadii.pill),
             border: Border.all(color: colors.navBorder),
           ),

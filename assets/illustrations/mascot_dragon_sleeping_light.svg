@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
+  <!-- Curled sleeping tail -->
+  <path d="M148 150 C172 152 180 132 168 118 C160 110 148 118 152 128" fill="none" stroke="#1A1220" stroke-width="10" stroke-linecap="round"/>
+  <path d="M148 150 C172 152 180 132 168 118 C160 110 148 118 152 128" fill="none" stroke="#A78BFA" stroke-width="5.2" stroke-linecap="round"/>
+  <path d="M170 116 L178 106 L164 108 L162 118 Z" fill="#C7A5EC" stroke="#1A1220" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Curled body -->
+  <ellipse cx="102" cy="136" rx="56" ry="38" fill="#A78BFA" stroke="#1A1220" stroke-width="3"/>
+  <ellipse cx="102" cy="144" rx="34" ry="20" fill="#E1CEFA" stroke="#1A1220" stroke-width="2.2"/>
+  <!-- Small tucked wing -->
+  <path d="M126 112 C144 98 152 112 142 126 C134 126 128 122 126 112 Z" fill="#C7A5EC" stroke="#1A1220" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Resting head -->
+  <circle cx="82" cy="108" r="32" fill="#A78BFA" stroke="#1A1220" stroke-width="3"/>
+  <path d="M64 82 C58 68 64 58 72 64 C74 70 74 76 74 80 Z" fill="#E1CEFA" stroke="#1A1220" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M96 80 C102 66 100 56 90 62 C88 68 88 74 88 78 Z" fill="#E1CEFA" stroke="#1A1220" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Closed sleepy eyes -->
+  <path d="M66 104 Q73 111 80 104" fill="none" stroke="#1A1220" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M88 104 Q95 111 102 104" fill="none" stroke="#1A1220" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M78 120 Q84 124 90 120" fill="none" stroke="#1A1220" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Little Zzz -->
+  <path d="M126 68 L138 68 L126 80 L138 80" fill="none" stroke="#1A1220" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M144 50 L153 50 L144 59 L153 59" fill="none" stroke="#1A1220" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

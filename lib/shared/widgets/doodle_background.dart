@@ -3,7 +3,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 enum DoodleKind { flower, bunnyMushroom, cloud }
 
-enum MascotVariant { starPurple, starBlue, dragonPurple, dragonBlue }
+enum MascotVariant {
+  starPurple,
+  starBlue,
+  dragonPurple,
+  dragonBlue,
+  dragonSleeping,
+  dragonGuarding,
+  dragonCelebrating,
+  dragonBook,
+}
 
 /// Renders a theme-aware SVG line-art doodle behind card content.
 class DoodleBackground extends StatelessWidget {
@@ -62,10 +71,15 @@ class MascotSvg extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final suffix = isDark ? 'dark' : 'light';
     final name = switch (variant) {
-      MascotVariant.starPurple => 'mascot_star_purple_$suffix.svg',
-      MascotVariant.starBlue => 'mascot_star_blue_$suffix.svg',
-      MascotVariant.dragonPurple => 'mascot_dragon_purple_$suffix.svg',
-      MascotVariant.dragonBlue => 'mascot_dragon_blue_$suffix.svg',
+      MascotVariant.starPurple || MascotVariant.dragonPurple =>
+        'mascot_dragon_purple_$suffix.svg',
+      MascotVariant.starBlue || MascotVariant.dragonBlue =>
+        'mascot_dragon_blue_$suffix.svg',
+      MascotVariant.dragonSleeping => 'mascot_dragon_sleeping_$suffix.svg',
+      MascotVariant.dragonGuarding => 'mascot_dragon_guarding_$suffix.svg',
+      MascotVariant.dragonCelebrating =>
+        'mascot_dragon_celebrating_$suffix.svg',
+      MascotVariant.dragonBook => 'mascot_dragon_book_$suffix.svg',
     };
 
     return Semantics(

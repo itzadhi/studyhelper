@@ -5,6 +5,11 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.os.SystemClock
+import dev.studyhelper.studyhelper.vpn.VpnGroupRule
+import dev.studyhelper.studyhelper.vpn.VpnRuleConfig
+import dev.studyhelper.studyhelper.vpn.VpnRulesIntegrity
+import org.json.JSONArray
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -31,6 +36,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         createEngineStateTable(db)
         createProtectionTables(db)
         createEnhancedTables(db)
+        createVpnTables(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -94,6 +100,33 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                 "ALTER TABLE $TABLE_ENGINE_STATE ADD COLUMN custom_nsfw_patterns TEXT NOT NULL DEFAULT ''",
             )
         }
+        if (oldVersion < 11) {
+            createVpnTables(db)
+        }
+    }
+
+    private fun createVpnTables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_VPN_RULES (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                rules_json TEXT NOT NULL DEFAULT '',
+                hmac_tag TEXT NOT NULL DEFAULT ''
+            )
+            """.trimIndent(),
+        )
+        db.execSQL("INSERT OR IGNORE INTO $TABLE_VPN_RULES (id) VALUES (1)")
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_VPN_ATTEMPT_STATS (
+                day_key TEXT NOT NULL,
+                package_name TEXT NOT NULL,
+                attempt_count INTEGER NOT NULL DEFAULT 0,
+                blocked_seconds INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (day_key, package_name)
+            )
+            """.trimIndent(),
+        )
     }
 
     private fun createEnhancedTables(db: SQLiteDatabase) {
@@ -513,14 +546,198 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         writableDatabase.update(TABLE_ENGINE_STATE, values, "id = 1", null)
     }
 
+    fun getVpnRuleConfig(): VpnRuleConfig {
+        readableDatabase.rawQuery(
+            "SELECT rules_json FROM $TABLE_VPN_RULES WHERE id = 1",
+            null,
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                val json = cursor.getString(0) ?: ""
+                if (json.isNotBlank()) {
+                    return deserializeVpnConfig(json)
+                }
+            }
+        }
+        return VpnRuleConfig()
+    }
+
+    fun saveVpnRuleConfig(config: VpnRuleConfig) {
+        val json = serializeVpnConfig(config)
+        val tag = VpnRulesIntegrity.sign(json)
+        val values = ContentValues().apply {
+            put("rules_json", json)
+            put("hmac_tag", tag)
+        }
+        writableDatabase.update(TABLE_VPN_RULES, values, "id = 1", null)
+    }
+
+    fun isVpnRulesIntegrityValid(): Boolean {
+        readableDatabase.rawQuery(
+            "SELECT rules_json, hmac_tag FROM $TABLE_VPN_RULES WHERE id = 1",
+            null,
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                val json = cursor.getString(0) ?: ""
+                val tag = cursor.getString(1) ?: ""
+                if (json.isBlank()) return true
+                return VpnRulesIntegrity.verify(json, tag)
+            }
+        }
+        return true
+    }
+
+    fun recordVpnBlockedAttempts(
+        dayKey: String,
+        activePackages: Set<String>,
+        attemptsDelta: Long,
+        durationDeltaSeconds: Long,
+    ) {
+        if (activePackages.isEmpty()) return
+        if (attemptsDelta <= 0L && durationDeltaSeconds <= 0L) return
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            for (pkg in activePackages) {
+                db.execSQL(
+                    """
+                    INSERT INTO $TABLE_VPN_ATTEMPT_STATS (day_key, package_name, attempt_count, blocked_seconds)
+                    VALUES (?, ?, ?, ?)
+                    ON CONFLICT(day_key, package_name) DO UPDATE SET
+                        attempt_count = attempt_count + excluded.attempt_count,
+                        blocked_seconds = blocked_seconds + excluded.blocked_seconds
+                    """.trimIndent(),
+                    arrayOf<Any>(dayKey, pkg, attemptsDelta, durationDeltaSeconds),
+                )
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    data class VpnDailyAppStat(
+        val dayKey: String,
+        val packageName: String,
+        val attemptCount: Long,
+        val blockedSeconds: Long,
+    )
+
+    fun getVpnAttemptStats(daysBack: Int = 7): List<VpnDailyAppStat> {
+        val cal = Calendar.getInstance()
+        cal.add(Calendar.DAY_OF_YEAR, -(daysBack - 1).coerceAtLeast(0))
+        val minDay = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
+        val out = ArrayList<VpnDailyAppStat>()
+        readableDatabase.rawQuery(
+            """
+            SELECT day_key, package_name, attempt_count, blocked_seconds
+            FROM $TABLE_VPN_ATTEMPT_STATS
+            WHERE day_key >= ?
+            ORDER BY day_key DESC, attempt_count DESC
+            """.trimIndent(),
+            arrayOf(minDay),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                out.add(
+                    VpnDailyAppStat(
+                        dayKey = cursor.getString(0),
+                        packageName = cursor.getString(1),
+                        attemptCount = cursor.getLong(2),
+                        blockedSeconds = cursor.getLong(3),
+                    ),
+                )
+            }
+        }
+        return out
+    }
+
+    fun getTodayVpnBlockedCount(): Long {
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
+        readableDatabase.rawQuery(
+            "SELECT COALESCE(SUM(attempt_count), 0) FROM $TABLE_VPN_ATTEMPT_STATS WHERE day_key = ?",
+            arrayOf(today),
+        ).use { cursor ->
+            if (cursor.moveToFirst()) return cursor.getLong(0)
+        }
+        return 0L
+    }
+
+    private fun serializeVpnConfig(config: VpnRuleConfig): String {
+        val obj = JSONObject()
+        obj.put("quickBlockEnabled", config.quickBlockEnabled)
+        obj.put("blockedPackages", JSONArray(config.blockedPackages.sorted()))
+        obj.put("blockOnUsageLimit", config.blockOnUsageLimit)
+        obj.put("blockOnOvernight", config.blockOnOvernight)
+        obj.put("blockOnFocus", config.blockOnFocus)
+        obj.put("editWindowUntilElapsedMs", config.editWindowUntilElapsedMs)
+        val groupsArr = JSONArray()
+        for (g in config.groups) {
+            val gObj = JSONObject()
+            gObj.put("id", g.id)
+            gObj.put("name", g.name)
+            gObj.put("packages", JSONArray(g.packages.sorted()))
+            gObj.put("enabled", g.enabled)
+            gObj.put("scheduleEnabled", g.scheduleEnabled)
+            gObj.put("startMinute", g.startMinute)
+            gObj.put("endMinute", g.endMinute)
+            groupsArr.put(gObj)
+        }
+        obj.put("groups", groupsArr)
+        return obj.toString()
+    }
+
+    private fun deserializeVpnConfig(json: String): VpnRuleConfig {
+        return runCatching {
+            val obj = JSONObject(json)
+            val pkgsArr = obj.optJSONArray("blockedPackages") ?: JSONArray()
+            val pkgs = LinkedHashSet<String>()
+            for (i in 0 until pkgsArr.length()) {
+                val p = pkgsArr.optString(i)
+                if (p.isNotBlank()) pkgs.add(p)
+            }
+            val groupsArr = obj.optJSONArray("groups") ?: JSONArray()
+            val groups = ArrayList<VpnGroupRule>()
+            for (i in 0 until groupsArr.length()) {
+                val g = groupsArr.optJSONObject(i) ?: continue
+                val gPkgsArr = g.optJSONArray("packages") ?: JSONArray()
+                val gPkgs = LinkedHashSet<String>()
+                for (j in 0 until gPkgsArr.length()) {
+                    val p = gPkgsArr.optString(j)
+                    if (p.isNotBlank()) gPkgs.add(p)
+                }
+                groups.add(
+                    VpnGroupRule(
+                        id = g.optString("id"),
+                        name = g.optString("name"),
+                        packages = gPkgs,
+                        enabled = g.optBoolean("enabled", true),
+                        scheduleEnabled = g.optBoolean("scheduleEnabled", false),
+                        startMinute = g.optInt("startMinute", 22 * 60),
+                        endMinute = g.optInt("endMinute", 7 * 60),
+                    ),
+                )
+            }
+            VpnRuleConfig(
+                quickBlockEnabled = obj.optBoolean("quickBlockEnabled", true),
+                blockedPackages = pkgs,
+                groups = groups,
+                blockOnUsageLimit = obj.optBoolean("blockOnUsageLimit", false),
+                blockOnOvernight = obj.optBoolean("blockOnOvernight", false),
+                blockOnFocus = obj.optBoolean("blockOnFocus", false),
+                editWindowUntilElapsedMs = obj.optLong("editWindowUntilElapsedMs", 0L),
+            )
+        }.getOrDefault(VpnRuleConfig())
+    }
+
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 10
+        private const val DATABASE_VERSION = 11
         private const val TABLE_MONITORED_APPS = "monitored_apps"
         private const val TABLE_ENGINE_STATE = "engine_state"
         private const val TABLE_PROTECTION_STATE = "protection_state"
         private const val TABLE_PROTECTION_LOGS = "protection_logs"
         private const val TABLE_ENHANCED_CONFIG = "enhanced_config"
         private const val TABLE_PRIVILEGED_LOGS = "privileged_logs"
+        private const val TABLE_VPN_RULES = "vpn_rules"
+        private const val TABLE_VPN_ATTEMPT_STATS = "vpn_attempt_stats"
     }
 }

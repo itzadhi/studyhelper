@@ -28,3 +28,8 @@ When the user opts into **Protection Mode**:
 A user must never be locked out of critical communication:
 - **Always Whitelisted:** Phone dialer, default SMS/Messages, Maps/Navigation, and Emergency Dialer.
 - **Deliberate Emergency Unlock:** A slow, multi-step path (waiting timer + typing a commitment phrase) is always available so a user is never permanently trapped.
+
+## Local Blackhole VPN Limits
+- **One VPN at a time:** Android allows only one active `VpnService` per user profile. Starting another VPN app disconnects StudyHelper's local VPN; while `PROTECTED`/`REQUESTED`, `BlackholeVpnService` logs a tamper event and posts a high-priority reconnect alert.
+- **App-scope only:** We cannot block opening the same website inside a different, unblocked browser/app.
+- **Multi-user / Work Profile / Dual Apps:** Android isolates VPN profiles per user (`UserHandle`), so cloned/work-profile apps require their own rule inside that profile. Apps sharing a `sharedUserId` are routed together by Android.

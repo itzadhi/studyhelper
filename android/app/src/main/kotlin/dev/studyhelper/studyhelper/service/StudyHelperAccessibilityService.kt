@@ -21,6 +21,7 @@ import dev.studyhelper.studyhelper.protection.SettingsGuard
 import dev.studyhelper.studyhelper.ui.BlockActivity
 import dev.studyhelper.studyhelper.ui.BlockOverlayManager
 import dev.studyhelper.studyhelper.ui.ReelsDynamicIslandManager
+import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
 
 /**
  * Foreground-package detector & blocking enforcement engine.
@@ -56,6 +57,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
         val now = SystemClock.elapsedRealtime()
         val blockUntil = now + state.blockMinutes * 60_000L
         dbHelper.setCooldownUntil(blockUntil, pkg)
+        BlackholeVpnService.sync(this)
         consecutiveStartElapsedMs = 0L
         Log.i(TAG, "Anti-Doom limit reached on $pkg; blocking for ${state.blockMinutes}m")
         triggerBlock(
@@ -336,6 +338,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
             dbHelper.setReelCount(0)
             val blockUntil = now + state.blockMinutes * 60_000L
             dbHelper.setCooldownUntil(blockUntil, pkg)
+            BlackholeVpnService.sync(this)
             consecutiveStartElapsedMs = 0L
             handler.removeCallbacks(limitRunnable)
             triggerBlock(

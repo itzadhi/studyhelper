@@ -28,6 +28,12 @@ StudyHelper splits **UI & reflection** (Flutter) from **monitoring & enforcement
 |  | (Active timers &    |-->| (WindowManager / |   | State      |  |
 |  |  notification)      |   |  BlockActivity)  |   | Machine    |  |
 |  +---------------------+   +------------------+   +------------+  |
+|             |                                                     |
+|             v                                                     |
+|  +--------------------------------------------------------------+ |
+|  | BlackholeVpnService (Local VpnService, addAllowedApplication) | |
+|  | IPv4 + IPv6 blackhole + fast-fail RST/ICMP, counters only    | |
+|  +--------------------------------------------------------------+ |
 +-------------------------------------------------------------------+
 ```
 

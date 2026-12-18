@@ -523,6 +523,230 @@ data class ProtectionState (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class VpnGroup (
+  val id: String,
+  val name: String,
+  val packages: List<String>,
+  val enabled: Boolean,
+  val scheduleEnabled: Boolean,
+  val startMinute: Long,
+  val endMinute: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): VpnGroup {
+      val id = pigeonVar_list[0] as String
+      val name = pigeonVar_list[1] as String
+      val packages = pigeonVar_list[2] as List<String>
+      val enabled = pigeonVar_list[3] as Boolean
+      val scheduleEnabled = pigeonVar_list[4] as Boolean
+      val startMinute = pigeonVar_list[5] as Long
+      val endMinute = pigeonVar_list[6] as Long
+      return VpnGroup(id, name, packages, enabled, scheduleEnabled, startMinute, endMinute)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      name,
+      packages,
+      enabled,
+      scheduleEnabled,
+      startMinute,
+      endMinute,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is VpnGroup) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class VpnSharedUidWarning (
+  val sharedUid: String,
+  val packages: List<String>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): VpnSharedUidWarning {
+      val sharedUid = pigeonVar_list[0] as String
+      val packages = pigeonVar_list[1] as List<String>
+      return VpnSharedUidWarning(sharedUid, packages)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      sharedUid,
+      packages,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is VpnSharedUidWarning) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class VpnState (
+  val hasConsent: Boolean,
+  val isRunning: Boolean,
+  val quickBlockEnabled: Boolean,
+  val blockedPackages: List<String>,
+  val activeBlockedPackages: List<String>,
+  val groups: List<VpnGroup>,
+  val blockOnUsageLimit: Boolean,
+  val blockOnOvernight: Boolean,
+  val blockOnFocus: Boolean,
+  val editWindowOpen: Boolean,
+  val editWindowRemainingSeconds: Long,
+  val todayBlockedAttempts: Long,
+  val sharedUidWarnings: List<VpnSharedUidWarning>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): VpnState {
+      val hasConsent = pigeonVar_list[0] as Boolean
+      val isRunning = pigeonVar_list[1] as Boolean
+      val quickBlockEnabled = pigeonVar_list[2] as Boolean
+      val blockedPackages = pigeonVar_list[3] as List<String>
+      val activeBlockedPackages = pigeonVar_list[4] as List<String>
+      val groups = pigeonVar_list[5] as List<VpnGroup>
+      val blockOnUsageLimit = pigeonVar_list[6] as Boolean
+      val blockOnOvernight = pigeonVar_list[7] as Boolean
+      val blockOnFocus = pigeonVar_list[8] as Boolean
+      val editWindowOpen = pigeonVar_list[9] as Boolean
+      val editWindowRemainingSeconds = pigeonVar_list[10] as Long
+      val todayBlockedAttempts = pigeonVar_list[11] as Long
+      val sharedUidWarnings = pigeonVar_list[12] as List<VpnSharedUidWarning>
+      return VpnState(hasConsent, isRunning, quickBlockEnabled, blockedPackages, activeBlockedPackages, groups, blockOnUsageLimit, blockOnOvernight, blockOnFocus, editWindowOpen, editWindowRemainingSeconds, todayBlockedAttempts, sharedUidWarnings)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      hasConsent,
+      isRunning,
+      quickBlockEnabled,
+      blockedPackages,
+      activeBlockedPackages,
+      groups,
+      blockOnUsageLimit,
+      blockOnOvernight,
+      blockOnFocus,
+      editWindowOpen,
+      editWindowRemainingSeconds,
+      todayBlockedAttempts,
+      sharedUidWarnings,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is VpnState) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class VpnAttemptStat (
+  val dayKey: String,
+  val packageName: String,
+  val attemptCount: Long,
+  val blockedSeconds: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): VpnAttemptStat {
+      val dayKey = pigeonVar_list[0] as String
+      val packageName = pigeonVar_list[1] as String
+      val attemptCount = pigeonVar_list[2] as Long
+      val blockedSeconds = pigeonVar_list[3] as Long
+      return VpnAttemptStat(dayKey, packageName, attemptCount, blockedSeconds)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      dayKey,
+      packageName,
+      attemptCount,
+      blockedSeconds,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is VpnAttemptStat) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class VpnHardeningStatus (
+  val hasConsent: Boolean,
+  val isRunning: Boolean,
+  val isAlwaysOn: Boolean,
+  val isLockdown: Boolean,
+  val batteryExempt: Boolean,
+  val settingsGuardActive: Boolean,
+  val rulesIntegrityValid: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): VpnHardeningStatus {
+      val hasConsent = pigeonVar_list[0] as Boolean
+      val isRunning = pigeonVar_list[1] as Boolean
+      val isAlwaysOn = pigeonVar_list[2] as Boolean
+      val isLockdown = pigeonVar_list[3] as Boolean
+      val batteryExempt = pigeonVar_list[4] as Boolean
+      val settingsGuardActive = pigeonVar_list[5] as Boolean
+      val rulesIntegrityValid = pigeonVar_list[6] as Boolean
+      return VpnHardeningStatus(hasConsent, isRunning, isAlwaysOn, isLockdown, batteryExempt, settingsGuardActive, rulesIntegrityValid)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      hasConsent,
+      isRunning,
+      isAlwaysOn,
+      isLockdown,
+      batteryExempt,
+      settingsGuardActive,
+      rulesIntegrityValid,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is VpnHardeningStatus) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -591,6 +815,31 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
           ProtectionState.fromList(it)
         }
       }
+      142.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnGroup.fromList(it)
+        }
+      }
+      143.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnSharedUidWarning.fromList(it)
+        }
+      }
+      144.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnState.fromList(it)
+        }
+      }
+      145.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnAttemptStat.fromList(it)
+        }
+      }
+      146.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnHardeningStatus.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -648,6 +897,26 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(141)
         writeValue(stream, value.toList())
       }
+      is VpnGroup -> {
+        stream.write(142)
+        writeValue(stream, value.toList())
+      }
+      is VpnSharedUidWarning -> {
+        stream.write(143)
+        writeValue(stream, value.toList())
+      }
+      is VpnState -> {
+        stream.write(144)
+        writeValue(stream, value.toList())
+      }
+      is VpnAttemptStat -> {
+        stream.write(145)
+        writeValue(stream, value.toList())
+      }
+      is VpnHardeningStatus -> {
+        stream.write(146)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -687,6 +956,17 @@ interface StudyHelperHostApi {
   fun completeDisable(pin: String): Boolean
   fun getTamperLog(): List<String>
   fun getClockEvents(): List<String>
+  fun getVpnState(): VpnState
+  fun setInternetBlock(packageName: String, enabled: Boolean): Boolean
+  fun setVpnGroup(group: VpnGroup): Boolean
+  fun deleteVpnGroup(groupId: String): Boolean
+  fun setVpnQuickToggle(enabled: Boolean): Boolean
+  fun setVpnTriggerOptions(blockOnUsageLimit: Boolean, blockOnOvernight: Boolean, blockOnFocus: Boolean): Boolean
+  fun openVpnEditWindow(pin: String): Boolean
+  fun getBlockedAttemptStats(): List<VpnAttemptStat>
+  fun getVpnHardeningStatus(): VpnHardeningStatus
+  fun requestVpnConsent()
+  fun openVpnSettings()
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -1212,6 +1492,188 @@ interface StudyHelperHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.getClockEvents())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getVpnState$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getVpnState())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setInternetBlock$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packageNameArg = args[0] as String
+            val enabledArg = args[1] as Boolean
+            val wrapped: List<Any?> = try {
+              listOf(api.setInternetBlock(packageNameArg, enabledArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setVpnGroup$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val groupArg = args[0] as VpnGroup
+            val wrapped: List<Any?> = try {
+              listOf(api.setVpnGroup(groupArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.deleteVpnGroup$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val groupIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.deleteVpnGroup(groupIdArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setVpnQuickToggle$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              listOf(api.setVpnQuickToggle(enabledArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setVpnTriggerOptions$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val blockOnUsageLimitArg = args[0] as Boolean
+            val blockOnOvernightArg = args[1] as Boolean
+            val blockOnFocusArg = args[2] as Boolean
+            val wrapped: List<Any?> = try {
+              listOf(api.setVpnTriggerOptions(blockOnUsageLimitArg, blockOnOvernightArg, blockOnFocusArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openVpnEditWindow$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pinArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.openVpnEditWindow(pinArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getBlockedAttemptStats$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getBlockedAttemptStats())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getVpnHardeningStatus$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getVpnHardeningStatus())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestVpnConsent$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.requestVpnConsent()
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openVpnSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openVpnSettings()
+              listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)
             }

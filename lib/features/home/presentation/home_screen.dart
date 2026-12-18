@@ -7,6 +7,7 @@ import 'package:studyhelper/features/app_picker/application/monitored_apps_contr
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
 import 'package:studyhelper/features/goals/application/daily_goal_controller.dart';
+import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/nsfw/application/nsfw_controller.dart';
 import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
 import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
@@ -290,6 +291,27 @@ class _DailyCheckInBody extends ConsumerWidget {
                               : 'On · 140+ sites')
                         : 'Off',
                     onTap: () => context.push('/nsfw'),
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Consumer(
+                builder: (context, ref, _) {
+                  final vpn = ref.watch(vpnStateProvider).valueOrNull;
+                  final chip = vpn == null
+                      ? 'Local VPN'
+                      : (!vpn.hasConsent
+                            ? 'Setup'
+                            : (vpn.isRunning
+                                  ? '${vpn.activeBlockedPackages.length} offline · ${vpn.todayBlockedAttempts}'
+                                  : 'Off'));
+                  return BlockCard(
+                    title: 'Internet Block',
+                    cardColor: colors.cardLavender,
+                    accentColor: colors.accentLavender,
+                    doodleKind: DoodleKind.cloud,
+                    chipLabel: chip,
+                    onTap: () => context.push('/vpn'),
                   );
                 },
               ),

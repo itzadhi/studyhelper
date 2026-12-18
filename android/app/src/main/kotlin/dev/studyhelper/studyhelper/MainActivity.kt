@@ -1,6 +1,8 @@
 package dev.studyhelper.studyhelper
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
@@ -9,6 +11,8 @@ import androidx.core.view.WindowCompat
 import dev.studyhelper.studyhelper.bridge.AppThemeMode
 import dev.studyhelper.studyhelper.bridge.StudyHelperHostApi
 import dev.studyhelper.studyhelper.bridge.StudyHelperHostApiImpl
+import dev.studyhelper.studyhelper.service.EngineForegroundService
+import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -43,6 +47,15 @@ class MainActivity : FlutterActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             StudyHelperHostApiImpl(this),
         )
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == StudyHelperHostApiImpl.REQ_VPN_CONSENT && resultCode == Activity.RESULT_OK) {
+            EngineForegroundService.sync(this)
+            BlackholeVpnService.sync(this)
+        }
     }
 
     companion object {

@@ -5,6 +5,7 @@ import 'package:studyhelper/features/app_picker/presentation/app_picker_screen.d
 import 'package:studyhelper/features/cooldown/presentation/cooldown_screen.dart';
 import 'package:studyhelper/features/focus_session/presentation/focus_session_screen.dart';
 import 'package:studyhelper/features/home/presentation/home_screen.dart';
+import 'package:studyhelper/features/internet_blocker/presentation/internet_blocker_screen.dart';
 import 'package:studyhelper/features/nsfw/presentation/nsfw_blocker_screen.dart';
 import 'package:studyhelper/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:studyhelper/features/overnight/presentation/overnight_screen.dart';
@@ -87,6 +88,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/nsfw',
         pageBuilder: (context, state) =>
             _smoothPage(state, const NsfwBlockerScreen()),
+      ),
+      GoRoute(
+        path: '/vpn',
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const InternetBlockerScreen()),
       ),
     ],
   );

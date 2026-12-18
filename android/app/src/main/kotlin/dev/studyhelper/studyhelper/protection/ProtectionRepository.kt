@@ -12,6 +12,8 @@ class ProtectionRepository(context: Context) {
     private val stateMachine = ProtectionStateMachine()
     val pinManager = PinManager(context)
 
+    fun verifyPin(pin: String): Boolean = pinManager.verifyPin(pin)
+
     @Synchronized
     fun loadAndCheckpoint(markTimeChanged: Boolean = false): Pair<ProtectionRecord, TrustedClockSnapshot> {
         val (rec, rawSnap) = readRaw()

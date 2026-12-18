@@ -8,6 +8,7 @@ import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
 import dev.studyhelper.studyhelper.protection.EngineHealthWorker
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.service.EngineForegroundService
+import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -25,13 +26,15 @@ class BootReceiver : BroadcastReceiver() {
             }
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_LOCKED_BOOT_COMPLETED,
+            Intent.ACTION_USER_UNLOCKED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                Log.i(TAG, "Boot/replace received: re-arming StudyHelper engine")
+                Log.i(TAG, "Boot/unlock/replace received: re-arming StudyHelper engine & VPN")
                 val db = EngineDatabaseHelper(context)
                 db.setCooldownUntil(0L, null)
                 db.stopFocusSession()
                 repo.loadAndCheckpoint()
                 EngineForegroundService.sync(context)
+                BlackholeVpnService.sync(context)
                 EngineHealthWorker.schedule(context)
             }
         }

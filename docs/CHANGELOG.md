@@ -4,6 +4,11 @@ All notable changes to StudyHelper will be documented in this file.
 
 ## [Unreleased]
 
+### Per-App Internet Blocker (Blackhole VPN)
+- Added `BlackholeVpnService.kt` (`android.net.VpnService`, `exported="false"`, zero `INTERNET` permission) routing ONLY blocked apps via `addAllowedApplication(pkg)` into an IPv4 + IPv6 blackhole with dummy DNS and fast-fail TCP `RST+ACK` / ICMP Port Unreachable responses (`PacketResponder.kt`).
+- Added `VpnRuleResolver.kt`, `VpnChangePolicy` (tighten anytime; loosen only in PIN-unlocked Edit Window), Keystore HMAC integrity (`VpnRulesIntegrity.kt`), `sharedUserId` detection, `NetworkCallback` + `onRevoke()` tamper alerts, and VPN Settings Guard matchers.
+- Built `InternetBlockerScreen` (`/vpn`), Home **Internet Block** doodle card, Stats 7-day blocked-attempts card (counts only), Onboarding local VPN card, and `docs/VPN_BLOCKER.md`, `docs/VPN_BLOCKER_TEST.md`, `docs/PRIVACY.md`, `docs/PRIVACY_AUDIT.md`.
+
 ### Phase 0 — Project Setup & Documentation
 - Initialized Flutter (`dev.studyhelper.studyhelper`) + Kotlin Android project with Git and GitHub CI.
 - Added GPL-3.0 `LICENSE`, `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue/PR templates, and CI workflow (including mandatory `no-INTERNET` permission check).

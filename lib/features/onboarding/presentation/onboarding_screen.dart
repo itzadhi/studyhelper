@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
@@ -95,6 +96,42 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                               ?.status ==
                           ProtectionLevel.protected,
                       onSetup: () => context.push('/protection'),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      decoration: BoxDecoration(
+                        color: colors.bgSurface,
+                        borderRadius: BorderRadius.circular(AppRadii.card),
+                        border: Border.all(color: colors.borderSubtle),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Optional: Local Internet Blocker (VPN)',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'A local VPN that only blocks the apps you pick — no traffic ever leaves your phone.',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: colors.textSecondary),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          OutlinedButton(
+                            onPressed: () => ref
+                                .read(vpnStateProvider.notifier)
+                                .requestConsent(),
+                            child: Text(
+                              (ref.watch(vpnStateProvider).valueOrNull?.hasConsent ??
+                                      false)
+                                  ? 'Local VPN Ready ✓'
+                                  : 'Allow Local VPN',
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     _ContinueSection(

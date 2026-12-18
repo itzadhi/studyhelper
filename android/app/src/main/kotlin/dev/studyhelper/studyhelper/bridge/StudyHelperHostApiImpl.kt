@@ -9,11 +9,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.net.VpnService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.TextUtils
 import android.util.Log
@@ -30,6 +32,10 @@ import dev.studyhelper.studyhelper.protection.ProtectionStatus
 import dev.studyhelper.studyhelper.service.EngineForegroundService
 import dev.studyhelper.studyhelper.service.StudyHelperAccessibilityService
 import dev.studyhelper.studyhelper.usage.UsageTracker
+import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
+import dev.studyhelper.studyhelper.vpn.VpnChangePolicy
+import dev.studyhelper.studyhelper.vpn.VpnGroupRule
+import dev.studyhelper.studyhelper.vpn.VpnRuleConfig
 import java.util.concurrent.Executors
 
 class StudyHelperHostApiImpl(
@@ -94,10 +100,12 @@ class StudyHelperHostApiImpl(
 
     override fun setAppMonitored(packageName: String, monitored: Boolean) {
         dbHelper.setAppMonitored(packageName, monitored)
+        BlackholeVpnService.sync(activity)
     }
 
     override fun setMonitoredPackages(packages: List<String>) {
         dbHelper.setMonitoredPackages(packages)
+        BlackholeVpnService.sync(activity)
     }
 
     override fun getUsageStats(callback: (Result<UsageStatsSnapshot>) -> Unit) {
@@ -198,6 +206,7 @@ class StudyHelperHostApiImpl(
         }
         dbHelper.stopFocusSession()
         EngineForegroundService.sync(activity)
+        BlackholeVpnService.sync(activity)
     }
 
     override fun getOvernightConfig(): OvernightConfig {
@@ -228,6 +237,7 @@ class StudyHelperHostApiImpl(
             endMinute = endMinute.toInt(),
         )
         EngineForegroundService.sync(activity)
+        BlackholeVpnService.sync(activity)
     }
 
     override fun getProtectionState(): ProtectionState {
@@ -270,6 +280,169 @@ class StudyHelperHostApiImpl(
     override fun getTamperLog(): List<String> = protectionRepo.getLogs("tamper")
 
     override fun getClockEvents(): List<String> = protectionRepo.getLogs("clock")
+
+    override fun getVpnState(): VpnState {
+        val now = SystemClock.elapsedRealtime()
+        val config = dbHelper.getVpnRuleConfig()
+        val (rec, _) = protectionRepo.loadAndCheckpoint()
+        val editOpen = VpnChangePolicy.isEditWindowOpen(now, rec.status, config)
+        val editRemSec = if (rec.status == ProtectionStatus.UNPROTECTED ||
+            rec.status == ProtectionStatus.UNLOCK_WINDOW
+        ) {
+            0L
+        } else {
+            ((config.editWindowUntilElapsedMs - now).coerceAtLeast(0L)) / 1000L
+        }
+        val effectiveBlocked = BlackholeVpnService.computeCurrentBlockedSet(activity, dbHelper)
+        val warnings = BlackholeVpnService.detectSharedUidWarnings(
+            activity,
+            config.blockedPackages + effectiveBlocked,
+        ).map { w ->
+            VpnSharedUidWarning(sharedUid = w.sharedUid, packages = w.packages)
+        }
+        return VpnState(
+            hasConsent = BlackholeVpnService.hasConsent(activity),
+            isRunning = BlackholeVpnService.isServiceRunning,
+            quickBlockEnabled = config.quickBlockEnabled,
+            blockedPackages = config.blockedPackages.sorted(),
+            activeBlockedPackages = effectiveBlocked.sorted(),
+            groups = config.groups.map { g ->
+                VpnGroup(
+                    id = g.id,
+                    name = g.name,
+                    packages = g.packages.sorted(),
+                    enabled = g.enabled,
+                    scheduleEnabled = g.scheduleEnabled,
+                    startMinute = g.startMinute.toLong(),
+                    endMinute = g.endMinute.toLong(),
+                )
+            },
+            blockOnUsageLimit = config.blockOnUsageLimit,
+            blockOnOvernight = config.blockOnOvernight,
+            blockOnFocus = config.blockOnFocus,
+            editWindowOpen = editOpen,
+            editWindowRemainingSeconds = editRemSec,
+            todayBlockedAttempts = dbHelper.getTodayVpnBlockedCount(),
+            sharedUidWarnings = warnings,
+        )
+    }
+
+    override fun setInternetBlock(packageName: String, enabled: Boolean): Boolean {
+        val old = dbHelper.getVpnRuleConfig()
+        val nextSet = LinkedHashSet(old.blockedPackages)
+        if (enabled) nextSet.add(packageName) else nextSet.remove(packageName)
+        return applyVpnConfigChange(old, old.copy(blockedPackages = nextSet))
+    }
+
+    override fun setVpnGroup(group: VpnGroup): Boolean {
+        val old = dbHelper.getVpnRuleConfig()
+        val mapped = VpnGroupRule(
+            id = group.id,
+            name = group.name,
+            packages = group.packages.toSet(),
+            enabled = group.enabled,
+            scheduleEnabled = group.scheduleEnabled,
+            startMinute = group.startMinute.toInt(),
+            endMinute = group.endMinute.toInt(),
+        )
+        val nextGroups = old.groups.filterNot { it.id == mapped.id } + mapped
+        return applyVpnConfigChange(old, old.copy(groups = nextGroups))
+    }
+
+    override fun deleteVpnGroup(groupId: String): Boolean {
+        val old = dbHelper.getVpnRuleConfig()
+        val nextGroups = old.groups.filterNot { it.id == groupId }
+        return applyVpnConfigChange(old, old.copy(groups = nextGroups))
+    }
+
+    override fun setVpnQuickToggle(enabled: Boolean): Boolean {
+        val old = dbHelper.getVpnRuleConfig()
+        return applyVpnConfigChange(old, old.copy(quickBlockEnabled = enabled))
+    }
+
+    override fun setVpnTriggerOptions(
+        blockOnUsageLimit: Boolean,
+        blockOnOvernight: Boolean,
+        blockOnFocus: Boolean,
+    ): Boolean {
+        val old = dbHelper.getVpnRuleConfig()
+        return applyVpnConfigChange(
+            old,
+            old.copy(
+                blockOnUsageLimit = blockOnUsageLimit,
+                blockOnOvernight = blockOnOvernight,
+                blockOnFocus = blockOnFocus,
+            ),
+        )
+    }
+
+    override fun openVpnEditWindow(pin: String): Boolean {
+        val (rec, _) = protectionRepo.loadAndCheckpoint()
+        if (rec.guardsActive() && !protectionRepo.verifyPin(pin.trim())) {
+            return false
+        }
+        val old = dbHelper.getVpnRuleConfig()
+        val until = SystemClock.elapsedRealtime() + EDIT_WINDOW_MS
+        dbHelper.saveVpnRuleConfig(old.copy(editWindowUntilElapsedMs = until))
+        return true
+    }
+
+    override fun getBlockedAttemptStats(): List<VpnAttemptStat> {
+        return dbHelper.getVpnAttemptStats(7).map { s ->
+            VpnAttemptStat(
+                dayKey = s.dayKey,
+                packageName = s.packageName,
+                attemptCount = s.attemptCount,
+                blockedSeconds = s.blockedSeconds,
+            )
+        }
+    }
+
+    override fun getVpnHardeningStatus(): VpnHardeningStatus {
+        val (rec, _) = protectionRepo.loadAndCheckpoint()
+        return VpnHardeningStatus(
+            hasConsent = BlackholeVpnService.hasConsent(activity),
+            isRunning = BlackholeVpnService.isServiceRunning,
+            isAlwaysOn = BlackholeVpnService.isAlwaysOnCached,
+            isLockdown = BlackholeVpnService.isLockdownCached,
+            batteryExempt = BlackholeVpnService.isBatteryExempt(activity),
+            settingsGuardActive = rec.guardsActive() && isAccessibilityServiceEnabled(),
+            rulesIntegrityValid = dbHelper.isVpnRulesIntegrityValid(),
+        )
+    }
+
+    override fun requestVpnConsent() {
+        val prepareIntent = VpnService.prepare(activity)
+        if (prepareIntent != null) {
+            runCatching {
+                @Suppress("DEPRECATION")
+                activity.startActivityForResult(prepareIntent, REQ_VPN_CONSENT)
+            }
+        } else {
+            EngineForegroundService.sync(activity)
+            BlackholeVpnService.sync(activity)
+        }
+    }
+
+    override fun openVpnSettings() {
+        startActivitySafely(BlackholeVpnService.openVpnSettingsIntent())
+    }
+
+    private fun applyVpnConfigChange(
+        oldConfig: VpnRuleConfig,
+        newConfig: VpnRuleConfig,
+    ): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        val (rec, _) = protectionRepo.loadAndCheckpoint()
+        if (!VpnChangePolicy.canApply(oldConfig, newConfig, now, rec.status)) {
+            Log.w(TAG, "Blocked VPN loosening change outside Edit Window")
+            return false
+        }
+        dbHelper.saveVpnRuleConfig(newConfig)
+        EngineForegroundService.sync(activity)
+        BlackholeVpnService.sync(activity)
+        return true
+    }
 
     private fun toPigeonProtectionState(
         rec: ProtectionRecord,
@@ -444,5 +617,7 @@ class StudyHelperHostApiImpl(
     companion object {
         private const val TAG = "StudyHelperEngine"
         private const val REQ_NOTIFICATIONS = 1001
+        const val REQ_VPN_CONSENT = 1002
+        private const val EDIT_WINDOW_MS = 10 * 60_000L
     }
 }

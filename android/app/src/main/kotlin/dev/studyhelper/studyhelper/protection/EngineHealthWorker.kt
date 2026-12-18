@@ -7,6 +7,7 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import dev.studyhelper.studyhelper.service.EngineForegroundService
+import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
 import java.util.concurrent.TimeUnit
 
 class EngineHealthWorker(
@@ -17,6 +18,7 @@ class EngineHealthWorker(
     override fun doWork(): Result {
         ProtectionRepository(applicationContext).loadAndCheckpoint()
         EngineForegroundService.sync(applicationContext)
+        BlackholeVpnService.sync(applicationContext)
         return Result.success()
     }
 

@@ -188,6 +188,102 @@ class ProtectionState {
   final bool hasPin;
 }
 
+class VpnGroup {
+  const VpnGroup({
+    required this.id,
+    required this.name,
+    required this.packages,
+    required this.enabled,
+    required this.scheduleEnabled,
+    required this.startMinute,
+    required this.endMinute,
+  });
+
+  final String id;
+  final String name;
+  final List<String> packages;
+  final bool enabled;
+  final bool scheduleEnabled;
+  final int startMinute;
+  final int endMinute;
+}
+
+class VpnSharedUidWarning {
+  const VpnSharedUidWarning({
+    required this.sharedUid,
+    required this.packages,
+  });
+
+  final String sharedUid;
+  final List<String> packages;
+}
+
+class VpnState {
+  const VpnState({
+    required this.hasConsent,
+    required this.isRunning,
+    required this.quickBlockEnabled,
+    required this.blockedPackages,
+    required this.activeBlockedPackages,
+    required this.groups,
+    required this.blockOnUsageLimit,
+    required this.blockOnOvernight,
+    required this.blockOnFocus,
+    required this.editWindowOpen,
+    required this.editWindowRemainingSeconds,
+    required this.todayBlockedAttempts,
+    required this.sharedUidWarnings,
+  });
+
+  final bool hasConsent;
+  final bool isRunning;
+  final bool quickBlockEnabled;
+  final List<String> blockedPackages;
+  final List<String> activeBlockedPackages;
+  final List<VpnGroup> groups;
+  final bool blockOnUsageLimit;
+  final bool blockOnOvernight;
+  final bool blockOnFocus;
+  final bool editWindowOpen;
+  final int editWindowRemainingSeconds;
+  final int todayBlockedAttempts;
+  final List<VpnSharedUidWarning> sharedUidWarnings;
+}
+
+class VpnAttemptStat {
+  const VpnAttemptStat({
+    required this.dayKey,
+    required this.packageName,
+    required this.attemptCount,
+    required this.blockedSeconds,
+  });
+
+  final String dayKey;
+  final String packageName;
+  final int attemptCount;
+  final int blockedSeconds;
+}
+
+class VpnHardeningStatus {
+  const VpnHardeningStatus({
+    required this.hasConsent,
+    required this.isRunning,
+    required this.isAlwaysOn,
+    required this.isLockdown,
+    required this.batteryExempt,
+    required this.settingsGuardActive,
+    required this.rulesIntegrityValid,
+  });
+
+  final bool hasConsent;
+  final bool isRunning;
+  final bool isAlwaysOn;
+  final bool isLockdown;
+  final bool batteryExempt;
+  final bool settingsGuardActive;
+  final bool rulesIntegrityValid;
+}
+
 @HostApi()
 abstract class StudyHelperHostApi {
   PermissionStatus getPermissionStatus();
@@ -244,4 +340,20 @@ abstract class StudyHelperHostApi {
   bool completeDisable(String pin);
   List<String> getTamperLog();
   List<String> getClockEvents();
+
+  VpnState getVpnState();
+  bool setInternetBlock(String packageName, bool enabled);
+  bool setVpnGroup(VpnGroup group);
+  bool deleteVpnGroup(String groupId);
+  bool setVpnQuickToggle(bool enabled);
+  bool setVpnTriggerOptions(
+    bool blockOnUsageLimit,
+    bool blockOnOvernight,
+    bool blockOnFocus,
+  );
+  bool openVpnEditWindow(String pin);
+  List<VpnAttemptStat> getBlockedAttemptStats();
+  VpnHardeningStatus getVpnHardeningStatus();
+  void requestVpnConsent();
+  void openVpnSettings();
 }

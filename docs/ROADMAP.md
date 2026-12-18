@@ -12,3 +12,4 @@
 | 8 | **Accessibility & First-Run UX** | Done | `test/theme_contrast_test.dart` (WCAG AA), TalkBack tooltips/semantics, honest permission wizard in `OnboardingScreen`. |
 | 9 | **Quality & CI** | Done | Kotlin + Flutter unit/widget/golden tests, `dart format`/`flutter analyze`, CI `no-INTERNET` check. |
 | 10 | **Open-Source Readiness** | Done | `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `THIRD_PARTY.md`, `NOTICE`, `CHANGELOG.md`, and F-Droid `fastlane/metadata/android/en-US/`. |
+| 11 | **Per-App Internet Blocker (Blackhole VPN)** | Done | `BlackholeVpnService.kt`, `VpnRuleResolver.kt`, `PacketResponder.kt`, `VpnRulesIntegrity.kt`, `InternetBlockerScreen`, `docs/VPN_BLOCKER.md`, `docs/PRIVACY.md`. |

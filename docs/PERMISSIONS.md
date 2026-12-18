@@ -10,6 +10,7 @@ StudyHelper requests only the minimum Android permissions required to function 1
 | `POST_NOTIFICATIONS` (Android 13+) | Required to show the persistent Foreground Service status notification and gentle cooldown reminders. | Never sends marketing or promotional notifications. |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Prevents Android Doze and aggressive OEM task killers from terminating the blocking service. | Never runs busy-wait polling loops. |
 | `BIND_DEVICE_ADMIN` (Optional Friction Guard) | Prevents impulsive one-tap uninstallation while a lock is active. | Never used for enterprise wipe, remote lock, or tracking. |
+| `BIND_VPN_SERVICE` (Local Blackhole VPN) | Routes ONLY chosen blocked apps into a local on-device blackhole tunnel (IPv4 + IPv6) with no `INTERNET` permission. | Never forwards traffic, never reads payloads, never opens sockets. |
 | `RECEIVE_BOOT_COMPLETED` | Re-arms scheduled Overnight Blocks and active cooldowns after device reboot. | — |
 | `QUERY_ALL_PACKAGES` | Lists installed user-facing apps in the App Picker so you can choose which apps to monitor. | Never inventories or transmits installed app lists. |
 

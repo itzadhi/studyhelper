@@ -31,6 +31,15 @@ class WhitelistManager(private val context: Context) {
         return cachedAllowed.contains(packageName)
     }
 
+    fun getAllowedSnapshot(): Set<String> {
+        val now = System.currentTimeMillis()
+        if (now - lastRefreshMs > CACHE_TTL_MS || cachedAllowed.isEmpty()) {
+            cachedAllowed = resolveDynamicAllowed()
+            lastRefreshMs = now
+        }
+        return STATIC_ALLOWED + cachedAllowed + context.packageName
+    }
+
     private fun resolveDynamicAllowed(): Set<String> {
         val allowed = HashSet<String>()
         val pm = context.packageManager

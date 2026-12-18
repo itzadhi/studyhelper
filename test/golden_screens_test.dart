@@ -211,6 +211,66 @@ class _GoldenFakeApi extends StudyHelperHostApi {
 
   @override
   Future<List<String>> getClockEvents() async => const [];
+
+  @override
+  Future<VpnState> getVpnState() async => VpnState(
+    hasConsent: true,
+    isRunning: false,
+    quickBlockEnabled: true,
+    blockedPackages: const [],
+    activeBlockedPackages: const [],
+    groups: const [],
+    blockOnUsageLimit: false,
+    blockOnOvernight: false,
+    blockOnFocus: false,
+    editWindowOpen: true,
+    editWindowRemainingSeconds: 0,
+    todayBlockedAttempts: 0,
+    sharedUidWarnings: const [],
+  );
+
+  @override
+  Future<bool> setInternetBlock(String packageName, bool enabled) async => true;
+
+  @override
+  Future<bool> setVpnGroup(VpnGroup group) async => true;
+
+  @override
+  Future<bool> deleteVpnGroup(String groupId) async => true;
+
+  @override
+  Future<bool> setVpnQuickToggle(bool enabled) async => true;
+
+  @override
+  Future<bool> setVpnTriggerOptions(
+    bool blockOnUsageLimit,
+    bool blockOnOvernight,
+    bool blockOnFocus,
+  ) async => true;
+
+  @override
+  Future<bool> openVpnEditWindow(String pin) async => true;
+
+  @override
+  Future<List<VpnAttemptStat>> getBlockedAttemptStats() async => const [];
+
+  @override
+  Future<VpnHardeningStatus> getVpnHardeningStatus() async =>
+      VpnHardeningStatus(
+        hasConsent: true,
+        isRunning: false,
+        isAlwaysOn: false,
+        isLockdown: false,
+        batteryExempt: false,
+        settingsGuardActive: false,
+        rulesIntegrityValid: true,
+      );
+
+  @override
+  Future<void> requestVpnConsent() async {}
+
+  @override
+  Future<void> openVpnSettings() async {}
 }
 
 Widget _wrapScreen(Widget child, ThemeMode mode) {

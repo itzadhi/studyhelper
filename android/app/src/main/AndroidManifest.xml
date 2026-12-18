@@ -86,6 +86,16 @@
                 android:value="Digital wellbeing app usage timer and focus block enforcement" />
         </service>
 
+        <!-- Local-only Blackhole VPN for per-app internet blocking (no INTERNET permission). -->
+        <service
+            android:name=".vpn.BlackholeVpnService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
         <!-- Re-arm active focus schedules & trusted clock after reboot/time-change -->
         <receiver
             android:name=".receiver.BootReceiver"
@@ -93,6 +103,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
                 <action android:name="android.intent.action.ACTION_SHUTDOWN" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />

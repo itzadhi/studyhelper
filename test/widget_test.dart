@@ -288,6 +288,108 @@ class _FakeHostApi extends StudyHelperHostApi {
 
   @override
   Future<List<String>> getClockEvents() async => const [];
+
+  final Set<String> _vpnBlocked = {};
+  final List<VpnGroup> _vpnGroups = [];
+  bool _vpnQuick = true;
+  bool _vpnUsage = false;
+  bool _vpnOvernight = false;
+  bool _vpnFocus = false;
+  final bool _vpnEditOpen = true;
+
+  @override
+  Future<VpnState> getVpnState() async => VpnState(
+    hasConsent: true,
+    isRunning: _vpnQuick && _vpnBlocked.isNotEmpty,
+    quickBlockEnabled: _vpnQuick,
+    blockedPackages: _vpnBlocked.toList(),
+    activeBlockedPackages: _vpnQuick ? _vpnBlocked.toList() : const [],
+    groups: List.unmodifiable(_vpnGroups),
+    blockOnUsageLimit: _vpnUsage,
+    blockOnOvernight: _vpnOvernight,
+    blockOnFocus: _vpnFocus,
+    editWindowOpen:
+        _protectionState.status == ProtectionLevel.unprotected || _vpnEditOpen,
+    editWindowRemainingSeconds: _vpnEditOpen ? 600 : 0,
+    todayBlockedAttempts: 12,
+    sharedUidWarnings: const [],
+  );
+
+  @override
+  Future<bool> setInternetBlock(String packageName, bool enabled) async {
+    if (!enabled &&
+        _protectionState.status == ProtectionLevel.protected &&
+        !_vpnEditOpen) {
+      return false;
+    }
+    if (enabled) {
+      _vpnBlocked.add(packageName);
+    } else {
+      _vpnBlocked.remove(packageName);
+    }
+    return true;
+  }
+
+  @override
+  Future<bool> setVpnGroup(VpnGroup group) async {
+    _vpnGroups.removeWhere((g) => g.id == group.id);
+    _vpnGroups.add(group);
+    return true;
+  }
+
+  @override
+  Future<bool> deleteVpnGroup(String groupId) async {
+    _vpnGroups.removeWhere((g) => g.id == groupId);
+    return true;
+  }
+
+  @override
+  Future<bool> setVpnQuickToggle(bool enabled) async {
+    if (!enabled &&
+        _protectionState.status == ProtectionLevel.protected &&
+        !_vpnEditOpen) {
+      return false;
+    }
+    _vpnQuick = enabled;
+    return true;
+  }
+
+  @override
+  Future<bool> setVpnTriggerOptions(
+    bool blockOnUsageLimit,
+    bool blockOnOvernight,
+    bool blockOnFocus,
+  ) async {
+    _vpnUsage = blockOnUsageLimit;
+    _vpnOvernight = blockOnOvernight;
+    _vpnFocus = blockOnFocus;
+    return true;
+  }
+
+  @override
+  Future<bool> openVpnEditWindow(String pin) async => true;
+
+  @override
+  Future<List<VpnAttemptStat>> getBlockedAttemptStats() async => const [];
+
+  @override
+  Future<VpnHardeningStatus> getVpnHardeningStatus() async =>
+      VpnHardeningStatus(
+        hasConsent: true,
+        isRunning: _vpnQuick && _vpnBlocked.isNotEmpty,
+        isAlwaysOn: false,
+        isLockdown: false,
+        batteryExempt: true,
+        settingsGuardActive:
+            _protectionState.status == ProtectionLevel.protected,
+        rulesIntegrityValid: true,
+      );
+
+  @override
+  Future<void> requestVpnConsent() async {}
+
+  @override
+  Future<void> openVpnSettings() async {}
 }
 
 void main() {
@@ -766,5 +868,66 @@ void main() {
     expect(find.text('அமைப்புகள்'), findsOneWidget);
     expect(find.text('தோற்றம்'), findsOneWidget);
     expect(await fakeApi.getLocale(), 'ta');
+  });
+
+  testWidgets('Internet Block card opens Internet Blocker and toggles app', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: false,
+      ),
+      [
+        AppInfo(
+          packageName: 'com.android.chrome',
+          appName: 'Chrome',
+          isMonitored: false,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: const StudyHelperApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Continue to StudyHelper'), 200);
+    await tester.ensureVisible(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue to StudyHelper'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Internet Block'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Internet Block'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Internet Block'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Internet Blocker'), findsOneWidget);
+    expect(find.text('Make It Stronger'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Chrome'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Chrome'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch).last);
+    await tester.pumpAndSettle();
+    final state = await fakeApi.getVpnState();
+    expect(state.blockedPackages, contains('com.android.chrome'));
   });
 }

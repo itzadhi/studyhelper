@@ -31,6 +31,9 @@
     "DeviceAdminSettings",
     "UninstallAlertActivity",
     "UninstallerActivity",
+    "VpnSettings",
+    "AppVpnSettings",
+    "VpnDialog",
     "SubSettings"
   ],
   "actionKeywords": {
@@ -42,13 +45,20 @@
       "Deactivate",
       "Device admin",
       "Turn off",
-      "Use StudyHelper"
+      "Use StudyHelper",
+      "Disconnect",
+      "Forget VPN",
+      "Always-on VPN",
+      "Block connections without VPN"
     ],
     "ta": [
       "அணுகல்தன்மை",
       "நிறுவல் நீக்கு",
       "நிறுத்து",
-      "முடக்கு"
+      "முடக்கு",
+      "துண்டி",
+      "VPN-ஐ மற",
+      "எப்போதும் இயங்கும் VPN"
     ]
   },
   "devOptionsKeywords": [

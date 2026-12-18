@@ -74,4 +74,23 @@ class SettingsGuardTest {
             ),
         )
     }
+
+    @Test
+    fun `blocks StudyHelper VPN dialog but leaves other VPN apps usable`() {
+        val guard = loadGuard()
+        assertTrue(
+            guard.shouldBlock(
+                "com.android.settings",
+                "com.android.settings.vpn2.AppDialogFragment",
+                listOf("StudyHelper", "Disconnect", "Always-on VPN", "Forget VPN"),
+            ),
+        )
+        assertFalse(
+            guard.shouldBlock(
+                "com.android.settings",
+                "com.android.settings.vpn2.AppDialogFragment",
+                listOf("Proton VPN", "Disconnect", "Always-on VPN", "Forget VPN"),
+            ),
+        )
+    }
 }

@@ -26,6 +26,7 @@ import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
 import dev.studyhelper.studyhelper.protection.EngineHealthWorker
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.protection.ProtectionStatus
+import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
 
 /**
  * Lightweight foreground service keeping StudyHelper's blocking & protection
@@ -49,8 +50,12 @@ class EngineForegroundService : Service() {
         val antiDoom = db.getAntiDoomState()
         val focus = db.getFocusState()
         val overnight = db.getOvernightState()
+        val vpnActive = BlackholeVpnService.computeCurrentBlockedSet(this, db).isNotEmpty()
+        if (vpnActive) {
+            BlackholeVpnService.sync(this)
+        }
 
-        if (!antiDoom.enabled && !focus.isActive() && !overnight.enabled && !protection.guardsActive()) {
+        if (!antiDoom.enabled && !focus.isActive() && !overnight.enabled && !protection.guardsActive() && !vpnActive) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -61,6 +66,7 @@ class EngineForegroundService : Service() {
             protection.status == ProtectionStatus.REQUESTED -> "Protection active (30-day cooling-off)"
             protection.status == ProtectionStatus.PROTECTED -> "Protection Mode active"
             antiDoom.enabled -> "Anti-Doom active (${antiDoom.usageMinutes}m → ${antiDoom.blockMinutes}m)"
+            vpnActive -> "Internet Blocker active"
             else -> "Overnight Block scheduled (${overnight.nightStreak} Night Streak)"
         }
 

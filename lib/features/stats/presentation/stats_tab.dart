@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/stats/application/usage_stats_controller.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
@@ -106,6 +107,88 @@ class _StatsTabState extends ConsumerState<StatsTab>
                         ),
                         const SizedBox(height: AppSpacing.lg),
                       ],
+                      Consumer(
+                        builder: (context, ref, _) {
+                          final stats =
+                              ref.watch(vpnAttemptStatsProvider).valueOrNull ??
+                              const <VpnAttemptStat>[];
+                          if (stats.isEmpty) return const SizedBox.shrink();
+                          final totalAttempts = stats.fold<int>(
+                            0,
+                            (sum, s) => sum + s.attemptCount,
+                          );
+                          final totalMins = (stats.fold<int>(
+                                0,
+                                (sum, s) => sum + s.blockedSeconds,
+                              ) /
+                              60)
+                              .round();
+                          return Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.lg,
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              decoration: BoxDecoration(
+                                color: colors.bgSurface,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.card,
+                                ),
+                                border: Border.all(color: colors.borderSubtle),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Internet Blocked (7 Days)',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Text(
+                                    '$totalAttempts blocked attempts · ~${totalMins}m offline (counts only, zero destinations)',
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(color: colors.textSecondary),
+                                  ),
+                                  const SizedBox(height: AppSpacing.sm),
+                                  for (final item in stats.take(5))
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 2,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              item.packageName,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.bodySmall,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${item.attemptCount} (${item.dayKey})',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.copyWith(
+                                                  color: colors.accentLavender,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                       Text(
                         _showTimeline ? "Today's Timeline" : 'App Breakdown',
                         style: Theme.of(context).textTheme.titleLarge,

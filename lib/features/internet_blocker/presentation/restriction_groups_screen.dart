@@ -27,8 +27,10 @@ class RestrictionGroupsScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final vpnAsync = ref.watch(vpnStateProvider);
     final invincible = ref.watch(invincibleWindowProvider).valueOrNull;
-    final isEditable = !(invincible?.enabled ?? false) || (invincible?.isOpen ?? true);
-    final apps = ref.watch(installedAppsProvider).valueOrNull ?? const <AppInfo>[];
+    final isEditable =
+        !(invincible?.enabled ?? false) || (invincible?.isOpen ?? true);
+    final apps =
+        ref.watch(installedAppsProvider).valueOrNull ?? const <AppInfo>[];
     final appsByPkg = {for (final a in apps) a.packageName: a};
 
     return Scaffold(
@@ -60,7 +62,8 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                   FilledButton.icon(
                     onPressed: isEditable
                         ? () => _showGroupWizard(context, ref, apps)
-                        : () => _showLockedMsg(context, invincible?.opensAtLabel),
+                        : () =>
+                              _showLockedMsg(context, invincible?.opensAtLabel),
                     icon: Icon(
                       isEditable ? Icons.add_rounded : Icons.lock_rounded,
                       size: 18,
@@ -72,7 +75,8 @@ class RestrictionGroupsScreen extends ConsumerWidget {
               eyebrow: 'Scheduled Offline Rules',
               heading: Text.rich(
                 TextSpan(
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 30),
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(fontSize: 30),
                   children: const [
                     TextSpan(text: 'Restriction '),
                     TextSpan(
@@ -107,7 +111,10 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                         isEditable: isEditable,
                         onCreate: isEditable
                             ? () => _showGroupWizard(context, ref, apps)
-                            : () => _showLockedMsg(context, invincible?.opensAtLabel),
+                            : () => _showLockedMsg(
+                                context,
+                                invincible?.opensAtLabel,
+                              ),
                       )
                     else
                       for (var i = 0; i < vpn.groups.length; i++) ...[
@@ -139,6 +146,9 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                     scheduleEnabled: g.scheduleEnabled,
                                     startMinute: g.startMinute,
                                     endMinute: g.endMinute,
+                                    dailyLimitMinutes: g.dailyLimitMinutes,
+                                    daysMask: g.daysMask,
+                                    cutInternet: g.cutInternet,
                                   ),
                                 );
                             if (!ok && context.mounted) {
@@ -271,9 +281,9 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                     Text(
                       stepError!,
                       style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                            color: colors.accentBlush,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: colors.accentBlush,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.lg),
@@ -305,10 +315,22 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                 runSpacing: AppSpacing.sm,
                                 children: [
                                   for (final p in const [
-                                    ('Social Media', false, 22 * 60, 7 * 60, 30),
+                                    (
+                                      'Social Media',
+                                      false,
+                                      22 * 60,
+                                      7 * 60,
+                                      30,
+                                    ),
                                     ('Study hours', true, 9 * 60, 17 * 60, 0),
                                     ('Sleep', true, 22 * 60, 7 * 60, 0),
-                                    ('Entertainment', false, 20 * 60, 23 * 60, 45),
+                                    (
+                                      'Entertainment',
+                                      false,
+                                      20 * 60,
+                                      23 * 60,
+                                      45,
+                                    ),
                                     ('Custom', false, 21 * 60, 7 * 60, 0),
                                   ])
                                     ActionChip(
@@ -414,9 +436,13 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                   min: 5,
                                   max: 180,
                                   divisions: 35,
-                                  value: dailyLimitMinutes.toDouble().clamp(5, 180),
+                                  value: dailyLimitMinutes.toDouble().clamp(
+                                    5,
+                                    180,
+                                  ),
                                   onChanged: (d) => setSheetState(
-                                    () => dailyLimitMinutes = (d / 5).round() * 5,
+                                    () =>
+                                        dailyLimitMinutes = (d / 5).round() * 5,
                                   ),
                                 ),
                               ],
@@ -449,7 +475,15 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                     for (var d = 0; d < 7; d++)
                                       FilterChip(
                                         label: Text(
-                                          const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][d],
+                                          const [
+                                            'M',
+                                            'T',
+                                            'W',
+                                            'T',
+                                            'F',
+                                            'S',
+                                            'S',
+                                          ][d],
                                         ),
                                         selected: selectedDays[d],
                                         onSelected: (v) => setSheetState(
@@ -490,11 +524,14 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                           if (picked != null) {
                                             setSheetState(
                                               () => startMin =
-                                                  picked.hour * 60 + picked.minute,
+                                                  picked.hour * 60 +
+                                                  picked.minute,
                                             );
                                           }
                                         },
-                                        child: Text('Start: ${fmtLocalTime(ctx, startMin)}'),
+                                        child: Text(
+                                          'Start: ${fmtLocalTime(ctx, startMin)}',
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: AppSpacing.md),
@@ -511,11 +548,14 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                           if (picked != null) {
                                             setSheetState(
                                               () => endMin =
-                                                  picked.hour * 60 + picked.minute,
+                                                  picked.hour * 60 +
+                                                  picked.minute,
                                             );
                                           }
                                         },
-                                        child: Text('End: ${fmtLocalTime(ctx, endMin)}'),
+                                        child: Text(
+                                          'End: ${fmtLocalTime(ctx, endMin)}',
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -554,7 +594,8 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                             if (step == 0) {
                               if (nameCtrl.text.trim().isEmpty) {
                                 setSheetState(
-                                  () => stepError = 'Please enter a group name.',
+                                  () =>
+                                      stepError = 'Please enter a group name.',
                                 );
                                 return;
                               }
@@ -610,6 +651,16 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                 );
                             if (!ctx.mounted) return;
                             Navigator.pop(ctx);
+                            if (ok && cutInternet) {
+                              final vpn = ref
+                                  .read(vpnStateProvider)
+                                  .valueOrNull;
+                              if (vpn != null && !vpn.hasConsent) {
+                                await ref
+                                    .read(vpnStateProvider.notifier)
+                                    .requestConsent();
+                              }
+                            }
                             if (!ok && context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
@@ -635,9 +686,12 @@ class RestrictionGroupsScreen extends ConsumerWidget {
   }
 
   static String _fmtMin(int m) {
-    final h = (m ~/ 60).toString().padLeft(2, '0');
-    final min = (m % 60).toString().padLeft(2, '0');
-    return '$h:$min';
+    final clamped = ((m % 1440) + 1440) % 1440;
+    final h24 = clamped ~/ 60;
+    final min = (clamped % 60).toString().padLeft(2, '0');
+    final period = h24 >= 12 ? 'PM' : 'AM';
+    final h12 = h24 % 12 == 0 ? 12 : h24 % 12;
+    return '$h12:$min $period';
   }
 }
 
@@ -757,13 +811,15 @@ class _EmptyGroupsCard extends StatelessWidget {
                 Text(
                   'Bundle apps like Social or Games and cut their internet automatically on a daily schedule.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.textPrimary.withValues(alpha: 0.8),
-                      ),
+                    color: colors.textPrimary.withValues(alpha: 0.8),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 FilledButton.icon(
                   onPressed: onCreate,
-                  icon: Icon(isEditable ? Icons.add_rounded : Icons.lock_rounded),
+                  icon: Icon(
+                    isEditable ? Icons.add_rounded : Icons.lock_rounded,
+                  ),
                   label: Text(isEditable ? 'Create First Group' : 'Locked'),
                 ),
               ],
@@ -848,9 +904,8 @@ class _GroupDoodleCard extends StatelessWidget {
                       if (group.dailyLimitMinutes > 0) ...[
                         Text(
                           '${group.dailyLimitMinutes}m limit',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                       ],
@@ -994,8 +1049,7 @@ class _ScheduleRingPainter extends CustomPainter {
 
     final startAngle = -math.pi / 2 + (startMinute / 1440.0) * 2 * math.pi;
     final spanMin = ((endMinute - startMinute) % 1440 + 1440) % 1440;
-    final sweepAngle =
-        ((spanMin == 0 ? 1440 : spanMin) / 1440.0) * 2 * math.pi;
+    final sweepAngle = ((spanMin == 0 ? 1440 : spanMin) / 1440.0) * 2 * math.pi;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       startAngle,

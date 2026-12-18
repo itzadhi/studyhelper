@@ -71,10 +71,10 @@ class MascotSvg extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final suffix = isDark ? 'dark' : 'light';
     final name = switch (variant) {
-      MascotVariant.starPurple || MascotVariant.dragonPurple =>
-        'mascot_dragon_purple_$suffix.svg',
-      MascotVariant.starBlue || MascotVariant.dragonBlue =>
-        'mascot_dragon_blue_$suffix.svg',
+      MascotVariant.starPurple ||
+      MascotVariant.dragonPurple => 'mascot_dragon_purple_$suffix.svg',
+      MascotVariant.starBlue ||
+      MascotVariant.dragonBlue => 'mascot_dragon_blue_$suffix.svg',
       MascotVariant.dragonSleeping => 'mascot_dragon_sleeping_$suffix.svg',
       MascotVariant.dragonGuarding => 'mascot_dragon_guarding_$suffix.svg',
       MascotVariant.dragonCelebrating =>

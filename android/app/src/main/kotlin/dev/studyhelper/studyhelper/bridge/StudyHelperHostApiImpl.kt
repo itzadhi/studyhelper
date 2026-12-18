@@ -763,18 +763,27 @@ class StudyHelperHostApiImpl(
         val item = dbHelper.getSessionUndos(key).firstOrNull { it.id == undoId } ?: return false
         if (item.undoType == "per_app") {
             val o = JSONObject(item.payloadJson)
+            val pkg = o.getString("pkg")
+            val inet = o.getBoolean("inet")
             dbHelper.savePerAppRule(
                 PerAppRule(
-                    packageName = o.getString("pkg"),
+                    packageName = pkg,
                     dailyTimerMinutes = o.getInt("timer"),
                     launchLimit = o.getInt("launch"),
                     activeStartMinute = o.getInt("aStart"),
                     activeEndMinute = o.getInt("aEnd"),
-                    reminderStyle = dbHelper.getPerAppRule(o.getString("pkg")).reminderStyle,
-                    internetBlocked = o.getBoolean("inet"),
+                    reminderStyle = dbHelper.getPerAppRule(pkg).reminderStyle,
+                    internetBlocked = inet,
                     groupId = o.optString("group").takeIf { it.isNotBlank() },
                 ),
             )
+            val oldVpn = dbHelper.getVpnRuleConfig()
+            val nextBlocked = LinkedHashSet(oldVpn.blockedPackages)
+            if (inet) nextBlocked.add(pkg) else nextBlocked.remove(pkg)
+            if (nextBlocked != oldVpn.blockedPackages) {
+                dbHelper.saveVpnRuleConfig(oldVpn.copy(blockedPackages = nextBlocked))
+            }
+            EngineForegroundService.sync(activity)
             BlackholeVpnService.sync(activity)
         }
         dbHelper.deleteSessionUndo(undoId)

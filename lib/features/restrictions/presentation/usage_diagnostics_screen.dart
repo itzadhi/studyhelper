@@ -24,7 +24,9 @@ class _UsageDiagnosticsScreenState extends State<UsageDiagnosticsScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final res = await _channel.invokeMapMethod<String, dynamic>('getDiagnostics');
+      final res = await _channel.invokeMapMethod<String, dynamic>(
+        'getDiagnostics',
+      );
       if (mounted) {
         setState(() {
           _data = res;
@@ -68,7 +70,9 @@ class _UsageDiagnosticsScreenState extends State<UsageDiagnosticsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Service active: ${_data?['serviceRunning'] == true}'),
+                      Text(
+                        'Service active: ${_data?['serviceRunning'] == true}',
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         'Last event: ${_data?['lastEvents'] ?? 'none'}',

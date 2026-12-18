@@ -40,11 +40,11 @@ class MascotHeader extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    headerColor,
-                    Color.lerp(headerColor, colors.bgCanvas, 0.72)!,
+                    Color.lerp(headerColor, colors.bgCanvas, 0.25)!,
+                    Color.lerp(headerColor, colors.bgCanvas, 0.78)!,
                     colors.bgCanvas,
                   ],
-                  stops: const [0.0, 0.78, 1.0],
+                  stops: const [0.0, 0.76, 1.0],
                 )
               : null,
         ),
@@ -74,26 +74,7 @@ class MascotHeader extends StatelessWidget {
                       ),
                     );
                   },
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (isDark)
-                        Container(
-                          width: 148,
-                          height: 148,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: RadialGradient(
-                              colors: [
-                                mascotAccent.withValues(alpha: 0.24),
-                                mascotAccent.withValues(alpha: 0.0),
-                              ],
-                            ),
-                          ),
-                        ),
-                      MascotSvg(variant: mascotVariant, size: 136),
-                    ],
-                  ),
+                  child: MascotSvg(variant: mascotVariant, size: 136),
                 ),
               ),
             ),

@@ -140,9 +140,8 @@ class _InvincibleWindowScreenState
                     const SizedBox(height: AppSpacing.md),
                     Text(
                       statusTitle,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w700),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.xs),
@@ -152,9 +151,8 @@ class _InvincibleWindowScreenState
                           : (isOpen
                                 ? 'Daily 10-minute window is open. Drafts discard when it closes.'
                                 : 'All rule changes wait until your next 10-minute window at $opensLabel.'),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.textSecondary,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.textSecondary),
                       textAlign: TextAlign.center,
                     ),
                     if (st != null && st.pendingStartMinute >= 0) ...[
@@ -170,9 +168,8 @@ class _InvincibleWindowScreenState
                         ),
                         child: Text(
                           '${formatMinuteOfDay(context, st.pendingStartMinute)} from tomorrow',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -343,7 +340,11 @@ class _InvincibleWindowScreenState
     setState(() => _saving = true);
     final ok = await ref
         .read(invincibleWindowProvider.notifier)
-        .enableMode(startMinute: startMin, timezoneId: '', phrase: _phraseCtrl.text);
+        .enableMode(
+          startMinute: startMin,
+          timezoneId: '',
+          phrase: _phraseCtrl.text,
+        );
     if (!context.mounted) return;
     setState(() => _saving = false);
     if (!ok) {
@@ -382,9 +383,8 @@ class _InfoCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             Text(
               subtitle!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.textSecondary,
-              ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.textSecondary),
             ),
           ],
           ...children,

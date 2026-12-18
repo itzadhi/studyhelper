@@ -57,9 +57,9 @@ class InvincibleLockBanner extends ConsumerWidget {
                                   : 'Invincible Window Open · $mins:$secs left')
                             : 'Invincible Mode Locked · Opens at $opensAt',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: colors.textPrimary,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -67,8 +67,8 @@ class InvincibleLockBanner extends ConsumerWidget {
                             ? 'Changes apply on save. Unsaved drafts are discarded when the window closes.'
                             : 'Configuration is read-only until your daily 10-minute window.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.textPrimary.withValues(alpha: 0.8),
-                            ),
+                          color: colors.textPrimary.withValues(alpha: 0.8),
+                        ),
                       ),
                     ],
                   ),

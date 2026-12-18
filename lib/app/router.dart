@@ -62,8 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/home',
-        pageBuilder: (context, state) =>
-            _smoothPage(state, const HomeScreen()),
+        pageBuilder: (context, state) => _smoothPage(state, const HomeScreen()),
       ),
       GoRoute(
         path: '/apps',
@@ -124,9 +123,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/app-restrictions/:pkg',
         pageBuilder: (context, state) => _smoothPage(
           state,
-          AppRestrictionsScreen(
-            packageName: state.pathParameters['pkg'] ?? '',
-          ),
+          AppRestrictionsScreen(packageName: state.pathParameters['pkg'] ?? ''),
         ),
       ),
       GoRoute(

@@ -45,7 +45,10 @@ class _ChangelogScreenState extends ConsumerState<ChangelogScreen> {
                     child: IconButton(
                       tooltip: 'Back',
                       onPressed: () => context.pop(),
-                      icon: Icon(Icons.arrow_back_rounded, color: colors.textPrimary),
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
                   const Spacer(),
@@ -56,7 +59,8 @@ class _ChangelogScreenState extends ConsumerState<ChangelogScreen> {
               eyebrow: 'Release History',
               heading: Text.rich(
                 TextSpan(
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 30),
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(fontSize: 30),
                   children: const [
                     TextSpan(text: "What's "),
                     TextSpan(
@@ -77,17 +81,21 @@ class _ChangelogScreenState extends ConsumerState<ChangelogScreen> {
             ),
             sliver: SliverList.list(
               children: [
-                if (versionInfo != null && versionInfo.onlineCheckSupported) ...[
+                if (versionInfo != null &&
+                    versionInfo.onlineCheckSupported) ...[
                   _OnlineUpdateCard(
                     versionInfo: versionInfo,
                     checking: _checkingNow,
                     onCheckNow: () async {
                       setState(() => _checkingNow = true);
-                      await ref.read(appVersionInfoProvider.notifier).checkNow();
+                      await ref
+                          .read(appVersionInfoProvider.notifier)
+                          .checkNow();
                       if (mounted) setState(() => _checkingNow = false);
                     },
-                    onToggleAuto: (v) =>
-                        ref.read(appVersionInfoProvider.notifier).setAutoCheck(v),
+                    onToggleAuto: (v) => ref
+                        .read(appVersionInfoProvider.notifier)
+                        .setAutoCheck(v),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                 ],
@@ -98,7 +106,8 @@ class _ChangelogScreenState extends ConsumerState<ChangelogScreen> {
                       FilterChip(
                         label: const Text('All'),
                         selected: _selectedCategory == null,
-                        onSelected: (_) => setState(() => _selectedCategory = null),
+                        onSelected: (_) =>
+                            setState(() => _selectedCategory = null),
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       for (final cat in ChangelogCategory.values) ...[
@@ -126,7 +135,8 @@ class _ChangelogScreenState extends ConsumerState<ChangelogScreen> {
                           _ReleaseCard(
                             release: releases[i],
                             isLatest: i == 0,
-                            isNew: versionInfo != null &&
+                            isNew:
+                                versionInfo != null &&
                                 releases[i].versionCode >
                                     versionInfo.lastSeenVersionCode,
                             filter: _selectedCategory,
@@ -136,7 +146,8 @@ class _ChangelogScreenState extends ConsumerState<ChangelogScreen> {
                       ],
                     );
                   },
-                  loading: () => const Center(child: CircularProgressIndicator()),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
                   error: (err, _) => Text('Failed to load changelog: $err'),
                 ),
               ],
@@ -165,11 +176,9 @@ class _OnlineUpdateCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
     final remote = versionInfo.cachedRemoteRelease;
-    final hasUpdate = remote != null &&
-        ChangelogParser.compareSemver(
-              remote.tagName,
-              versionInfo.versionName,
-            ) >
+    final hasUpdate =
+        remote != null &&
+        ChangelogParser.compareSemver(remote.tagName, versionInfo.versionName) >
             0;
 
     return Material(
@@ -204,9 +213,8 @@ class _OnlineUpdateCard extends ConsumerWidget {
               SafeMarkdownText(text: remote.body),
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton.icon(
-                onPressed: () => ref
-                    .read(hostApiProvider)
-                    .openExternalUrl(remote.htmlUrl),
+                onPressed: () =>
+                    ref.read(hostApiProvider).openExternalUrl(remote.htmlUrl),
                 icon: const Icon(Icons.open_in_new_rounded, size: 18),
                 label: const Text('Open release on GitHub'),
               ),
@@ -264,7 +272,10 @@ class _ReleaseCard extends ConsumerWidget {
               children: [
                 TimerChip(label: 'v${release.version}'),
                 const SizedBox(width: AppSpacing.sm),
-                Text(release.date, style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  release.date,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 if (isNew) ...[
                   const SizedBox(width: AppSpacing.sm),
                   const TimerChip(label: 'New'),
@@ -276,10 +287,16 @@ class _ReleaseCard extends ConsumerWidget {
                   tooltip: 'Copy notes',
                   onPressed: () {
                     final text = sections
-                        .expand((s) => s.items.map((i) => '- [${s.category.name}] ${i.text}'))
+                        .expand(
+                          (s) => s.items.map(
+                            (i) => '- [${s.category.name}] ${i.text}',
+                          ),
+                        )
                         .join('\n');
                     Clipboard.setData(
-                      ClipboardData(text: 'StudyHelper v${release.version}\n$text'),
+                      ClipboardData(
+                        text: 'StudyHelper v${release.version}\n$text',
+                      ),
                     );
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Release notes copied')),
@@ -291,7 +308,10 @@ class _ReleaseCard extends ConsumerWidget {
             ),
             if (release.title != null && release.title!.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(release.title!, style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                release.title!,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ],
             const SizedBox(height: AppSpacing.md),
             for (final sec in sections) ...[
@@ -302,16 +322,22 @@ class _ReleaseCard extends ConsumerWidget {
                   Text(
                     sec.category.name.toUpperCase(),
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: CategoryDoodleIcon.accentFor(context, sec.category),
-                        ),
+                      fontWeight: FontWeight.w700,
+                      color: CategoryDoodleIcon.accentFor(
+                        context,
+                        sec.category,
+                      ),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.xs),
               for (final item in sec.items)
                 Padding(
-                  padding: const EdgeInsets.only(left: 34, bottom: AppSpacing.sm),
+                  padding: const EdgeInsets.only(
+                    left: 34,
+                    bottom: AppSpacing.sm,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

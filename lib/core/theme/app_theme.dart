@@ -107,29 +107,29 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color navInactiveBg;
   final Color navInactiveFg;
 
-  /// Cool dark theme: near-black #0D0D0F, #1B1B1E surfaces, indigo #7B5CF5, cyan #3DD6F5, ember #FF7A59.
+  /// Pure OLED dark theme: #000000 canvas, #121215 surfaces, indigo #957BFF, cyan #3DD6F5, ember #FF7A59.
   static const dark = AppColors(
-    bgCanvas: Color(0xFF0D0D0F),
-    bgSurface: Color(0xFF1B1B1E),
-    bgSurfaceAlt: Color(0xFF232329),
+    bgCanvas: Color(0xFF000000),
+    bgSurface: Color(0xFF121215),
+    bgSurfaceAlt: Color(0xFF1C1C22),
     textPrimary: Color(0xFFF3F3F7),
     textSecondary: Color(0xFFA4A6B3),
-    borderSubtle: Color(0xFF2A2A2E),
-    cardLavender: Color(0xFF241E38),
-    cardSky: Color(0xFF162836),
-    cardPink: Color(0xFF331C23),
-    cardPeriwinkle: Color(0xFF1D233B),
+    borderSubtle: Color(0xFF26262E),
+    cardLavender: Color(0xFF1F1933),
+    cardSky: Color(0xFF112330),
+    cardPink: Color(0xFF2C171E),
+    cardPeriwinkle: Color(0xFF181D36),
     accentLavender: Color(0xFF957BFF),
     accentSky: Color(0xFF3DD6F5),
     accentBlush: Color(0xFFFF7A59),
     accentPeriwinkle: Color(0xFF9EA8F8),
     accentMint: Color(0xFF4BE3A3),
-    onAccent: Color(0xFF0D0D0F),
+    onAccent: Color(0xFF000000),
     circleButtonBg: Color(0xFFF3F3F7),
-    circleButtonFg: Color(0xFF0D0D0F),
-    navBg: Color(0xFF16161C),
-    navBorder: Color(0xFF2A2A2E),
-    navInactiveBg: Color(0xFF232329),
+    circleButtonFg: Color(0xFF000000),
+    navBg: Color(0xFF121215),
+    navBorder: Color(0xFF26262E),
+    navInactiveBg: Color(0xFF1C1C22),
     navInactiveFg: Color(0xFFA4A6B3),
   );
 

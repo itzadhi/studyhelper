@@ -23,7 +23,8 @@ class LockedBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             'Unlocks $opensAtLabel',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(fontSize: 11),
           ),
         ],
       ),
@@ -106,15 +107,11 @@ class RestrictionRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontSize: 15,
-                        ),
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontSize: 15),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
             ),

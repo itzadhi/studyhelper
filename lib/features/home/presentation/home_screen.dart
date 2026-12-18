@@ -65,8 +65,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         isScrollControlled: true,
         builder: (_) => WhatsNewSheet(
           releases: pending,
-          onDismiss: () =>
-              ref.read(appVersionInfoProvider.notifier).markSeen(info.versionCode),
+          onDismiss: () => ref
+              .read(appVersionInfoProvider.notifier)
+              .markSeen(info.versionCode),
         ),
       );
     } catch (_) {
@@ -118,16 +119,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               },
               children: [
                 _KeepAliveTab(
-                  child: _DailyCheckInBody(
-                    onOpenSettings: () => _selectTab(3),
-                  ),
+                  child: _DailyCheckInBody(onOpenSettings: () => _selectTab(3)),
                 ),
                 _KeepAliveTab(
                   child: SafeArea(
                     bottom: false,
-                    child: StatsTab(
-                      onOpenSettings: () => _selectTab(3),
-                    ),
+                    child: StatsTab(onOpenSettings: () => _selectTab(3)),
                   ),
                 ),
                 const _KeepAliveTab(
@@ -143,10 +140,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               right: 0,
               bottom: AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
               child: Center(
-                child: PillNav(
-                  selectedIndex: _tabIndex,
-                  onSelect: _selectTab,
-                ),
+                child: PillNav(selectedIndex: _tabIndex, onSelect: _selectTab),
               ),
             ),
           ],

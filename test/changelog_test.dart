@@ -45,12 +45,20 @@ void main() {
 
     // Fresh install -> empty
     expect(
-      ChangelogParser.releasesSince(all, lastSeenVersionCode: 0, currentVersionCode: 3),
+      ChangelogParser.releasesSince(
+        all,
+        lastSeenVersionCode: 0,
+        currentVersionCode: 3,
+      ),
       isEmpty,
     );
     // Downgrade -> empty
     expect(
-      ChangelogParser.releasesSince(all, lastSeenVersionCode: 3, currentVersionCode: 2),
+      ChangelogParser.releasesSince(
+        all,
+        lastSeenVersionCode: 3,
+        currentVersionCode: 2,
+      ),
       isEmpty,
     );
     // Skipped v1.1.0 (1 -> 3) -> aggregated [1.2.0, 1.1.0]
@@ -80,7 +88,9 @@ void main() {
     expect((huge.single as SafeMdText).text.length, SafeMarkdown.maxItemLength);
   });
 
-  testWidgets('CategoryDoodleIcon renders all 8 categories in light and dark', (tester) async {
+  testWidgets('CategoryDoodleIcon renders all 8 categories in light and dark', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark(),
@@ -94,6 +104,9 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(CategoryDoodleIcon), findsNWidgets(ChangelogCategory.values.length));
+    expect(
+      find.byType(CategoryDoodleIcon),
+      findsNWidgets(ChangelogCategory.values.length),
+    );
   });
 }

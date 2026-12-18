@@ -51,11 +51,14 @@ class EngineForegroundService : Service() {
         val focus = db.getFocusState()
         val overnight = db.getOvernightState()
         val vpnActive = BlackholeVpnService.computeCurrentBlockedSet(this, db).isNotEmpty()
+        val hasPerAppRules = db.getAllPerAppRules().any {
+            it.dailyTimerMinutes > 0 || it.launchLimit > 0 || it.hasActivePeriod() || it.internetBlocked
+        }
         if (vpnActive) {
             BlackholeVpnService.sync(this)
         }
 
-        if (!antiDoom.enabled && !focus.isActive() && !overnight.enabled && !protection.guardsActive() && !vpnActive) {
+        if (!antiDoom.enabled && !focus.isActive() && !overnight.enabled && !protection.guardsActive() && !vpnActive && !hasPerAppRules) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -234,8 +237,12 @@ class EngineForegroundService : Service() {
             val antiDoom = db.getAntiDoomState()
             val focus = db.getFocusState()
             val overnight = db.getOvernightState()
+            val vpnActive = BlackholeVpnService.computeCurrentBlockedSet(context, db).isNotEmpty()
+            val hasPerAppRules = db.getAllPerAppRules().any {
+                it.dailyTimerMinutes > 0 || it.launchLimit > 0 || it.hasActivePeriod() || it.internetBlocked
+            }
             val intent = Intent(context, EngineForegroundService::class.java)
-            if (antiDoom.enabled || focus.isActive() || overnight.enabled || protection.guardsActive()) {
+            if (antiDoom.enabled || focus.isActive() || overnight.enabled || protection.guardsActive() || vpnActive || hasPerAppRules) {
                 ContextCompat.startForegroundService(context, intent)
             } else {
                 context.stopService(intent)

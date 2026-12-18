@@ -3,11 +3,7 @@ import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/changelog/domain/changelog_models.dart';
 
 class CategoryDoodleIcon extends StatelessWidget {
-  const CategoryDoodleIcon({
-    super.key,
-    required this.category,
-    this.size = 24,
-  });
+  const CategoryDoodleIcon({super.key, required this.category, this.size = 24});
 
   final ChangelogCategory category;
   final double size;
@@ -72,20 +68,48 @@ class _CategoryDoodlePainter extends CustomPainter {
         canvas.drawCircle(Offset(w * 0.76, h * 0.24), 1.3, p);
       case ChangelogCategory.changed:
         // Swap arrows
-        canvas.drawLine(Offset(w * 0.26, h * 0.38), Offset(w * 0.74, h * 0.38), p);
-        canvas.drawLine(Offset(w * 0.62, h * 0.28), Offset(w * 0.74, h * 0.38), p);
-        canvas.drawLine(Offset(w * 0.74, h * 0.62), Offset(w * 0.26, h * 0.62), p);
-        canvas.drawLine(Offset(w * 0.38, h * 0.72), Offset(w * 0.26, h * 0.62), p);
+        canvas.drawLine(
+          Offset(w * 0.26, h * 0.38),
+          Offset(w * 0.74, h * 0.38),
+          p,
+        );
+        canvas.drawLine(
+          Offset(w * 0.62, h * 0.28),
+          Offset(w * 0.74, h * 0.38),
+          p,
+        );
+        canvas.drawLine(
+          Offset(w * 0.74, h * 0.62),
+          Offset(w * 0.26, h * 0.62),
+          p,
+        );
+        canvas.drawLine(
+          Offset(w * 0.38, h * 0.72),
+          Offset(w * 0.26, h * 0.62),
+          p,
+        );
       case ChangelogCategory.fixed:
         // Cute doodle bug
         canvas.drawOval(
-          Rect.fromCenter(center: Offset(cx, cy + 1), width: w * 0.38, height: h * 0.44),
+          Rect.fromCenter(
+            center: Offset(cx, cy + 1),
+            width: w * 0.38,
+            height: h * 0.44,
+          ),
           p,
         );
         canvas.drawLine(Offset(w * 0.22, cy), Offset(w * 0.31, cy), p);
         canvas.drawLine(Offset(w * 0.69, cy), Offset(w * 0.78, cy), p);
-        canvas.drawLine(Offset(w * 0.38, h * 0.24), Offset(w * 0.32, h * 0.16), p);
-        canvas.drawLine(Offset(w * 0.62, h * 0.24), Offset(w * 0.68, h * 0.16), p);
+        canvas.drawLine(
+          Offset(w * 0.38, h * 0.24),
+          Offset(w * 0.32, h * 0.16),
+          p,
+        );
+        canvas.drawLine(
+          Offset(w * 0.62, h * 0.24),
+          Offset(w * 0.68, h * 0.16),
+          p,
+        );
       case ChangelogCategory.security:
         // Shield
         final path = Path()
@@ -108,25 +132,50 @@ class _CategoryDoodlePainter extends CustomPainter {
         canvas.drawPath(path, p);
       case ChangelogCategory.removed:
         // Trash bin
-        canvas.drawLine(Offset(w * 0.28, h * 0.32), Offset(w * 0.72, h * 0.32), p);
+        canvas.drawLine(
+          Offset(w * 0.28, h * 0.32),
+          Offset(w * 0.72, h * 0.32),
+          p,
+        );
         canvas.drawRect(
           Rect.fromLTRB(w * 0.34, h * 0.32, w * 0.66, h * 0.76),
           p,
         );
       case ChangelogCategory.deprecated:
         // Hourglass
-        canvas.drawLine(Offset(w * 0.32, h * 0.24), Offset(w * 0.68, h * 0.24), p);
-        canvas.drawLine(Offset(w * 0.32, h * 0.76), Offset(w * 0.68, h * 0.76), p);
-        canvas.drawLine(Offset(w * 0.34, h * 0.24), Offset(w * 0.66, h * 0.76), p);
-        canvas.drawLine(Offset(w * 0.66, h * 0.24), Offset(w * 0.34, h * 0.76), p);
-      case ChangelogCategory.docs:
-        // Page with lines
-        canvas.drawRect(
-          Rect.fromLTRB(w * 0.3, h * 0.22, w * 0.7, h * 0.78),
+        canvas.drawLine(
+          Offset(w * 0.32, h * 0.24),
+          Offset(w * 0.68, h * 0.24),
           p,
         );
-        canvas.drawLine(Offset(w * 0.38, h * 0.42), Offset(w * 0.62, h * 0.42), p);
-        canvas.drawLine(Offset(w * 0.38, h * 0.56), Offset(w * 0.56, h * 0.56), p);
+        canvas.drawLine(
+          Offset(w * 0.32, h * 0.76),
+          Offset(w * 0.68, h * 0.76),
+          p,
+        );
+        canvas.drawLine(
+          Offset(w * 0.34, h * 0.24),
+          Offset(w * 0.66, h * 0.76),
+          p,
+        );
+        canvas.drawLine(
+          Offset(w * 0.66, h * 0.24),
+          Offset(w * 0.34, h * 0.76),
+          p,
+        );
+      case ChangelogCategory.docs:
+        // Page with lines
+        canvas.drawRect(Rect.fromLTRB(w * 0.3, h * 0.22, w * 0.7, h * 0.78), p);
+        canvas.drawLine(
+          Offset(w * 0.38, h * 0.42),
+          Offset(w * 0.62, h * 0.42),
+          p,
+        );
+        canvas.drawLine(
+          Offset(w * 0.38, h * 0.56),
+          Offset(w * 0.56, h * 0.56),
+          p,
+        );
     }
   }
 

@@ -53,7 +53,8 @@ class AppStrings {
   bool get isTamil {
     if (locale == AppLocale.ta) return true;
     if (locale == AppLocale.system) {
-      return WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'ta';
+      return WidgetsBinding.instance.platformDispatcher.locale.languageCode ==
+          'ta';
     }
     return false;
   }

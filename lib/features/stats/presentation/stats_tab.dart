@@ -118,12 +118,13 @@ class _StatsTabState extends ConsumerState<StatsTab>
                             0,
                             (sum, s) => sum + s.attemptCount,
                           );
-                          final totalMins = (stats.fold<int>(
-                                0,
-                                (sum, s) => sum + s.blockedSeconds,
-                              ) /
-                              60)
-                              .round();
+                          final totalMins =
+                              (stats.fold<int>(
+                                        0,
+                                        (sum, s) => sum + s.blockedSeconds,
+                                      ) /
+                                      60)
+                                  .round();
                           return Padding(
                             padding: const EdgeInsets.only(
                               bottom: AppSpacing.lg,
@@ -142,9 +143,9 @@ class _StatsTabState extends ConsumerState<StatsTab>
                                 children: [
                                   Text(
                                     'Internet Blocked (7 Days)',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleMedium,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
                                   ),
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(
@@ -167,9 +168,9 @@ class _StatsTabState extends ConsumerState<StatsTab>
                                               item.packageName,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: Theme.of(
-                                                context,
-                                              ).textTheme.bodySmall,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall,
                                             ),
                                           ),
                                           Text(
@@ -527,42 +528,46 @@ class _AppUsageTile extends StatelessWidget {
             vertical: AppSpacing.md,
           ),
           child: Row(
-        children: [
-          AppIconBadge(iconBytes: app.iconBytes, size: 38, label: app.appName),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  app.appName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                if (app.isMonitored)
-                  Text(
-                    'Monitored',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: colors.accentPeriwinkle,
+            children: [
+              AppIconBadge(
+                iconBytes: app.iconBytes,
+                size: 38,
+                label: app.appName,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      app.appName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                  ),
-              ],
-            ),
+                    if (app.isMonitored)
+                      Text(
+                        'Monitored',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: colors.accentPeriwinkle,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Text(
+                formatDurationSeconds(app.totalSeconds),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: colors.textPrimary,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
           ),
-          Text(
-            formatDurationSeconds(app.totalSeconds),
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: colors.textPrimary,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
-      ),
         ),
       ),
     );

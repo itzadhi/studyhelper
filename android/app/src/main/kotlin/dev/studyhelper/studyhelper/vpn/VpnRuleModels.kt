@@ -19,7 +19,7 @@ data class VpnRuleConfig(
     val quickBlockEnabled: Boolean = true,
     val blockedPackages: Set<String> = emptySet(),
     val groups: List<VpnGroupRule> = emptyList(),
-    val blockOnUsageLimit: Boolean = false,
+    val blockOnUsageLimit: Boolean = true,
     val blockOnOvernight: Boolean = false,
     val blockOnFocus: Boolean = false,
     val editWindowUntilElapsedMs: Long = 0L,

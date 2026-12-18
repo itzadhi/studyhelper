@@ -68,7 +68,10 @@ class VpnDiagnosticsScreen extends ConsumerWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(r.$1, style: Theme.of(context).textTheme.bodyMedium),
+                              Text(
+                                r.$1,
+                                style: Theme.of(context).textTheme.bodyMedium,
+                              ),
                               Flexible(
                                 child: Text(
                                   r.$2,
@@ -96,7 +99,10 @@ class VpnDiagnosticsScreen extends ConsumerWidget {
                 for (final pkg in d.activeRuleSet)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Text(pkg, style: Theme.of(context).textTheme.bodySmall),
+                    child: Text(
+                      pkg,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ),
             ],
           );

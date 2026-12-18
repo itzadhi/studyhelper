@@ -18,10 +18,7 @@ Future<void> showInvincibleWindowSheet(BuildContext context, WidgetRef ref) {
 
 String formatMinuteOfDay(BuildContext context, int minuteOfDay) {
   final clamped = ((minuteOfDay % 1440) + 1440) % 1440;
-  return TimeOfDay(
-    hour: clamped ~/ 60,
-    minute: clamped % 60,
-  ).format(context);
+  return TimeOfDay(hour: clamped ~/ 60, minute: clamped % 60).format(context);
 }
 
 class InvincibleWindowSheet extends ConsumerStatefulWidget {
@@ -74,7 +71,8 @@ class _InvincibleWindowSheetState extends ConsumerState<InvincibleWindowSheet> {
 
     final currentMin = st?.windowStartMinute ?? 21 * 60;
     final activeTime =
-        _pickedTime ?? TimeOfDay(hour: currentMin ~/ 60, minute: currentMin % 60);
+        _pickedTime ??
+        TimeOfDay(hour: currentMin ~/ 60, minute: currentMin % 60);
     final activeMin = activeTime.hour * 60 + activeTime.minute;
 
     final mins = ((st?.remainingSeconds ?? 0) ~/ 60).toString().padLeft(2, '0');
@@ -150,9 +148,8 @@ class _InvincibleWindowSheetState extends ConsumerState<InvincibleWindowSheet> {
                               : (isOpen
                                     ? 'Open · $mins:$secs remaining'
                                     : 'Locked · Opens at ${formatMinuteOfDay(context, currentMin)}'),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.textSecondary,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.textSecondary),
                         ),
                       ],
                     ),
@@ -184,9 +181,8 @@ class _InvincibleWindowSheetState extends ConsumerState<InvincibleWindowSheet> {
                       : (isOpen
                             ? 'Your daily 10-minute window is open. Any time change you save now takes effect after 24 hours.'
                             : 'Configuration is read-only outside your daily 10-minute window. Unsaved drafts are discarded when it closes.'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.textSecondary,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.textSecondary),
                 ),
               ),
               if (st != null && st.pendingStartMinute >= 0) ...[
@@ -285,9 +281,8 @@ class _InvincibleWindowSheetState extends ConsumerState<InvincibleWindowSheet> {
                 title: const Text('Notify when window opens'),
                 subtitle: Text(
                   'Low-priority reminder for your 10-minute window',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.textSecondary,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.textSecondary),
                 ),
                 value: st?.notifyOnOpen ?? true,
                 onChanged: canEdit
@@ -358,7 +353,11 @@ class _InvincibleWindowSheetState extends ConsumerState<InvincibleWindowSheet> {
     setState(() => _saving = true);
     final ok = await ref
         .read(invincibleWindowProvider.notifier)
-        .enableMode(startMinute: startMinute, timezoneId: '', phrase: _phraseCtrl.text);
+        .enableMode(
+          startMinute: startMinute,
+          timezoneId: '',
+          phrase: _phraseCtrl.text,
+        );
     if (!context.mounted) return;
     setState(() => _saving = false);
     if (ok) {

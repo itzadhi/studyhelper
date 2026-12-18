@@ -68,7 +68,10 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                     child: IconButton(
                       tooltip: 'Back',
                       onPressed: () => context.pop(),
-                      icon: Icon(Icons.arrow_back_rounded, color: colors.textPrimary),
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
                   const Spacer(),
@@ -94,8 +97,12 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                     shape: const CircleBorder(),
                     child: IconButton(
                       tooltip: 'Refresh',
-                      onPressed: () => ref.read(vpnStateProvider.notifier).refresh(),
-                      icon: Icon(Icons.refresh_rounded, color: colors.textPrimary),
+                      onPressed: () =>
+                          ref.read(vpnStateProvider.notifier).refresh(),
+                      icon: Icon(
+                        Icons.refresh_rounded,
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
                 ],
@@ -103,7 +110,8 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
               eyebrow: '100% Offline Blackhole VPN',
               heading: Text.rich(
                 TextSpan(
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 30),
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(fontSize: 30),
                   children: const [
                     TextSpan(text: 'Internet '),
                     TextSpan(
@@ -143,7 +151,9 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                         if (!vpn.hasConsent) {
                           await ctrl.requestConsent();
                         } else {
-                          final ok = await ctrl.setQuickToggle(!vpn.quickBlockEnabled);
+                          final ok = await ctrl.setQuickToggle(
+                            !vpn.quickBlockEnabled,
+                          );
                           if (!ok && context.mounted) {
                             _showLockedSnack(context);
                           }
@@ -189,9 +199,7 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                     Text(
                       'Only chosen apps route through the local blackhole VPN. '
                       'No traffic ever leaves your phone.',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
+                      style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: colors.textSecondary),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -219,14 +227,19 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                             for (var i = 0; i < filteredApps.length; i++) ...[
                               _AppInternetTile(
                                 app: filteredApps[i],
-                                blocked: vpn.blockedPackages
-                                    .contains(filteredApps[i].packageName),
-                                activeNow: vpn.activeBlockedPackages
-                                    .contains(filteredApps[i].packageName),
+                                blocked: vpn.blockedPackages.contains(
+                                  filteredApps[i].packageName,
+                                ),
+                                activeNow: vpn.activeBlockedPackages.contains(
+                                  filteredApps[i].packageName,
+                                ),
                                 onToggle: (val) async {
                                   final ok = await ref
                                       .read(vpnStateProvider.notifier)
-                                      .toggleApp(filteredApps[i].packageName, val);
+                                      .toggleApp(
+                                        filteredApps[i].packageName,
+                                        val,
+                                      );
                                   if (!ok && context.mounted) {
                                     _showLockedSnack(context);
                                   }
@@ -270,10 +283,7 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
 }
 
 class _StatusHeroCard extends StatelessWidget {
-  const _StatusHeroCard({
-    required this.vpn,
-    required this.onPrimaryAction,
-  });
+  const _StatusHeroCard({required this.vpn, required this.onPrimaryAction});
 
   final VpnState vpn;
   final VoidCallback onPrimaryAction;
@@ -292,8 +302,8 @@ class _StatusHeroCard extends StatelessWidget {
     final actionLabel = !vpn.hasConsent
         ? 'Grant Local VPN Permission'
         : (vpn.quickBlockEnabled
-            ? 'Pause Quick Internet Block'
-            : 'Resume Quick Internet Block');
+              ? 'Pause Quick Internet Block'
+              : 'Resume Quick Internet Block');
 
     return Material(
       color: colors.cardLavender,
@@ -327,9 +337,9 @@ class _StatusHeroCard extends StatelessWidget {
                     Text(
                       '${vpn.todayBlockedAttempts} blocked today',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -337,18 +347,17 @@ class _StatusHeroCard extends StatelessWidget {
                 Text(
                   '${vpn.activeBlockedPackages.length} app(s) offline right now',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? colors.accentLavender : colors.textPrimary,
-                      ),
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? colors.accentLavender : colors.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'IPv4 + IPv6 blackhole tunnel. Packets are discarded on-device; '
                   'zero INTERNET permission.',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: colors.textPrimary.withValues(alpha: 0.8)),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.textPrimary.withValues(alpha: 0.8),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 SizedBox(
@@ -406,8 +415,8 @@ class _GroupsEntryCard extends StatelessWidget {
                     Text(
                       'Restriction Groups & Schedules',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: isDark ? colors.accentSky : colors.textPrimary,
-                          ),
+                        color: isDark ? colors.accentSky : colors.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
@@ -415,8 +424,8 @@ class _GroupsEntryCard extends StatelessWidget {
                           ? 'Create timed app bundles (Sleep, Study, Work)'
                           : '$enabledCount of $groupCount group(s) active',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.textPrimary.withValues(alpha: 0.78),
-                          ),
+                        color: colors.textPrimary.withValues(alpha: 0.78),
+                      ),
                     ),
                   ],
                 ),
@@ -566,7 +575,9 @@ class _TriggersCard extends StatelessWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Cut internet on Anti-Doom limit'),
-              subtitle: const Text('Also block monitored apps online during cooldown'),
+              subtitle: const Text(
+                'Also block monitored apps online during cooldown',
+              ),
               value: vpn.blockOnUsageLimit,
               onChanged: (v) =>
                   onChanged(v, vpn.blockOnOvernight, vpn.blockOnFocus),
@@ -574,7 +585,9 @@ class _TriggersCard extends StatelessWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Cut internet during Overnight Block'),
-              subtitle: const Text('Stop background sync/notifications at night'),
+              subtitle: const Text(
+                'Stop background sync/notifications at night',
+              ),
               value: vpn.blockOnOvernight,
               onChanged: (v) =>
                   onChanged(vpn.blockOnUsageLimit, v, vpn.blockOnFocus),
@@ -582,7 +595,9 @@ class _TriggersCard extends StatelessWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Cut internet during Focus Session'),
-              subtitle: const Text('Keep monitored apps offline during Block All Apps Now'),
+              subtitle: const Text(
+                'Keep monitored apps offline during Block All Apps Now',
+              ),
               value: vpn.blockOnFocus,
               onChanged: (v) =>
                   onChanged(vpn.blockOnUsageLimit, vpn.blockOnOvernight, v),
@@ -623,13 +638,10 @@ class _AppInternetTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: activeNow ? colors.accentBlush : colors.textSecondary,
-            ),
+          color: activeNow ? colors.accentBlush : colors.textSecondary,
+        ),
       ),
-      trailing: Switch(
-        value: blocked,
-        onChanged: onToggle,
-      ),
+      trailing: Switch(value: blocked, onChanged: onToggle),
     );
   }
 }

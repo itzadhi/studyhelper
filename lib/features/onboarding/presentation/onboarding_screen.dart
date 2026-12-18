@@ -124,7 +124,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                                 .read(vpnStateProvider.notifier)
                                 .requestConsent(),
                             child: Text(
-                              (ref.watch(vpnStateProvider).valueOrNull?.hasConsent ??
+                              (ref
+                                          .watch(vpnStateProvider)
+                                          .valueOrNull
+                                          ?.hasConsent ??
                                       false)
                                   ? 'Local VPN Ready ✓'
                                   : 'Allow Local VPN',

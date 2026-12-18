@@ -14,26 +14,26 @@ PlatformException _createConnectionError(String channelName) {
     message: 'Unable to establish connection on channel: "$channelName".',
   );
 }
+
 bool _deepEquals(Object? a, Object? b) {
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed
-        .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
   }
   if (a is Map && b is Map) {
-    return a.length == b.length && a.entries.every((MapEntry<Object?, Object?> entry) =>
-        (b as Map<Object?, Object?>).containsKey(entry.key) &&
-        _deepEquals(entry.value, b[entry.key]));
+    return a.length == b.length &&
+        a.entries.every(
+          (MapEntry<Object?, Object?> entry) =>
+              (b as Map<Object?, Object?>).containsKey(entry.key) &&
+              _deepEquals(entry.value, b[entry.key]),
+        );
   }
   return a == b;
 }
 
-
-enum AppThemeMode {
-  system,
-  light,
-  dark,
-}
+enum AppThemeMode { system, light, dark }
 
 enum PermissionType {
   usageAccess,
@@ -44,18 +44,9 @@ enum PermissionType {
   deviceAdmin,
 }
 
-enum ProtectionLevel {
-  unprotected,
-  protected,
-  requested,
-  unlockWindow,
-}
+enum ProtectionLevel { unprotected, protected, requested, unlockWindow }
 
-enum AppReminderStyle {
-  toast,
-  notification,
-  off,
-}
+enum AppReminderStyle { toast, notification, off }
 
 class PermissionStatus {
   PermissionStatus({
@@ -91,7 +82,8 @@ class PermissionStatus {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PermissionStatus decode(Object result) {
     result as List<Object?>;
@@ -119,8 +111,7 @@ class PermissionStatus {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class AppInfo {
@@ -140,16 +131,12 @@ class AppInfo {
   Uint8List? iconBytes;
 
   List<Object?> _toList() {
-    return <Object?>[
-      packageName,
-      appName,
-      isMonitored,
-      iconBytes,
-    ];
+    return <Object?>[packageName, appName, isMonitored, iconBytes];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AppInfo decode(Object result) {
     result as List<Object?>;
@@ -175,8 +162,7 @@ class AppInfo {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class AppUsageSummary {
@@ -209,7 +195,8 @@ class AppUsageSummary {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AppUsageSummary decode(Object result) {
     result as List<Object?>;
@@ -236,29 +223,23 @@ class AppUsageSummary {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class DailyUsagePoint {
-  DailyUsagePoint({
-    required this.dayLabel,
-    required this.totalMinutes,
-  });
+  DailyUsagePoint({required this.dayLabel, required this.totalMinutes});
 
   String dayLabel;
 
   int totalMinutes;
 
   List<Object?> _toList() {
-    return <Object?>[
-      dayLabel,
-      totalMinutes,
-    ];
+    return <Object?>[dayLabel, totalMinutes];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static DailyUsagePoint decode(Object result) {
     result as List<Object?>;
@@ -282,8 +263,7 @@ class DailyUsagePoint {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class UsageSession {
@@ -320,7 +300,8 @@ class UsageSession {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static UsageSession decode(Object result) {
     result as List<Object?>;
@@ -348,8 +329,7 @@ class UsageSession {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class UsageStatsSnapshot {
@@ -386,7 +366,8 @@ class UsageStatsSnapshot {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static UsageStatsSnapshot decode(Object result) {
     result as List<Object?>;
@@ -414,8 +395,7 @@ class UsageStatsSnapshot {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class AntiDoomConfig {
@@ -456,7 +436,8 @@ class AntiDoomConfig {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AntiDoomConfig decode(Object result) {
     result as List<Object?>;
@@ -485,8 +466,7 @@ class AntiDoomConfig {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class FocusSessionState {
@@ -506,16 +486,12 @@ class FocusSessionState {
   bool locked;
 
   List<Object?> _toList() {
-    return <Object?>[
-      active,
-      durationMinutes,
-      remainingSeconds,
-      locked,
-    ];
+    return <Object?>[active, durationMinutes, remainingSeconds, locked];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static FocusSessionState decode(Object result) {
     result as List<Object?>;
@@ -541,8 +517,7 @@ class FocusSessionState {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class OvernightConfig {
@@ -583,7 +558,8 @@ class OvernightConfig {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static OvernightConfig decode(Object result) {
     result as List<Object?>;
@@ -612,8 +588,7 @@ class OvernightConfig {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class ProtectionState {
@@ -646,7 +621,8 @@ class ProtectionState {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static ProtectionState decode(Object result) {
     result as List<Object?>;
@@ -673,8 +649,7 @@ class ProtectionState {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class VpnGroup {
@@ -727,7 +702,8 @@ class VpnGroup {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static VpnGroup decode(Object result) {
     result as List<Object?>;
@@ -759,8 +735,7 @@ class VpnGroup {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class PerAppRestrictionState {
@@ -817,7 +792,8 @@ class PerAppRestrictionState {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PerAppRestrictionState decode(Object result) {
     result as List<Object?>;
@@ -850,36 +826,27 @@ class PerAppRestrictionState {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class SessionUndoItem {
-  SessionUndoItem({
-    required this.id,
-    required this.label,
-  });
+  SessionUndoItem({required this.id, required this.label});
 
   int id;
 
   String label;
 
   List<Object?> _toList() {
-    return <Object?>[
-      id,
-      label,
-    ];
+    return <Object?>[id, label];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static SessionUndoItem decode(Object result) {
     result as List<Object?>;
-    return SessionUndoItem(
-      id: result[0]! as int,
-      label: result[1]! as String,
-    );
+    return SessionUndoItem(id: result[0]! as int, label: result[1]! as String);
   }
 
   @override
@@ -896,8 +863,7 @@ class SessionUndoItem {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class PendingRemovalItem {
@@ -934,7 +900,8 @@ class PendingRemovalItem {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PendingRemovalItem decode(Object result) {
     result as List<Object?>;
@@ -962,8 +929,7 @@ class PendingRemovalItem {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class RemoteReleaseInfo {
@@ -986,17 +952,12 @@ class RemoteReleaseInfo {
   int checkedAtMs;
 
   List<Object?> _toList() {
-    return <Object?>[
-      tagName,
-      publishedAt,
-      body,
-      htmlUrl,
-      checkedAtMs,
-    ];
+    return <Object?>[tagName, publishedAt, body, htmlUrl, checkedAtMs];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static RemoteReleaseInfo decode(Object result) {
     result as List<Object?>;
@@ -1023,8 +984,7 @@ class RemoteReleaseInfo {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class AppVersionInfo {
@@ -1061,7 +1021,8 @@ class AppVersionInfo {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AppVersionInfo decode(Object result) {
     result as List<Object?>;
@@ -1089,29 +1050,23 @@ class AppVersionInfo {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class VpnSharedUidWarning {
-  VpnSharedUidWarning({
-    required this.sharedUid,
-    required this.packages,
-  });
+  VpnSharedUidWarning({required this.sharedUid, required this.packages});
 
   String sharedUid;
 
   List<String> packages;
 
   List<Object?> _toList() {
-    return <Object?>[
-      sharedUid,
-      packages,
-    ];
+    return <Object?>[sharedUid, packages];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static VpnSharedUidWarning decode(Object result) {
     result as List<Object?>;
@@ -1135,8 +1090,7 @@ class VpnSharedUidWarning {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class VpnState {
@@ -1201,7 +1155,8 @@ class VpnState {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static VpnState decode(Object result) {
     result as List<Object?>;
@@ -1218,7 +1173,8 @@ class VpnState {
       editWindowOpen: result[9]! as bool,
       editWindowRemainingSeconds: result[10]! as int,
       todayBlockedAttempts: result[11]! as int,
-      sharedUidWarnings: (result[12] as List<Object?>?)!.cast<VpnSharedUidWarning>(),
+      sharedUidWarnings: (result[12] as List<Object?>?)!
+          .cast<VpnSharedUidWarning>(),
     );
   }
 
@@ -1236,8 +1192,7 @@ class VpnState {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class VpnAttemptStat {
@@ -1257,16 +1212,12 @@ class VpnAttemptStat {
   int blockedSeconds;
 
   List<Object?> _toList() {
-    return <Object?>[
-      dayKey,
-      packageName,
-      attemptCount,
-      blockedSeconds,
-    ];
+    return <Object?>[dayKey, packageName, attemptCount, blockedSeconds];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static VpnAttemptStat decode(Object result) {
     result as List<Object?>;
@@ -1292,8 +1243,7 @@ class VpnAttemptStat {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class VpnHardeningStatus {
@@ -1334,7 +1284,8 @@ class VpnHardeningStatus {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static VpnHardeningStatus decode(Object result) {
     result as List<Object?>;
@@ -1363,8 +1314,7 @@ class VpnHardeningStatus {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class VpnDiagnostics {
@@ -1417,7 +1367,8 @@ class VpnDiagnostics {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static VpnDiagnostics decode(Object result) {
     result as List<Object?>;
@@ -1449,8 +1400,7 @@ class VpnDiagnostics {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
 
 class InvincibleWindowState {
@@ -1499,7 +1449,8 @@ class InvincibleWindowState {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static InvincibleWindowState decode(Object result) {
     result as List<Object?>;
@@ -1530,10 +1481,8 @@ class InvincibleWindowState {
 
   @override
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
-  int get hashCode => Object.hashAll(_toList())
-;
+  int get hashCode => Object.hashAll(_toList());
 }
-
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -1542,82 +1491,82 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is AppThemeMode) {
+    } else if (value is AppThemeMode) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    }    else if (value is PermissionType) {
+    } else if (value is PermissionType) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    }    else if (value is ProtectionLevel) {
+    } else if (value is ProtectionLevel) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    }    else if (value is AppReminderStyle) {
+    } else if (value is AppReminderStyle) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    }    else if (value is PermissionStatus) {
+    } else if (value is PermissionStatus) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    }    else if (value is AppInfo) {
+    } else if (value is AppInfo) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    }    else if (value is AppUsageSummary) {
+    } else if (value is AppUsageSummary) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    }    else if (value is DailyUsagePoint) {
+    } else if (value is DailyUsagePoint) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    }    else if (value is UsageSession) {
+    } else if (value is UsageSession) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    }    else if (value is UsageStatsSnapshot) {
+    } else if (value is UsageStatsSnapshot) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    }    else if (value is AntiDoomConfig) {
+    } else if (value is AntiDoomConfig) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    }    else if (value is FocusSessionState) {
+    } else if (value is FocusSessionState) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    }    else if (value is OvernightConfig) {
+    } else if (value is OvernightConfig) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    }    else if (value is ProtectionState) {
+    } else if (value is ProtectionState) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnGroup) {
+    } else if (value is VpnGroup) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    }    else if (value is PerAppRestrictionState) {
+    } else if (value is PerAppRestrictionState) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    }    else if (value is SessionUndoItem) {
+    } else if (value is SessionUndoItem) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    }    else if (value is PendingRemovalItem) {
+    } else if (value is PendingRemovalItem) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    }    else if (value is RemoteReleaseInfo) {
+    } else if (value is RemoteReleaseInfo) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    }    else if (value is AppVersionInfo) {
+    } else if (value is AppVersionInfo) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnSharedUidWarning) {
+    } else if (value is VpnSharedUidWarning) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnState) {
+    } else if (value is VpnState) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnAttemptStat) {
+    } else if (value is VpnAttemptStat) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnHardeningStatus) {
+    } else if (value is VpnHardeningStatus) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnDiagnostics) {
+    } else if (value is VpnDiagnostics) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    }    else if (value is InvincibleWindowState) {
+    } else if (value is InvincibleWindowState) {
       buffer.putUint8(154);
       writeValue(buffer, value.encode());
     } else {
@@ -1628,61 +1577,61 @@ class _PigeonCodec extends StandardMessageCodec {
   @override
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
-      case 129: 
+      case 129:
         final int? value = readValue(buffer) as int?;
         return value == null ? null : AppThemeMode.values[value];
-      case 130: 
+      case 130:
         final int? value = readValue(buffer) as int?;
         return value == null ? null : PermissionType.values[value];
-      case 131: 
+      case 131:
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ProtectionLevel.values[value];
-      case 132: 
+      case 132:
         final int? value = readValue(buffer) as int?;
         return value == null ? null : AppReminderStyle.values[value];
-      case 133: 
+      case 133:
         return PermissionStatus.decode(readValue(buffer)!);
-      case 134: 
+      case 134:
         return AppInfo.decode(readValue(buffer)!);
-      case 135: 
+      case 135:
         return AppUsageSummary.decode(readValue(buffer)!);
-      case 136: 
+      case 136:
         return DailyUsagePoint.decode(readValue(buffer)!);
-      case 137: 
+      case 137:
         return UsageSession.decode(readValue(buffer)!);
-      case 138: 
+      case 138:
         return UsageStatsSnapshot.decode(readValue(buffer)!);
-      case 139: 
+      case 139:
         return AntiDoomConfig.decode(readValue(buffer)!);
-      case 140: 
+      case 140:
         return FocusSessionState.decode(readValue(buffer)!);
-      case 141: 
+      case 141:
         return OvernightConfig.decode(readValue(buffer)!);
-      case 142: 
+      case 142:
         return ProtectionState.decode(readValue(buffer)!);
-      case 143: 
+      case 143:
         return VpnGroup.decode(readValue(buffer)!);
-      case 144: 
+      case 144:
         return PerAppRestrictionState.decode(readValue(buffer)!);
-      case 145: 
+      case 145:
         return SessionUndoItem.decode(readValue(buffer)!);
-      case 146: 
+      case 146:
         return PendingRemovalItem.decode(readValue(buffer)!);
-      case 147: 
+      case 147:
         return RemoteReleaseInfo.decode(readValue(buffer)!);
-      case 148: 
+      case 148:
         return AppVersionInfo.decode(readValue(buffer)!);
-      case 149: 
+      case 149:
         return VpnSharedUidWarning.decode(readValue(buffer)!);
-      case 150: 
+      case 150:
         return VpnState.decode(readValue(buffer)!);
-      case 151: 
+      case 151:
         return VpnAttemptStat.decode(readValue(buffer)!);
-      case 152: 
+      case 152:
         return VpnHardeningStatus.decode(readValue(buffer)!);
-      case 153: 
+      case 153:
         return VpnDiagnostics.decode(readValue(buffer)!);
-      case 154: 
+      case 154:
         return InvincibleWindowState.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1694,9 +1643,13 @@ class StudyHelperHostApi {
   /// Constructor for [StudyHelperHostApi].  The [binaryMessenger] named argument is
   /// available for dependency injection.  If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  StudyHelperHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  StudyHelperHostApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
   final BinaryMessenger? pigeonVar_binaryMessenger;
 
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
@@ -1704,12 +1657,14 @@ class StudyHelperHostApi {
   final String pigeonVar_messageChannelSuffix;
 
   Future<PermissionStatus> getPermissionStatus() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPermissionStatus$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPermissionStatus$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -1732,13 +1687,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> requestPermission(PermissionType type) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestPermission$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestPermission$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[type],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[type]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -1755,12 +1714,14 @@ class StudyHelperHostApi {
   }
 
   Future<void> openOemBatterySettings() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openOemBatterySettings$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openOemBatterySettings$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -1778,13 +1739,17 @@ class StudyHelperHostApi {
   }
 
   Future<List<AppInfo>> getInstalledApps(bool includeIcons) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getInstalledApps$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getInstalledApps$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[includeIcons],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[includeIcons]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -1806,12 +1771,14 @@ class StudyHelperHostApi {
   }
 
   Future<List<String>> getMonitoredPackages() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getMonitoredPackages$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getMonitoredPackages$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -1834,13 +1801,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> setAppMonitored(String packageName, bool monitored) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setAppMonitored$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setAppMonitored$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[packageName, monitored],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packageName, monitored]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -1857,13 +1828,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> setMonitoredPackages(List<String> packages) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setMonitoredPackages$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setMonitoredPackages$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[packages],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packages]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -1880,12 +1855,14 @@ class StudyHelperHostApi {
   }
 
   Future<UsageStatsSnapshot> getUsageStats() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getUsageStats$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getUsageStats$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -1908,12 +1885,14 @@ class StudyHelperHostApi {
   }
 
   Future<AntiDoomConfig> getAntiDoomConfig() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getAntiDoomConfig$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getAntiDoomConfig$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -1935,14 +1914,30 @@ class StudyHelperHostApi {
     }
   }
 
-  Future<void> setAntiDoomConfig(bool enabled, int usageMinutes, int blockMinutes, bool reelLimitEnabled, int maxReels) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setAntiDoomConfig$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+  Future<void> setAntiDoomConfig(
+    bool enabled,
+    int usageMinutes,
+    int blockMinutes,
+    bool reelLimitEnabled,
+    int maxReels,
+  ) async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setAntiDoomConfig$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[
+        enabled,
+        usageMinutes,
+        blockMinutes,
+        reelLimitEnabled,
+        maxReels,
+      ],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled, usageMinutes, blockMinutes, reelLimitEnabled, maxReels]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -1959,12 +1954,14 @@ class StudyHelperHostApi {
   }
 
   Future<String> getLocale() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getLocale$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getLocale$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -1987,13 +1984,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> setLocale(String localeCode) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setLocale$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setLocale$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[localeCode],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[localeCode]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2010,12 +2011,14 @@ class StudyHelperHostApi {
   }
 
   Future<bool> getNsfwBlockEnabled() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getNsfwBlockEnabled$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getNsfwBlockEnabled$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2038,13 +2041,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> setNsfwBlockEnabled(bool enabled) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setNsfwBlockEnabled$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setNsfwBlockEnabled$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2061,12 +2068,14 @@ class StudyHelperHostApi {
   }
 
   Future<List<String>> getCustomNsfwPatterns() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getCustomNsfwPatterns$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getCustomNsfwPatterns$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2089,13 +2098,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> setCustomNsfwPatterns(List<String> patterns) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setCustomNsfwPatterns$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setCustomNsfwPatterns$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[patterns],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[patterns]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2112,12 +2125,14 @@ class StudyHelperHostApi {
   }
 
   Future<AppThemeMode> getThemeMode() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getThemeMode$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getThemeMode$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2140,13 +2155,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> setThemeMode(AppThemeMode mode) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setThemeMode$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setThemeMode$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[mode],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[mode]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2163,12 +2182,14 @@ class StudyHelperHostApi {
   }
 
   Future<FocusSessionState> getFocusSessionState() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getFocusSessionState$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getFocusSessionState$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2191,13 +2212,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> startFocusSession(int durationMinutes, bool locked) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.startFocusSession$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.startFocusSession$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[durationMinutes, locked],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[durationMinutes, locked]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2214,12 +2239,14 @@ class StudyHelperHostApi {
   }
 
   Future<void> stopFocusSession() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.stopFocusSession$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.stopFocusSession$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2237,12 +2264,14 @@ class StudyHelperHostApi {
   }
 
   Future<OvernightConfig> getOvernightConfig() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getOvernightConfig$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getOvernightConfig$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2264,14 +2293,24 @@ class StudyHelperHostApi {
     }
   }
 
-  Future<void> setOvernightConfig(bool enabled, int startHour, int startMinute, int endHour, int endMinute) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setOvernightConfig$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+  Future<void> setOvernightConfig(
+    bool enabled,
+    int startHour,
+    int startMinute,
+    int endHour,
+    int endMinute,
+  ) async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setOvernightConfig$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled, startHour, startMinute, endHour, endMinute],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled, startHour, startMinute, endHour, endMinute]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2288,12 +2327,14 @@ class StudyHelperHostApi {
   }
 
   Future<ProtectionState> getProtectionState() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getProtectionState$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getProtectionState$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2316,13 +2357,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> enableProtection(String pin) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.enableProtection$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.enableProtection$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[pin],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[pin]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2344,13 +2389,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> requestDisable(String pin, String phrase) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestDisable$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestDisable$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[pin, phrase],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[pin, phrase]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2372,13 +2421,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> requestPinReset(String phrase) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestPinReset$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestPinReset$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[phrase],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[phrase]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2400,12 +2453,14 @@ class StudyHelperHostApi {
   }
 
   Future<ProtectionState> cancelRequest() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.cancelRequest$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.cancelRequest$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2428,13 +2483,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> completeDisable(String pin) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.completeDisable$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.completeDisable$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[pin],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[pin]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2456,12 +2515,14 @@ class StudyHelperHostApi {
   }
 
   Future<List<String>> getTamperLog() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getTamperLog$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getTamperLog$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2484,12 +2545,14 @@ class StudyHelperHostApi {
   }
 
   Future<List<String>> getClockEvents() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getClockEvents$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getClockEvents$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2512,12 +2575,14 @@ class StudyHelperHostApi {
   }
 
   Future<VpnState> getVpnState() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getVpnState$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getVpnState$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2540,13 +2605,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> setInternetBlock(String packageName, bool enabled) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setInternetBlock$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setInternetBlock$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[packageName, enabled],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packageName, enabled]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2568,13 +2637,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> setVpnGroup(VpnGroup group) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setVpnGroup$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setVpnGroup$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[group],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[group]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2596,13 +2669,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> deleteVpnGroup(String groupId) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.deleteVpnGroup$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.deleteVpnGroup$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[groupId],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[groupId]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2624,13 +2701,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> setVpnQuickToggle(bool enabled) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setVpnQuickToggle$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setVpnQuickToggle$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2651,14 +2732,22 @@ class StudyHelperHostApi {
     }
   }
 
-  Future<bool> setVpnTriggerOptions(bool blockOnUsageLimit, bool blockOnOvernight, bool blockOnFocus) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setVpnTriggerOptions$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+  Future<bool> setVpnTriggerOptions(
+    bool blockOnUsageLimit,
+    bool blockOnOvernight,
+    bool blockOnFocus,
+  ) async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setVpnTriggerOptions$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[blockOnUsageLimit, blockOnOvernight, blockOnFocus],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[blockOnUsageLimit, blockOnOvernight, blockOnFocus]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2680,13 +2769,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> openVpnEditWindow(String pin) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openVpnEditWindow$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openVpnEditWindow$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[pin],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[pin]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2708,12 +2801,14 @@ class StudyHelperHostApi {
   }
 
   Future<List<VpnAttemptStat>> getBlockedAttemptStats() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getBlockedAttemptStats$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getBlockedAttemptStats$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2736,12 +2831,14 @@ class StudyHelperHostApi {
   }
 
   Future<VpnHardeningStatus> getVpnHardeningStatus() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getVpnHardeningStatus$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getVpnHardeningStatus$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2764,12 +2861,14 @@ class StudyHelperHostApi {
   }
 
   Future<VpnDiagnostics> getVpnDiagnostics() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getVpnDiagnostics$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getVpnDiagnostics$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2792,12 +2891,14 @@ class StudyHelperHostApi {
   }
 
   Future<void> requestVpnConsent() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestVpnConsent$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestVpnConsent$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2815,12 +2916,14 @@ class StudyHelperHostApi {
   }
 
   Future<void> openVpnSettings() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openVpnSettings$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openVpnSettings$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2838,12 +2941,14 @@ class StudyHelperHostApi {
   }
 
   Future<bool> getInvisibleWindow() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getInvisibleWindow$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getInvisibleWindow$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2866,13 +2971,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> setInvisibleWindow(bool enabled) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setInvisibleWindow$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setInvisibleWindow$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2889,13 +2998,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> openExternalUrl(String url) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openExternalUrl$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openExternalUrl$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[url],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[url]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2912,12 +3025,14 @@ class StudyHelperHostApi {
   }
 
   Future<InvincibleWindowState> getInvincibleWindowState() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getInvincibleWindowState$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getInvincibleWindowState$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -2939,14 +3054,22 @@ class StudyHelperHostApi {
     }
   }
 
-  Future<bool> enableInvincibleMode(int startMinute, String timezoneId, String phrase) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.enableInvincibleMode$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+  Future<bool> enableInvincibleMode(
+    int startMinute,
+    String timezoneId,
+    String phrase,
+  ) async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.enableInvincibleMode$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[startMinute, timezoneId, phrase],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[startMinute, timezoneId, phrase]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2968,13 +3091,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> scheduleInvincibleWindowTime(int newStartMinute) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.scheduleInvincibleWindowTime$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.scheduleInvincibleWindowTime$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[newStartMinute],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[newStartMinute]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -2996,13 +3123,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> confirmInvincibleTimezone(String newTimezoneId) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.confirmInvincibleTimezone$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.confirmInvincibleTimezone$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[newTimezoneId],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[newTimezoneId]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3024,13 +3155,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> setInvincibleWindowNotify(bool notify) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setInvincibleWindowNotify$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setInvincibleWindowNotify$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[notify],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[notify]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3051,14 +3186,20 @@ class StudyHelperHostApi {
     }
   }
 
-  Future<PerAppRestrictionState> getPerAppRestriction(String packageName) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPerAppRestriction$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+  Future<PerAppRestrictionState> getPerAppRestriction(
+    String packageName,
+  ) async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPerAppRestriction$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[packageName],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packageName]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3080,13 +3221,17 @@ class StudyHelperHostApi {
   }
 
   Future<bool> savePerAppRestriction(PerAppRestrictionState rule) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.savePerAppRestriction$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.savePerAppRestriction$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[rule],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[rule]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3108,13 +3253,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> launchApp(String packageName) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.launchApp$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.launchApp$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[packageName],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packageName]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3131,13 +3280,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> openAppSystemSettings(String packageName) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openAppSystemSettings$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openAppSystemSettings$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[packageName],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packageName]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3154,12 +3307,14 @@ class StudyHelperHostApi {
   }
 
   Future<List<SessionUndoItem>> getSessionUndos() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getSessionUndos$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getSessionUndos$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -3177,18 +3332,23 @@ class StudyHelperHostApi {
         message: 'Host platform returned null value for non-null return value.',
       );
     } else {
-      return (pigeonVar_replyList[0] as List<Object?>?)!.cast<SessionUndoItem>();
+      return (pigeonVar_replyList[0] as List<Object?>?)!
+          .cast<SessionUndoItem>();
     }
   }
 
   Future<bool> undoSessionChange(int undoId) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.undoSessionChange$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.undoSessionChange$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[undoId],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[undoId]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3210,12 +3370,14 @@ class StudyHelperHostApi {
   }
 
   Future<List<PendingRemovalItem>> getPendingRemovals() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPendingRemovals$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPendingRemovals$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -3233,18 +3395,28 @@ class StudyHelperHostApi {
         message: 'Host platform returned null value for non-null return value.',
       );
     } else {
-      return (pigeonVar_replyList[0] as List<Object?>?)!.cast<PendingRemovalItem>();
+      return (pigeonVar_replyList[0] as List<Object?>?)!
+          .cast<PendingRemovalItem>();
     }
   }
 
-  Future<bool> requestRuleRemoval(String targetType, String targetId, String label, String pin) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestRuleRemoval$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+  Future<bool> requestRuleRemoval(
+    String targetType,
+    String targetId,
+    String label,
+    String pin,
+  ) async {
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestRuleRemoval$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[targetType, targetId, label, pin],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[targetType, targetId, label, pin]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3266,13 +3438,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> cancelRemovalRequest(int removalId) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.cancelRemovalRequest$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.cancelRemovalRequest$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[removalId],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[removalId]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3289,12 +3465,14 @@ class StudyHelperHostApi {
   }
 
   Future<int> executeMaturedRemovals() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.executeMaturedRemovals$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.executeMaturedRemovals$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -3317,12 +3495,14 @@ class StudyHelperHostApi {
   }
 
   Future<AppVersionInfo> getAppVersionInfo() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getAppVersionInfo$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getAppVersionInfo$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
@@ -3345,13 +3525,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> markChangelogSeen(int versionCode) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.markChangelogSeen$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.markChangelogSeen$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[versionCode],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[versionCode]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3368,13 +3552,17 @@ class StudyHelperHostApi {
   }
 
   Future<void> setAutoUpdateCheck(bool enabled) async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setAutoUpdateCheck$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setAutoUpdateCheck$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[enabled],
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled]);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
@@ -3391,12 +3579,14 @@ class StudyHelperHostApi {
   }
 
   Future<RemoteReleaseInfo?> checkForUpdatesNow() async {
-    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.checkForUpdatesNow$pigeonVar_messageChannelSuffix';
-    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final String pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.checkForUpdatesNow$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel =
+        BasicMessageChannel<Object?>(
+          pigeonVar_channelName,
+          pigeonChannelCodec,
+          binaryMessenger: pigeonVar_binaryMessenger,
+        );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final List<Object?>? pigeonVar_replyList =
         await pigeonVar_sendFuture as List<Object?>?;

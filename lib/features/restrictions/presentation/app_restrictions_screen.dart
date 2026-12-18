@@ -32,7 +32,8 @@ class AppRestrictionsScreen extends ConsumerWidget {
     final stateAsync = ref.watch(perAppRestrictionProvider(packageName));
     final invincible = ref.watch(invincibleWindowProvider).valueOrNull;
     final vpn = ref.watch(vpnStateProvider).valueOrNull;
-    final apps = ref.watch(installedAppsProvider).valueOrNull ?? const <AppInfo>[];
+    final apps =
+        ref.watch(installedAppsProvider).valueOrNull ?? const <AppInfo>[];
     final appInfo = apps.where((a) => a.packageName == packageName).firstOrNull;
     final invincibleEnabled = invincible?.enabled ?? false;
     final isLocked = invincibleEnabled && !(invincible?.isOpen ?? true);
@@ -58,7 +59,10 @@ class AppRestrictionsScreen extends ConsumerWidget {
         data: (rule) {
           final usedMin = rule.todayUsedSeconds ~/ 60;
           final timerProgress = rule.dailyTimerMinutes > 0
-              ? (rule.todayUsedSeconds / (rule.dailyTimerMinutes * 60)).clamp(0.0, 1.0)
+              ? (rule.todayUsedSeconds / (rule.dailyTimerMinutes * 60)).clamp(
+                  0.0,
+                  1.0,
+                )
               : 0.0;
           final groupName = vpn?.groups
               .where((g) => g.id == rule.groupId)
@@ -108,14 +112,20 @@ class AppRestrictionsScreen extends ConsumerWidget {
                               rule.dailyTimerMinutes > 0
                                   ? '${usedMin}m used today / ${rule.dailyTimerMinutes}m limit'
                                   : '${usedMin}m used today · No limit',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: colors.textPrimary.withValues(alpha: 0.8),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: colors.textPrimary.withValues(
+                                      alpha: 0.8,
+                                    ),
                                   ),
                             ),
                           ],
                         ),
                       ),
-                      const MascotSvg(variant: MascotVariant.dragonPurple, size: 46),
+                      const MascotSvg(
+                        variant: MascotVariant.dragonPurple,
+                        size: 46,
+                      ),
                     ],
                   ),
                 ),
@@ -146,7 +156,8 @@ class AppRestrictionsScreen extends ConsumerWidget {
                     title: 'Usage reminder',
                     subtitle: switch (rule.reminderStyle) {
                       AppReminderStyle.toast => 'Toast (preference)',
-                      AppReminderStyle.notification => 'Notification (preference)',
+                      AppReminderStyle.notification =>
+                        'Notification (preference)',
                       AppReminderStyle.off => 'Off (preference)',
                     },
                     onTap: () => _editReminder(context, ref, rule),
@@ -160,12 +171,18 @@ class AppRestrictionsScreen extends ConsumerWidget {
                     lockedOpensAt: isLocked ? opensAt : null,
                     onTap: () => isLocked
                         ? _showLocked(context, opensAt)
-                        : _editLaunchLimit(context, ref, rule, invincibleEnabled),
+                        : _editLaunchLimit(
+                            context,
+                            ref,
+                            rule,
+                            invincibleEnabled,
+                          ),
                   ),
                   RestrictionRow(
                     icon: Icons.wb_sunny_outlined,
                     title: 'Active period',
-                    subtitle: rule.activeStartMinute >= 0 && rule.activeEndMinute >= 0
+                    subtitle:
+                        rule.activeStartMinute >= 0 && rule.activeEndMinute >= 0
                         ? (invincibleEnabled
                               ? 'Allowed ${_fmtMin(rule.activeStartMinute)} – ${_fmtMin(rule.activeEndMinute)} (narrowing only)'
                               : 'Allowed ${_fmtMin(rule.activeStartMinute)} – ${_fmtMin(rule.activeEndMinute)}')
@@ -173,7 +190,12 @@ class AppRestrictionsScreen extends ConsumerWidget {
                     lockedOpensAt: isLocked ? opensAt : null,
                     onTap: () => isLocked
                         ? _showLocked(context, opensAt)
-                        : _editActivePeriod(context, ref, rule, invincibleEnabled),
+                        : _editActivePeriod(
+                            context,
+                            ref,
+                            rule,
+                            invincibleEnabled,
+                          ),
                   ),
                   RestrictionRow(
                     icon: Icons.wifi_off_rounded,
@@ -185,10 +207,14 @@ class AppRestrictionsScreen extends ConsumerWidget {
                         : 'Tap to cut internet access',
                     lockedOpensAt: isLocked
                         ? opensAt
-                        : (invincibleEnabled && rule.internetBlocked ? 'Active' : null),
+                        : (invincibleEnabled && rule.internetBlocked
+                              ? 'Active'
+                              : null),
                     trailing: Switch(
                       value: rule.internetBlocked,
-                      onChanged: (isLocked || (invincibleEnabled && rule.internetBlocked))
+                      onChanged:
+                          (isLocked ||
+                              (invincibleEnabled && rule.internetBlocked))
                           ? null
                           : (v) async {
                               await _saveRule(
@@ -213,7 +239,10 @@ class AppRestrictionsScreen extends ConsumerWidget {
                         _saveRule(
                           context,
                           ref,
-                          _copyRule(rule, internetBlocked: !rule.internetBlocked),
+                          _copyRule(
+                            rule,
+                            internetBlocked: !rule.internetBlocked,
+                          ),
                         );
                       }
                     },
@@ -225,7 +254,13 @@ class AppRestrictionsScreen extends ConsumerWidget {
                     lockedOpensAt: isLocked ? opensAt : null,
                     onTap: () => isLocked
                         ? _showLocked(context, opensAt)
-                        : _joinGroup(context, ref, rule, vpn?.groups ?? const []),
+                        : _joinGroup(
+                            context,
+                            ref,
+                            rule,
+                            vpn?.groups ?? const [],
+                            invincibleEnabled,
+                          ),
                   ),
                 ],
               ),
@@ -281,12 +316,20 @@ class AppRestrictionsScreen extends ConsumerWidget {
     PerAppRestrictionState updated,
   ) async {
     final ok = await ref.read(hostApiProvider).savePerAppRestriction(updated);
+    if (ok && updated.internetBlocked) {
+      final vpn = ref.read(vpnStateProvider).valueOrNull;
+      if (vpn != null && !vpn.hasConsent) {
+        await ref.read(vpnStateProvider.notifier).requestConsent();
+      }
+    }
     ref.invalidate(perAppRestrictionProvider(packageName));
     ref.invalidate(vpnStateProvider);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('One-way policy rejected loosening or locked outside window.'),
+          content: Text(
+            'One-way policy rejected loosening or locked outside window.',
+          ),
         ),
       );
     }
@@ -311,7 +354,10 @@ class AppRestrictionsScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Daily App Timer', style: Theme.of(ctx).textTheme.titleLarge),
+              Text(
+                'Daily App Timer',
+                style: Theme.of(ctx).textTheme.titleLarge,
+              ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 (invincibleEnabled && rule.dailyTimerMinutes > 0)
@@ -322,9 +368,8 @@ class AppRestrictionsScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               Text(
                 '$val min',
-                style: Theme.of(ctx).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(ctx).textTheme.headlineMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
               ),
               Slider(
                 min: 5,
@@ -386,7 +431,10 @@ class AppRestrictionsScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Usage Reminder Style', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(
+              'Usage Reminder Style',
+              style: Theme.of(ctx).textTheme.titleLarge,
+            ),
             const SizedBox(height: AppSpacing.md),
             for (final style in AppReminderStyle.values)
               ListTile(
@@ -415,8 +463,9 @@ class AppRestrictionsScreen extends ConsumerWidget {
     PerAppRestrictionState rule,
     bool invincibleEnabled,
   ) async {
-    final maxAllowed =
-        (invincibleEnabled && rule.launchLimit > 0) ? rule.launchLimit : 100;
+    final maxAllowed = (invincibleEnabled && rule.launchLimit > 0)
+        ? rule.launchLimit
+        : 100;
     var val = rule.launchLimit > 0 ? rule.launchLimit : 5;
     await showModalBottomSheet<void>(
       context: context,
@@ -426,7 +475,10 @@ class AppRestrictionsScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Daily Launch Limit', style: Theme.of(ctx).textTheme.titleLarge),
+              Text(
+                'Daily Launch Limit',
+                style: Theme.of(ctx).textTheme.titleLarge,
+              ),
               const SizedBox(height: AppSpacing.md),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -496,7 +548,9 @@ class AppRestrictionsScreen extends ConsumerWidget {
     PerAppRestrictionState rule,
     bool invincibleEnabled,
   ) async {
-    var startMin = rule.activeStartMinute >= 0 ? rule.activeStartMinute : 9 * 60;
+    var startMin = rule.activeStartMinute >= 0
+        ? rule.activeStartMinute
+        : 9 * 60;
     var endMin = rule.activeEndMinute >= 0 ? rule.activeEndMinute : 21 * 60;
     await showModalBottomSheet<void>(
       context: context,
@@ -506,7 +560,10 @@ class AppRestrictionsScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('Allowed Active Period', style: Theme.of(ctx).textTheme.titleLarge),
+              Text(
+                'Allowed Active Period',
+                style: Theme.of(ctx).textTheme.titleLarge,
+              ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 invincibleEnabled
@@ -610,11 +667,14 @@ class AppRestrictionsScreen extends ConsumerWidget {
     WidgetRef ref,
     PerAppRestrictionState rule,
     List<VpnGroup> groups,
+    bool invincibleEnabled,
   ) async {
-    if (rule.groupId != null && rule.groupId!.isNotEmpty) {
+    if (invincibleEnabled && rule.groupId != null && rule.groupId!.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('One-way policy: cannot leave a restriction group directly.'),
+          content: Text(
+            'One-way policy: cannot leave a restriction group directly.',
+          ),
         ),
       );
       return;
@@ -626,7 +686,10 @@ class AppRestrictionsScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Join Restriction Group', style: Theme.of(ctx).textTheme.titleLarge),
+            Text(
+              'Join Restriction Group',
+              style: Theme.of(ctx).textTheme.titleLarge,
+            ),
             const SizedBox(height: AppSpacing.md),
             if (groups.isEmpty)
               const Text('No restriction groups created yet.')
@@ -638,7 +701,9 @@ class AppRestrictionsScreen extends ConsumerWidget {
                   onTap: () async {
                     Navigator.pop(ctx);
                     final nextPkgs = {...g.packages, rule.packageName}.toList();
-                    await ref.read(vpnStateProvider.notifier).saveGroup(
+                    await ref
+                        .read(vpnStateProvider.notifier)
+                        .saveGroup(
                           VpnGroup(
                             id: g.id,
                             name: g.name,
@@ -653,7 +718,11 @@ class AppRestrictionsScreen extends ConsumerWidget {
                           ),
                         );
                     if (!context.mounted) return;
-                    await _saveRule(context, ref, _copyRule(rule, groupId: g.id));
+                    await _saveRule(
+                      context,
+                      ref,
+                      _copyRule(rule, groupId: g.id),
+                    );
                   },
                 ),
           ],

@@ -13,9 +13,8 @@ class SafeMarkdownText extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.appColors;
-    final baseStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: colors.textPrimary,
-        );
+    final baseStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: colors.textPrimary);
     final nodes = SafeMarkdown.parseInline(text);
 
     return Text.rich(
@@ -37,7 +36,10 @@ class SafeMarkdownText extends ConsumerWidget {
                 alignment: PlaceholderAlignment.middle,
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 2),
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 1,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.bgSurfaceAlt,
                     borderRadius: BorderRadius.circular(6),
@@ -46,9 +48,9 @@ class SafeMarkdownText extends ConsumerWidget {
                   child: Text(
                     text,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontFamily: 'monospace',
-                          color: colors.accentLavender,
-                        ),
+                      fontFamily: 'monospace',
+                      color: colors.accentLavender,
+                    ),
                   ),
                 ),
               ),

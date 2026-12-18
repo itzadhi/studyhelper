@@ -142,9 +142,9 @@ class _ReleaseSectionsList extends ConsumerWidget {
               Text(
                 sec.category.name.toUpperCase(),
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: CategoryDoodleIcon.accentFor(context, sec.category),
-                    ),
+                  fontWeight: FontWeight.w700,
+                  color: CategoryDoodleIcon.accentFor(context, sec.category),
+                ),
               ),
             ],
           ),

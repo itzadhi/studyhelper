@@ -62,7 +62,8 @@ class SettingsTab extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
     final strings = AppStrings(locale);
     final nsfwEnabled = ref.watch(nsfwBlockProvider).valueOrNull ?? true;
-    final invisibleWindow = ref.watch(invisibleWindowProvider).valueOrNull ?? false;
+    final invisibleWindow =
+        ref.watch(invisibleWindowProvider).valueOrNull ?? false;
     final vpn = ref.watch(vpnStateProvider).valueOrNull;
     final invincible = ref.watch(invincibleWindowProvider).valueOrNull;
     final versionInfo = ref.watch(appVersionInfoProvider).valueOrNull;
@@ -314,9 +315,11 @@ class SettingsTab extends ConsumerWidget {
                     title: 'Contribute on GitHub',
                     trailingText: 'FOSS',
                     colors: colors,
-                    onTap: () => ref.read(hostApiProvider).openExternalUrl(
-                      'https://github.com/itzadhi/studyhelper',
-                    ),
+                    onTap: () => ref
+                        .read(hostApiProvider)
+                        .openExternalUrl(
+                          'https://github.com/itzadhi/studyhelper',
+                        ),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
@@ -324,9 +327,11 @@ class SettingsTab extends ConsumerWidget {
                     title: 'Suggest a Feature',
                     trailingText: 'Idea',
                     colors: colors,
-                    onTap: () => ref.read(hostApiProvider).openExternalUrl(
-                      'https://github.com/itzadhi/studyhelper/issues/new?template=feature_request.md',
-                    ),
+                    onTap: () => ref
+                        .read(hostApiProvider)
+                        .openExternalUrl(
+                          'https://github.com/itzadhi/studyhelper/issues/new?template=feature_request.md',
+                        ),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
@@ -342,9 +347,11 @@ class SettingsTab extends ConsumerWidget {
                           '- Monitored apps: $monitoredCount\n'
                           '- VPN consent: ${vpn?.hasConsent ?? false}, running: ${vpn?.isRunning ?? false}';
                       await Clipboard.setData(ClipboardData(text: diag));
-                      await ref.read(hostApiProvider).openExternalUrl(
-                        'https://github.com/itzadhi/studyhelper/issues/new?template=bug_report.md',
-                      );
+                      await ref
+                          .read(hostApiProvider)
+                          .openExternalUrl(
+                            'https://github.com/itzadhi/studyhelper/issues/new?template=bug_report.md',
+                          );
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -375,7 +382,9 @@ class SettingsTab extends ConsumerWidget {
       context: context,
       backgroundColor: colors.bgSurface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.hero)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadii.hero),
+        ),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -400,7 +409,10 @@ class SettingsTab extends ConsumerWidget {
                   ),
                   title: Text(option.$2),
                   trailing: current == option.$1
-                      ? Icon(Icons.check_circle_rounded, color: colors.accentLavender)
+                      ? Icon(
+                          Icons.check_circle_rounded,
+                          color: colors.accentLavender,
+                        )
                       : null,
                   onTap: () {
                     ref.read(localeProvider.notifier).setLocale(option.$1);

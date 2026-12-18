@@ -19,7 +19,9 @@ class WindowChip extends ConsumerWidget {
     final isOpen = st.isOpen;
     final mins = (st.remainingSeconds ~/ 60).toString().padLeft(2, '0');
     final secs = (st.remainingSeconds % 60).toString().padLeft(2, '0');
-    final progress = isOpen ? (st.remainingSeconds / 600.0).clamp(0.0, 1.0) : 0.0;
+    final progress = isOpen
+        ? (st.remainingSeconds / 600.0).clamp(0.0, 1.0)
+        : 0.0;
     final opensAt = formatMinuteOfDay(context, st.windowStartMinute);
     final label = isOpen
         ? 'Window open, $mins:$secs left'
@@ -66,9 +68,9 @@ class WindowChip extends ConsumerWidget {
                 Text(
                   label,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),

@@ -248,12 +248,12 @@ object StrictnessPolicy {
         name = name,
         packages = packages,
         enabled = enabled,
-        dailyLimitMinutes = 0,
+        dailyLimitMinutes = dailyLimitMinutes,
         scheduleEnabled = scheduleEnabled,
         startMinute = startMinute,
         endMinute = endMinute,
-        daysMask = 0b1111111,
-        cutInternet = true,
+        daysMask = daysMask,
+        cutInternet = cutInternet,
     )
 
     private fun minuteSet(startMin: Int, endMin: Int): Set<Int> {

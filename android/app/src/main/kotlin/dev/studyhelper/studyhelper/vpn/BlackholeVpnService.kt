@@ -510,7 +510,15 @@ class BlackholeVpnService : VpnService() {
             ).toMutableSet()
 
             if (config.blockOnUsageLimit) {
-                val usedByPkg = db.getAllTodayUsageMs()
+                val persisted = db.getAllTodayUsageMs()
+                val eventsMs = runCatching {
+                    dev.studyhelper.studyhelper.usage.UsageTracker(context).computeTodayPerPackageMs()
+                }.getOrDefault(emptyMap())
+                val usedByPkg = HashMap<String, Long>()
+                for (p in (persisted.keys + eventsMs.keys)) {
+                    usedByPkg[p] = dev.studyhelper.studyhelper.usage.UsageLimitEvaluator
+                        .reconcileUsedMs(persisted[p] ?: 0L, eventsMs[p] ?: 0L)
+                }
                 for (rule in db.getAllPerAppRules()) {
                     if (rule.dailyTimerMinutes > 0 &&
                         (usedByPkg[rule.packageName] ?: 0L) >= rule.dailyTimerMinutes * 60_000L

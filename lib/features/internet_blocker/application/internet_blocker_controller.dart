@@ -2,8 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 
-final vpnStateProvider =
-    AsyncNotifierProvider<VpnStateController, VpnState>(VpnStateController.new);
+final vpnStateProvider = AsyncNotifierProvider<VpnStateController, VpnState>(
+  VpnStateController.new,
+);
 
 final vpnHardeningProvider = FutureProvider<VpnHardeningStatus>((ref) async {
   ref.watch(vpnStateProvider);
@@ -11,7 +12,9 @@ final vpnHardeningProvider = FutureProvider<VpnHardeningStatus>((ref) async {
   return api.getVpnHardeningStatus();
 });
 
-final vpnAttemptStatsProvider = FutureProvider<List<VpnAttemptStat>>((ref) async {
+final vpnAttemptStatsProvider = FutureProvider<List<VpnAttemptStat>>((
+  ref,
+) async {
   ref.watch(vpnStateProvider);
   final api = ref.watch(hostApiProvider);
   return api.getBlockedAttemptStats();

@@ -47,45 +47,46 @@ class BlockCard extends StatelessWidget {
             onTap();
           },
           child: SizedBox(
-          height: 168,
-          child: Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              // Layer 1: Cropped hand-drawn SVG doodle at bottom-left, sized clear of title
-              DoodleBackground(
-                kind: doodleKind,
-                size: 94,
-                left: -10,
-                bottom: -12,
-                opacity: isDark ? 0.36 : 0.38,
-              ),
-              // Layer 2: Title + action chip / button above the doodle
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: isDark ? accentColor : colors.textPrimary,
-                        height: 1.22,
-                      ),
-                    ),
-                    const Spacer(),
-                    Align(
-                      alignment: Alignment.bottomRight,
-                      child: chipLabel != null
-                          ? TimerChip(label: chipLabel!)
-                          : const CircleArrowButton(),
-                    ),
-                  ],
+            height: 168,
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                // Layer 1: Cropped hand-drawn SVG doodle at bottom-left, sized clear of title
+                DoodleBackground(
+                  kind: doodleKind,
+                  size: 94,
+                  left: -10,
+                  bottom: -12,
+                  opacity: isDark ? 0.36 : 0.38,
                 ),
-              ),
-            ],
+                // Layer 2: Title + action chip / button above the doodle
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              color: isDark ? accentColor : colors.textPrimary,
+                              height: 1.22,
+                            ),
+                      ),
+                      const Spacer(),
+                      Align(
+                        alignment: Alignment.bottomRight,
+                        child: chipLabel != null
+                            ? TimerChip(label: chipLabel!)
+                            : const CircleArrowButton(),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -121,70 +122,70 @@ class StreakCard extends StatelessWidget {
             onTap();
           },
           child: SizedBox(
-          height: 136,
-          child: Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              DoodleBackground(
-                kind: DoodleKind.cloud,
-                size: 88,
-                left: -8,
-                bottom: -14,
-                opacity: isDark ? 0.36 : 0.38,
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Overnight Block',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: isDark
-                                  ? colors.accentLavender
-                                  : colors.textPrimary,
-                            ),
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              '$streakCount',
-                              style: TextStyle(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w700,
-                                color: colors.textPrimary,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Text(
-                              'Night Streak',
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(color: colors.textPrimary),
-                            ),
-                          ],
-                        ),
-                        const CircleArrowButton(),
-                      ],
-                    ),
-                  ],
+            height: 136,
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                DoodleBackground(
+                  kind: DoodleKind.cloud,
+                  size: 88,
+                  left: -8,
+                  bottom: -14,
+                  opacity: isDark ? 0.36 : 0.38,
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Overnight Block',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: isDark
+                                    ? colors.accentLavender
+                                    : colors.textPrimary,
+                              ),
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              Text(
+                                '$streakCount',
+                                style: TextStyle(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.textPrimary,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Text(
+                                'Night Streak',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: colors.textPrimary),
+                              ),
+                            ],
+                          ),
+                          const CircleArrowButton(),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }

@@ -12,11 +12,7 @@ enum ChangelogCategory {
 }
 
 class ChangelogItem {
-  const ChangelogItem({
-    required this.text,
-    this.scope,
-    this.refs = const [],
-  });
+  const ChangelogItem({required this.text, this.scope, this.refs = const []});
 
   final String text;
   final String? scope;

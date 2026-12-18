@@ -82,7 +82,9 @@ class SettingsTab extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: colors.bgSurface,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? colors.bgSurface.withValues(alpha: 0.62)
+                      : colors.bgSurface,
                   borderRadius: BorderRadius.circular(AppRadii.card),
                   border: Border.all(color: colors.borderSubtle),
                 ),
@@ -701,8 +703,11 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
-      color: colors.bgSurface,
+      color: isDark
+          ? colors.bgSurface.withValues(alpha: 0.62)
+          : colors.bgSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
         side: BorderSide(color: colors.borderSubtle),

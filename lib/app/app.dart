@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,14 +53,23 @@ class StudyHelperApp extends ConsumerWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
-            const ColoredBox(
-              color: Color(0xFF000000),
-              child: Image(
-                image: AssetImage('assets/images/dark_bg.jpg'),
-                fit: BoxFit.cover,
+            RepaintBoundary(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const ColoredBox(color: Color(0xFF000000)),
+                  ImageFiltered(
+                    imageFilter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                    child: const Image(
+                      image: AssetImage('assets/images/dark_bg.jpg'),
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.high,
+                    ),
+                  ),
+                  ColoredBox(color: Colors.black.withValues(alpha: 0.42)),
+                ],
               ),
             ),
-            ColoredBox(color: Colors.black.withValues(alpha: 0.25)),
             ?child,
           ],
         );

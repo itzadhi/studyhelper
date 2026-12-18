@@ -37,7 +37,7 @@ class GlassContainer extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: baseTint,
+        color: isDark ? baseTint.withValues(alpha: 0.62) : baseTint,
         borderRadius: borderRadius,
         border: Border.all(color: resolvedBorder, width: borderWidth),
       ),

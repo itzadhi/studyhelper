@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:studyhelper/core/l10n/app_strings.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 
 class PillNav extends StatelessWidget {
@@ -21,11 +22,12 @@ class PillNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final disableAnim = MediaQuery.disableAnimationsOf(context);
-    const items = [
-      (icon: Icons.sentiment_satisfied_rounded, label: 'Home'),
-      (icon: Icons.bar_chart_rounded, label: 'Stats'),
-      (icon: Icons.layers_rounded, label: 'Groups'),
-      (icon: Icons.settings_rounded, label: 'Settings'),
+    final l10n = context.l10n;
+    final items = [
+      (icon: Icons.sentiment_satisfied_rounded, label: l10n.navHome),
+      (icon: Icons.bar_chart_rounded, label: l10n.navStats),
+      (icon: Icons.layers_rounded, label: l10n.navGroups),
+      (icon: Icons.settings_rounded, label: l10n.navSettings),
     ];
     final clampedIndex = selectedIndex.clamp(0, items.length - 1);
 

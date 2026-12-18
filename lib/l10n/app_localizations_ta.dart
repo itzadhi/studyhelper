@@ -139,4 +139,88 @@ class AppLocalizationsTa extends AppLocalizations {
   String lockedOutsideWindow(String time) {
     return 'மாற்ற முடியாத நேரத்திற்கு வெளியே பூட்டப்பட்டுள்ளது. $time மணிக்கு திறக்கும்.';
   }
+
+  @override
+  String get nsfwBlockerCard => 'ஆபாச தளத் தடுப்பான்';
+
+  @override
+  String get statusOn => 'இயக்கத்தில்';
+
+  @override
+  String get statusOff => 'நிறுத்தம்';
+
+  @override
+  String get statusSetup => 'அமைக்கவும்';
+
+  @override
+  String get localVpn => 'உள்ளூர் VPN';
+
+  @override
+  String get fiveMinLimit => '5 நிமிட வரம்பு';
+
+  @override
+  String get nightStreakWord => 'இரவு தொடர்ச்சி';
+
+  @override
+  String get yourTimeDetoxed => 'உங்கள் டிடாக்ஸ் நேரம்';
+
+  @override
+  String get todayLabel => 'இன்று';
+
+  @override
+  String get internetBlocked7Days => 'இணையத் தடை (7 நாட்கள்)';
+
+  @override
+  String get nsfwBlockerTitle => 'ஆபாச தளத் தடுப்பான்';
+
+  @override
+  String get internetBlockerVpnTitle => 'இணையத் தடுப்பான் (உள்ளூர் VPN)';
+
+  @override
+  String get contributeGithub => 'GitHub-இல் பங்களிக்கவும்';
+
+  @override
+  String get suggestFeature => 'புதிய வசதியை பரிந்துரைக்கவும்';
+
+  @override
+  String get reportBug => 'பிழையைப் புகாரளிக்கவும்';
+
+  @override
+  String get scheduleLabel => 'அட்டவணை';
+
+  @override
+  String get openLabel => 'திற';
+
+  @override
+  String get protectedLabel => 'பாதுகாக்கப்பட்டது';
+
+  @override
+  String get coolingOffLabel => 'காத்திருப்பு காலம்';
+
+  @override
+  String get unlockWindowLabel => 'திறக்கும் நேரம்';
+
+  @override
+  String get offTapToLockIn => 'நிறுத்தம் · பூட்ட தட்டவும்';
+
+  @override
+  String get historyLabel => 'வரலாறு';
+
+  @override
+  String get checkLabel => 'சரிபார்';
+
+  @override
+  String appsCountLabel(int count) {
+    return '$count செயலிகள்';
+  }
+
+  @override
+  String groupsCountLabel(int count) {
+    return '$count குழுக்கள்';
+  }
+
+  @override
+  String grantedCountLabel(int count) {
+    return '$count/6 அனுமதி';
+  }
 }

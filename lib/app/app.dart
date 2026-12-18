@@ -69,39 +69,47 @@ class _DarkGlassBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.dark.bgCanvas,
+      color: const Color(0xFF05050A),
       child: Stack(
         fit: StackFit.expand,
         children: [
           Positioned(
-            top: -120,
-            left: -80,
+            top: -110,
+            left: -70,
             child: _GlowOrb(
-              color: AppColors.dark.accentLavender.withValues(alpha: 0.20),
+              color: AppColors.dark.accentLavender.withValues(alpha: 0.34),
+              size: 380,
+            ),
+          ),
+          Positioned(
+            top: 200,
+            right: -100,
+            child: _GlowOrb(
+              color: AppColors.dark.accentSky.withValues(alpha: 0.28),
               size: 360,
             ),
           ),
           Positioned(
-            top: 220,
-            right: -110,
+            bottom: -90,
+            left: -40,
             child: _GlowOrb(
-              color: AppColors.dark.accentSky.withValues(alpha: 0.16),
+              color: AppColors.dark.accentBlush.withValues(alpha: 0.24),
               size: 340,
             ),
           ),
-          Positioned(
-            bottom: -100,
-            left: -60,
-            child: _GlowOrb(
-              color: AppColors.dark.accentBlush.withValues(alpha: 0.14),
-              size: 320,
-            ),
-          ),
           BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+            filter: ImageFilter.blur(sigmaX: 34, sigmaY: 34),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.32),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.08),
+                    Colors.black.withValues(alpha: 0.22),
+                    Colors.white.withValues(alpha: 0.03),
+                  ],
+                ),
               ),
             ),
           ),

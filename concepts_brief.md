@@ -1,56 +1,49 @@
-# Dark Background Glassmorphism, Tag-Free Changelog & GitHub APK Distribution
+# CI Offline Privacy Check, Full Tamil Localization & Dark Glass Background
 
 * **Author:** Adhi
 * **Date:** 2026-12-18
 
 ## Overview
 
-This brief covers three connected refinements for StudyHelper:
-1. Moving dark-theme frosted/ambient visual depth from individual cards to the app background while keeping cards opaque and high-contrast.
-2. Removing inline developer `scope` and `ref` pill tags from the in-app Changelog and What's New views.
-3. Clarifying and tightening APK distribution on GitHub without misusing GitHub Packages (`ghcr.io` / Maven), which does not serve Android `.apk` files for direct phone installation.
+This brief covers three fixes surfaced after the previous release:
+1. **CI `offline-privacy-check` false positive:** `.github/workflows/ci.yml` grepped all of `android/app/src/main/` and failed on a Kotlin docstring comment in `BlackholeVpnService.kt` mentioning `android.permission.INTERNET`.
+2. **Incomplete Tamil (`ta`) UI:** `AppLocalizations` (`app_en.arb` / `app_ta.arb`) was wired into `MaterialApp`, but screens still used a parallel `AppStrings` class or hardcoded English strings.
+3. **Dark-theme glass background visibility:** `_DarkGlassBackdrop` in `lib/app/app.dart` was too dim (`#000000` + `0.32` black scrim) and `AppBarTheme.backgroundColor` painted an opaque `#000000` bar over it.
 
 ## Analysis
 
-### 1. Dark-Theme Background Depth vs. GPU Cost & Route Transitions
-* **Contradiction identified:** Using a live full-screen `BackdropFilter` behind transparent `Scaffold`s forces the GPU to allocate an offscreen `saveLayer` and run a Gaussian blur pass every frame during scrolling and `GoRouter` route transitions (`_smoothPage` in `lib/app/router.dart`). Worse, when cards are opaque, that live blur is only visible in the narrow 16–20dp gutters between cards, while transparent `Scaffold`s cause visual ghosting when incoming and outgoing pages overlap mid-transition.
+### 1. CI Offline Privacy Check & VPN Wording
+* **Root cause:** `grep -rn "android.permission.INTERNET" android/app/src/main/` scans comments in Kotlin files (`BlackholeVpnService.kt:43`) rather than manifest XML declarations, while missing any `INTERNET` permission merged from transitive Gradle dependencies.
 * **Resolved design:**
-  * **App background:** Render a static, `RepaintBoundary`-isolated dark ambient backdrop (`#000000` OLED base with 2–3 soft `RadialGradient` glows / pre-blurred `MaskFilter.blur` orbs) inside `MaterialApp.router`'s `builder` (`lib/app/app.dart`) or a shared dark shell, rather than running a live per-frame `BackdropFilter` across the entire viewport. Keep `GoRouter` route transitions opaque or isolate the backdrop beneath a single `Navigator` background so pages never bleed through each other mid-fade.
-  * **Cards:** Strip `BackdropFilter` from `GlassContainer` (`lib/shared/widgets/glass_container.dart`) and revert `BlockCard`, `StreakCard`, `StatCard`, `ChartCard`, and `RestrictionGroupsScreen` cards to opaque dark surfaces (`AppColors.dark` `#14141A` and deep tinted `#1F1933` / `#112330` / `#2C171E` / `#181D36`) with a crisp `1dp` directional border. This preserves WCAG AA contrast (`test/theme_contrast_test.dart`) and 120fps scrolling.
-  * **Floating chrome:** Keep `BackdropFilter` only on `PillNav` (`lib/shared/widgets/pill_nav.dart`), where scrolling content actually passes underneath.
-  * **Documentation sync:** Update `docs/DESIGN.md` to reflect `AppColors.dark`, the 4-tab `PillNav`, and the background/card/floating-chrome split.
+  * Scope `offline-privacy-check` in `.github/workflows/ci.yml` to `AndroidManifest.xml` files under `android/app/src/main/` (and `android/app/src/offline/` if present), with clear error output explaining why `offline` builds must never declare `INTERNET`.
+  * Add a post-build `aapt dump permissions` check inside `flutter-ci` right after `flutter build apk --release --flavor offline --split-per-abi` (matching `release.yml`) to verify the final compiled `offline` APKs declare zero `INTERNET` permission.
+  * Clarify `BlackholeVpnService.kt` comments that the local-only `VpnService` loopback blocks internet for chosen apps without opening sockets or requiring network permission in the `offline` flavor.
 
-### 2. Tag-Free Changelog & What's New UI
-* **Issue:** `ChangelogScreen` (`lib/features/changelog/presentation/changelog_screen.dart`) renders `item.scope` using `TimerChip` (a widget meant for countdowns), and `WhatsNewSheet` (`lib/features/changelog/presentation/whats_new_sheet.dart`) renders both `TimerChip` for `scope` and `ActionChip` for `refs`. These developer-centric tags add visual clutter and expose external commit/issue links inside the offline build.
-* **Resolved design:** Remove the `scope` (`TimerChip`) and `refs` (`ActionChip`) rendering blocks from `ChangelogScreen` and `WhatsNewSheet`, while keeping category section headers (`Added`, `Changed`, `Fixed`, `Security`, etc. with `CategoryDoodleIcon`) and the version/date header for supportability. Keep `scope` and `refs` as optional non-rendered fields in `ChangelogItem` and `assets/changelog.json` so `scripts/generate_changelog.py` and `schemaVersion: 1` stay backward-compatible, and keep `v*.*.*` git tag triggers in `.github/workflows/release.yml`.
-
-### 3. APK Distribution: GitHub Releases & Actions Artifacts vs. GitHub Packages
-* **Core finding:** GitHub Packages only hosts language/container registries (Maven, npm, Docker/`ghcr.io`, NuGet). Wrapping an `.apk` inside an OCI container image on `ghcr.io` or a Maven `.aar`/`.jar` package breaks direct Android browser downloads, requires registry client tooling or authentication, and is incompatible with StudyHelper's in-app GitHub release link (`ChangelogScreen`) and Obtainium.
+### 2. Full Tamil (`ta`) Localization via `AppLocalizations`
+* **Root cause:** `lib/core/l10n/app_strings.dart` (`AppStrings`) and hardcoded literals in screens (`HomeScreen`, `StatsTab`, `SettingsTab`, `PillNav`, `CooldownScreen`, `FocusSessionScreen`, `OvernightScreen`, `ProtectionScreen`, `OnboardingScreen`, `RestrictionGroupsScreen`, `InternetBlockerScreen`, `ChangelogScreen`, etc.) bypassed `AppLocalizations`.
 * **Resolved design:**
-  * **End-user downloads:** Use **GitHub Releases** (`.github/workflows/release.yml` via `softprops/action-gh-release@v2`) as the sole canonical APK download channel, with clear human-readable filenames (`StudyHelper-offline-arm64.apk`, `StudyHelper-github-arm64.apk`, or all split ABIs consistently verified) and direct `/releases/latest/download/` links in `README.md`.
-  * **CI test builds:** Use **GitHub Actions Artifacts** (`.github/workflows/ci.yml` via `actions/upload-artifact@v4`) with `retention-days: 7` (or `14`) so ephemeral CI builds do not exhaust storage quota.
-  * **GitHub Packages:** Explicitly excluded for APK distribution.
+  * Add a concise `BuildContext.l10n` getter (`AppLocalizations.of(this)`) and retire `AppStrings` string getters (keeping only `localeProvider` / `LocaleController`).
+  * Expand `lib/l10n/app_en.arb` and `lib/l10n/app_ta.arb` with complete English and Tamil strings across navigation, Home, Stats, Groups, Cooldown, Focus Session, Overnight, Protection, Onboarding, Internet Blocker, NSFW Blocker, and Settings.
+  * Ensure widget tests use `AppLocalizations.localizationsDelegates` and `supportedLocales` so `Locale('ta')` renders cleanly without `RenderFlex` overflows.
+
+### 3. Visible Dark Glass Background + Opaque Cards
+* **Root cause:** `_DarkGlassBackdrop` used low-alpha orbs behind a `0.32` black scrim on `#000000`, making the frosted glass layer nearly invisible, and `AppBarTheme.backgroundColor` in `lib/core/theme/app_theme.dart` used opaque `colors.bgCanvas`.
+* **Resolved design:**
+  * Set `AppBarTheme.backgroundColor` to `Colors.transparent` in dark mode so `AppBar`s blend seamlessly with `_DarkGlassBackdrop`.
+  * Upgrade `_DarkGlassBackdrop` (`RepaintBoundary`-isolated) with a deep slate-indigo `#05050A` base, multi-tone soft ambient radial glows, a frosted `BackdropFilter(sigmaX: 32, sigmaY: 32)`, and a subtle translucent glass sheen gradient (`0x18FFFFFF` -> `0x05FFFFFF`) so the background reads unmistakably as dark frosted glass while cards (`GlassContainer`, `BlockCard`, `StreakCard`, `StatCard`, `ChartCard`) remain crisp and opaque.
 
 ## Goals vs. Non-Goals
 
 * **In-Scope Goals:**
-  * Static ambient-glow dark background behind routes with zero route-transition ghosting and zero full-screen `BackdropFilter` overdraw.
-  * Opaque, high-contrast dark-theme cards (removing `BackdropFilter` from `GlassContainer` / cards while keeping `BackdropFilter` on `PillNav`).
-  * Tag-free `ChangelogScreen` and `WhatsNewSheet` (no `scope` or `refs` pill chips), preserving category sections and `assets/changelog.json` schema compatibility.
-  * Consistent ABI/flavor APK publishing in `.github/workflows/release.yml`, `retention-days` on `.github/workflows/ci.yml` artifacts, and a clear Download section in `README.md` + `docs/RELEASING.md`.
+  * Manifest-scoped `offline-privacy-check` + post-build `aapt dump permissions` check in `.github/workflows/ci.yml`.
+  * Single `AppLocalizations` (`context.l10n`) localization source across primary Flutter screens and shared widgets, with full Tamil (`ta`) translations.
+  * Visible frosted dark-glass background (`_DarkGlassBackdrop`) with transparent `AppBar`s and opaque cards in dark mode.
 * **Out-of-Scope Non-Goals:**
-  * Android OS `windowBlurBehind` / translucent window over the system wallpaper (OEM-inconsistent and breaks contrast guarantees).
-  * Publishing APKs to GitHub Packages (`ghcr.io` OCI/ORAS or Maven).
-  * Removing `v*.*.*` git tag triggers from `.github/workflows/release.yml` or breaking `assets/changelog.json` `schemaVersion: 1`.
-
-## Alternatives Weighed
-
-* **Live full-viewport `BackdropFilter` behind transparent `Scaffold`s:** Rejected. Causes a permanent full-screen `saveLayer` GPU pass, hurts scroll/transition frame rates, and produces visual ghosting during `GoRouter` fade/slide transitions while cards are opaque.
-* **Publishing APKs to GitHub Packages (`ghcr.io` via ORAS):** Rejected. Android browsers and Obtainium cannot install `.apk` files directly from an OCI manifest, and GitHub Packages adds auth/tooling friction with zero user benefit over GitHub Releases.
-* **Stripping `scope`/`refs` from `assets/changelog.json` and `scripts/generate_changelog.py`:** Rejected. Keeping them as optional non-rendered metadata avoids breaking `schemaVersion: 1` and existing release tooling.
+  * Pointer/touch-reactive animated background shaders (avoided for battery efficiency per `docs/PRINCIPLES.md`).
+  * Removing `INTERNET` from the opt-in `github` flavor (`android/app/src/github/AndroidManifest.xml`), which only powers the opt-in GitHub release check.
 
 ## Key Decisions & Staging for Next Steps
 
-1. Replace per-card `BackdropFilter` in `GlassContainer` with opaque dark surfaces + subtle directional border, and add a `RepaintBoundary`-isolated radial-glow dark backdrop at the app shell level (retaining `BackdropFilter` only on `PillNav`).
-2. Remove `scope` (`TimerChip`) and `refs` (`ActionChip`) rendering from `ChangelogScreen` and `WhatsNewSheet` while keeping `assets/changelog.json` schema unchanged.
-3. Keep APK distribution on **GitHub Releases** (tagged releases) and **GitHub Actions Artifacts** (CI runs with `retention-days`), skip GitHub Packages (`ghcr.io`), and align `README.md`, `CONTRIBUTING.md`, `docs/DESIGN.md`, and `docs/RELEASING.md`.
+1. Fix `.github/workflows/ci.yml` (`offline-privacy-check` + `aapt` verification) and `BlackholeVpnService.kt` wording.
+2. Expand `app_en.arb` / `app_ta.arb`, retire `AppStrings` getters, and wire `context.l10n` across all primary screens and shared widgets.
+3. Enhance `_DarkGlassBackdrop` + transparent dark `AppBarTheme` and update `docs/DESIGN.md`.

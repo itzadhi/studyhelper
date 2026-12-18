@@ -51,5 +51,46 @@
     "placeholders": {
       "time": { "type": "String" }
     }
+  },
+  "nsfwBlockerCard": "NSFW Website Blocker",
+  "statusOn": "On",
+  "statusOff": "Off",
+  "statusSetup": "Setup",
+  "localVpn": "Local VPN",
+  "fiveMinLimit": "5m limit",
+  "nightStreakWord": "Night Streak",
+  "yourTimeDetoxed": "Your Time Detoxed",
+  "todayLabel": "today",
+  "internetBlocked7Days": "Internet Blocked (7 Days)",
+  "nsfwBlockerTitle": "NSFW Website Blocker",
+  "internetBlockerVpnTitle": "Internet Blocker (Local VPN)",
+  "contributeGithub": "Contribute on GitHub",
+  "suggestFeature": "Suggest a Feature",
+  "reportBug": "Report a Bug / Bug Fix",
+  "scheduleLabel": "Schedule",
+  "openLabel": "Open",
+  "protectedLabel": "Protected",
+  "coolingOffLabel": "Cooling off",
+  "unlockWindowLabel": "Unlock window",
+  "offTapToLockIn": "Off · Tap to lock in",
+  "historyLabel": "History",
+  "checkLabel": "Check",
+  "appsCountLabel": "{count} apps",
+  "@appsCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "groupsCountLabel": "{count} groups",
+  "@groupsCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "grantedCountLabel": "{count}/6 granted",
+  "@grantedCountLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
   }
 }

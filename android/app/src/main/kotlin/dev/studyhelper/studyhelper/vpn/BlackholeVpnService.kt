@@ -40,7 +40,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * - Routes ONLY blocked packages via [VpnService.Builder.addAllowedApplication].
  * - Captures both IPv4 (`0.0.0.0/0`) and IPv6 (`::/0`) + dummy DNS so there is no IPv6 leak.
- * - Never opens any network socket and never requires `android.permission.INTERNET`.
+ * - Never opens any network socket and needs no network permission in the offline build;
+ *   it blocks internet locally by routing blocked apps into a blackhole TUN interface.
  * - Reads packets on a single blocking thread, sends fast-fail TCP RST / ICMP Unreachable
  *   responses to save battery, discards payloads immediately, and records ONLY per-app
  *   per-day attempt counters.

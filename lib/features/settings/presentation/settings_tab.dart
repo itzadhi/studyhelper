@@ -37,6 +37,7 @@ class SettingsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final colors = context.appColors;
     final themeMode = ref.watch(themeModeProvider);
     final perms = ref.watch(permissionStatusProvider).valueOrNull;
@@ -44,7 +45,6 @@ class SettingsTab extends ConsumerWidget {
     final monitoredCount = ref.watch(monitoredAppsProvider).length;
     final protection = ref.watch(protectionStateProvider).valueOrNull;
     final locale = ref.watch(localeProvider);
-    final strings = AppStrings(locale);
     final nsfwEnabled = ref.watch(nsfwBlockProvider).valueOrNull ?? true;
     final vpn = ref.watch(vpnStateProvider).valueOrNull;
     final invincible = ref.watch(invincibleWindowProvider).valueOrNull;
@@ -65,7 +65,7 @@ class SettingsTab extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      strings.settingsTitle,
+                      l10n.settingsTitle,
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
                     ),
@@ -75,7 +75,7 @@ class SettingsTab extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                strings.appearance,
+                l10n.appearance,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -90,7 +90,7 @@ class SettingsTab extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: _ThemePreviewCard(
-                        label: strings.themeSystem,
+                        label: l10n.themeSystem,
                         mode: ThemeMode.system,
                         selected: themeMode == ThemeMode.system,
                         colors: colors,
@@ -102,7 +102,7 @@ class SettingsTab extends ConsumerWidget {
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: _ThemePreviewCard(
-                        label: strings.themeLight,
+                        label: l10n.themeLight,
                         mode: ThemeMode.light,
                         selected: themeMode == ThemeMode.light,
                         colors: colors,
@@ -114,7 +114,7 @@ class SettingsTab extends ConsumerWidget {
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: _ThemePreviewCard(
-                        label: strings.themeDark,
+                        label: l10n.themeDark,
                         mode: ThemeMode.dark,
                         selected: themeMode == ThemeMode.dark,
                         colors: colors,
@@ -128,7 +128,7 @@ class SettingsTab extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                strings.focusAndEngine,
+                l10n.focusAndEngine,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -137,54 +137,56 @@ class SettingsTab extends ConsumerWidget {
                 children: [
                   _SettingsRow(
                     icon: Icons.hourglass_bottom_rounded,
-                    title: strings.antiDoomTitle,
+                    title: l10n.antiDoomTitle,
                     trailingText: (antiDoom != null && antiDoom.enabled)
                         ? '${antiDoom.usageMinutes}m / ${antiDoom.blockMinutes}m'
-                        : 'Off',
+                        : l10n.statusOff,
                     colors: colors,
                     onTap: () => context.push('/cooldown'),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.apps_rounded,
-                    title: strings.monitoredAppsTitle,
-                    trailingText: '$monitoredCount apps',
+                    title: l10n.monitoredAppsTitle,
+                    trailingText: l10n.appsCountLabel(monitoredCount),
                     colors: colors,
                     onTap: () => context.push('/apps'),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.nights_stay_outlined,
-                    title: strings.overnightBlockTitle,
-                    trailingText: 'Schedule',
+                    title: l10n.overnightBlockTitle,
+                    trailingText: l10n.scheduleLabel,
                     colors: colors,
                     onTap: () => context.push('/overnight'),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.block_rounded,
-                    title: 'NSFW Website Blocker',
-                    trailingText: nsfwEnabled ? 'On' : 'Off',
+                    title: l10n.nsfwBlockerTitle,
+                    trailingText: nsfwEnabled ? l10n.statusOn : l10n.statusOff,
                     colors: colors,
                     onTap: () => ref.read(nsfwBlockProvider.notifier).toggle(),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.wifi_off_rounded,
-                    title: 'Internet Blocker (Local VPN)',
+                    title: l10n.internetBlockerVpnTitle,
                     trailingText: vpn == null
-                        ? 'Open'
+                        ? l10n.openLabel
                         : (vpn.isRunning
-                              ? '${vpn.activeBlockedPackages.length} offline'
-                              : 'Off'),
+                              ? '${vpn.activeBlockedPackages.length}'
+                              : l10n.statusOff),
                     colors: colors,
                     onTap: () => context.push('/vpn'),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.layers_outlined,
-                    title: 'Restriction Groups',
-                    trailingText: '${vpn?.groups.length ?? 0} groups',
+                    title: l10n.restrictionGroupsTitle,
+                    trailingText: l10n.groupsCountLabel(
+                      vpn?.groups.length ?? 0,
+                    ),
                     colors: colors,
                     onTap: () => context.push('/groups'),
                   ),
@@ -192,7 +194,7 @@ class SettingsTab extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                strings.appSettingsTitle,
+                l10n.appSettingsTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -201,12 +203,12 @@ class SettingsTab extends ConsumerWidget {
                 children: [
                   _SettingsRow(
                     icon: Icons.shield_outlined,
-                    title: strings.protectionTitle,
+                    title: l10n.protectionTitle,
                     trailingText: switch (protection?.status) {
-                      ProtectionLevel.protected => 'Protected',
-                      ProtectionLevel.requested => 'Cooling off',
-                      ProtectionLevel.unlockWindow => 'Unlock window',
-                      _ => 'Off',
+                      ProtectionLevel.protected => l10n.protectedLabel,
+                      ProtectionLevel.requested => l10n.coolingOffLabel,
+                      ProtectionLevel.unlockWindow => l10n.unlockWindowLabel,
+                      _ => l10n.statusOff,
                     },
                     colors: colors,
                     onTap: () => context.push('/protection'),
@@ -214,33 +216,36 @@ class SettingsTab extends ConsumerWidget {
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.timer_outlined,
-                    title: strings.invincibleWindowTitle,
+                    title: l10n.invincibleWindowTitle,
                     trailingText: invincible == null || !invincible.enabled
-                        ? 'Off · Tap to lock in'
+                        ? l10n.offTapToLockIn
                         : (invincible.isOpen
-                              ? 'Open (${formatMinuteOfDay(context, invincible.windowStartMinute)})'
-                              : 'Locked · ${formatMinuteOfDay(context, invincible.windowStartMinute)}'),
+                              ? '${l10n.openLabel} (${formatMinuteOfDay(context, invincible.windowStartMinute)})'
+                              : formatMinuteOfDay(
+                                  context,
+                                  invincible.windowStartMinute,
+                                )),
                     colors: colors,
                     onTap: () => context.push('/invincible-window'),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.verified_user_outlined,
-                    title: 'Permissions & Engine',
+                    title: l10n.permissionsTitle,
                     trailingText: perms == null
-                        ? 'Check'
-                        : '${perms.grantedCount}/6 granted',
+                        ? l10n.checkLabel
+                        : l10n.grantedCountLabel(perms.grantedCount),
                     colors: colors,
                     onTap: () => context.push('/permissions'),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.translate_rounded,
-                    title: strings.languageLabel,
+                    title: l10n.languageLabel,
                     trailingText: switch (locale) {
-                      AppLocale.system => 'System',
-                      AppLocale.ta => 'தமிழ்',
-                      AppLocale.en => 'English',
+                      AppLocale.system => l10n.languageSystem,
+                      AppLocale.ta => l10n.languageTamil,
+                      AppLocale.en => l10n.languageEnglish,
                     },
                     colors: colors,
                     onTap: () => _showLanguageDialog(context, ref, locale),
@@ -248,7 +253,7 @@ class SettingsTab extends ConsumerWidget {
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.save_alt_rounded,
-                    title: strings.backupLabel,
+                    title: l10n.backupLabel,
                     trailingText: 'JSON',
                     colors: colors,
                     onTap: () => _showBackupDialog(context, ref),
@@ -256,8 +261,8 @@ class SettingsTab extends ConsumerWidget {
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.battery_saver_rounded,
-                    title: 'OEM Battery & Autostart',
-                    trailingText: 'System',
+                    title: l10n.oemBatteryTitle,
+                    trailingText: l10n.themeSystem,
                     colors: colors,
                     onTap: () =>
                         ref.read(hostApiProvider).openOemBatterySettings(),
@@ -266,7 +271,7 @@ class SettingsTab extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                'Community & Support',
+                l10n.communitySupportTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.md),
@@ -275,9 +280,9 @@ class SettingsTab extends ConsumerWidget {
                 children: [
                   _SettingsRow(
                     icon: Icons.auto_awesome_outlined,
-                    title: "What's New & Changelog",
+                    title: l10n.whatsNewTitle,
                     trailingText: versionInfo == null
-                        ? 'History'
+                        ? l10n.historyLabel
                         : 'v${versionInfo.versionName}',
                     colors: colors,
                     onTap: () => context.push('/changelog'),
@@ -285,7 +290,7 @@ class SettingsTab extends ConsumerWidget {
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.code_rounded,
-                    title: 'Contribute on GitHub',
+                    title: l10n.contributeGithub,
                     trailingText: 'FOSS',
                     colors: colors,
                     onTap: () => ref
@@ -297,8 +302,8 @@ class SettingsTab extends ConsumerWidget {
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.lightbulb_outline_rounded,
-                    title: 'Suggest a Feature',
-                    trailingText: 'Idea',
+                    title: l10n.suggestFeature,
+                    trailingText: 'GitHub',
                     colors: colors,
                     onTap: () => ref
                         .read(hostApiProvider)
@@ -309,7 +314,7 @@ class SettingsTab extends ConsumerWidget {
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.bug_report_outlined,
-                    title: 'Report a Bug / Bug Fix',
+                    title: l10n.reportBug,
                     trailingText: 'GitHub',
                     colors: colors,
                     onTap: () async {
@@ -367,13 +372,13 @@ class SettingsTab extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppStrings(current).languageLabel,
+                context.l10n.languageLabel,
                 style: Theme.of(ctx).textTheme.titleLarge,
               ),
               const SizedBox(height: AppSpacing.md),
               for (final option in [
-                (AppLocale.system, 'System default'),
-                (AppLocale.en, 'English'),
+                (AppLocale.system, context.l10n.languageSystem),
+                (AppLocale.en, context.l10n.languageEnglish),
                 (AppLocale.ta, 'தமிழ் (Tamil)'),
               ])
                 ListTile(

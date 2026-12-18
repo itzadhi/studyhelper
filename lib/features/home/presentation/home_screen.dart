@@ -178,12 +178,13 @@ class _DailyCheckInBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final colors = context.appColors;
     final monitoredApps = ref.watch(monitoredAppsProvider);
     final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
     final antiDoomChip = (antiDoom != null && antiDoom.enabled)
         ? '${antiDoom.usageMinutes}m → ${antiDoom.blockMinutes}m'
-        : '5m limit';
+        : l10n.fiveMinLimit;
     final focus = ref.watch(focusSessionProvider).valueOrNull;
     final focusChip = (focus != null && focus.active)
         ? formatCountdownMmSs(focus.remainingSeconds)
@@ -216,7 +217,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  'Daily check in',
+                  l10n.dailyCheckIn,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 Row(
@@ -227,7 +228,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                       color: colors.bgCanvas.withValues(alpha: 0.18),
                       shape: const CircleBorder(),
                       child: IconButton(
-                        tooltip: 'Settings',
+                        tooltip: l10n.settingsTitle,
                         onPressed: onOpenSettings,
                         icon: Icon(
                           Icons.tune_rounded,
@@ -240,15 +241,15 @@ class _DailyCheckInBody extends ConsumerWidget {
                 ),
               ],
             ),
-            eyebrow: AppStrings.of(ref).greeting,
+            eyebrow: l10n.greeting,
             heading: Text.rich(
               TextSpan(
                 style: Theme.of(context).textTheme.headlineMedium
                     ?.copyWith(fontSize: 30),
                 children: [
-                  TextSpan(text: AppStrings.of(ref).goalPromptLine1),
+                  TextSpan(text: l10n.goalPromptLine1),
                   TextSpan(
-                    text: AppStrings.of(ref).goalPromptLine2,
+                    text: l10n.goalPromptLine2,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ],
@@ -257,9 +258,8 @@ class _DailyCheckInBody extends ConsumerWidget {
             bottomChild: Consumer(
               builder: (context, ref, _) {
                 final goal = ref.watch(dailyGoalProvider);
-                final strings = AppStrings.of(ref);
                 final label = goal.goalText == null
-                    ? strings.chooseGoal
+                    ? l10n.chooseGoal
                     : (goal.completed ? '✓ ${goal.goalText}' : goal.goalText!);
                 return GoalBar(
                   label: label,
@@ -288,7 +288,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: BlockCard(
-                      title: AppStrings.of(ref).setAntiDoom,
+                      title: l10n.setAntiDoom,
                       cardColor: colors.cardPink,
                       accentColor: colors.accentBlush,
                       doodleKind: DoodleKind.flower,
@@ -299,7 +299,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: BlockCard(
-                      title: AppStrings.of(ref).blockAllApps,
+                      title: l10n.blockAllApps,
                       cardColor: colors.cardPeriwinkle,
                       accentColor: colors.accentPeriwinkle,
                       doodleKind: DoodleKind.bunnyMushroom,
@@ -321,15 +321,15 @@ class _DailyCheckInBody extends ConsumerWidget {
                   final isOn = nsfw?.enabled ?? true;
                   final customCount = nsfw?.customPatterns.length ?? 0;
                   return BlockCard(
-                    title: 'NSFW Website Blocker',
+                    title: l10n.nsfwBlockerCard,
                     cardColor: colors.cardSky,
                     accentColor: colors.accentSky,
                     doodleKind: DoodleKind.flower,
                     chipLabel: isOn
                         ? (customCount > 0
-                              ? 'On · $customCount custom'
-                              : 'On · 140+ sites')
-                        : 'Off',
+                              ? '${l10n.statusOn} · $customCount'
+                              : '${l10n.statusOn} · 140+')
+                        : l10n.statusOff,
                     onTap: () => context.push('/nsfw'),
                   );
                 },
@@ -339,14 +339,14 @@ class _DailyCheckInBody extends ConsumerWidget {
                 builder: (context, ref, _) {
                   final vpn = ref.watch(vpnStateProvider).valueOrNull;
                   final chip = vpn == null
-                      ? 'Local VPN'
+                      ? l10n.localVpn
                       : (!vpn.hasConsent
-                            ? 'Setup'
+                            ? l10n.statusSetup
                             : (vpn.isRunning
-                                  ? '${vpn.activeBlockedPackages.length} offline · ${vpn.todayBlockedAttempts}'
-                                  : 'Off'));
+                                  ? '${vpn.activeBlockedPackages.length} · ${vpn.todayBlockedAttempts}'
+                                  : l10n.statusOff));
                   return BlockCard(
-                    title: 'Internet Block',
+                    title: l10n.internetBlockCard,
                     cardColor: colors.cardLavender,
                     accentColor: colors.accentLavender,
                     doodleKind: DoodleKind.cloud,
@@ -471,7 +471,10 @@ class AppMonitoringRow extends StatelessWidget {
 
     return Row(
       children: [
-        Text('App Monitoring', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          context.l10n.appMonitoring,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(width: AppSpacing.md),
         Material(
           color: colors.bgSurface,

@@ -6,6 +6,7 @@ import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/cooldown/presentation/cooldown_screen.dart';
 import 'package:studyhelper/features/home/presentation/home_screen.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
+import 'package:studyhelper/l10n/app_localizations.dart';
 
 class _GoldenFakeApi extends StudyHelperHostApi {
   @override
@@ -394,6 +395,8 @@ Widget _wrapScreen(Widget child, ThemeMode mode) {
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: mode,

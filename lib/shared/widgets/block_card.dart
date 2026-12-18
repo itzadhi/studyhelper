@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:studyhelper/core/l10n/app_strings.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/shared/widgets/circle_arrow_button.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
@@ -140,7 +141,7 @@ class StreakCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Overnight Block',
+                            context.l10n.overnightBlockCard,
                             style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
                                   color: isDark
@@ -170,7 +171,7 @@ class StreakCard extends StatelessWidget {
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
                                 Text(
-                                  'Night Streak',
+                                  context.l10n.nightStreakWord,
                                   style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(color: colors.textPrimary),
                                 ),

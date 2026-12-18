@@ -278,7 +278,7 @@ abstract final class AppTheme {
       highlightColor: colors.accentLavender.withValues(alpha: 0.08),
       dividerColor: colors.borderSubtle,
       appBarTheme: AppBarTheme(
-        backgroundColor: colors.bgCanvas,
+        backgroundColor: isDark ? Colors.transparent : colors.bgCanvas,
         foregroundColor: colors.textPrimary,
         surfaceTintColor: Colors.transparent,
         systemOverlayStyle: isDark

@@ -138,4 +138,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String lockedOutsideWindow(String time) {
     return 'Locked outside Invincible Window. Opens at $time.';
   }
+
+  @override
+  String get nsfwBlockerCard => 'NSFW Website Blocker';
+
+  @override
+  String get statusOn => 'On';
+
+  @override
+  String get statusOff => 'Off';
+
+  @override
+  String get statusSetup => 'Setup';
+
+  @override
+  String get localVpn => 'Local VPN';
+
+  @override
+  String get fiveMinLimit => '5m limit';
+
+  @override
+  String get nightStreakWord => 'Night Streak';
+
+  @override
+  String get yourTimeDetoxed => 'Your Time Detoxed';
+
+  @override
+  String get todayLabel => 'today';
+
+  @override
+  String get internetBlocked7Days => 'Internet Blocked (7 Days)';
+
+  @override
+  String get nsfwBlockerTitle => 'NSFW Website Blocker';
+
+  @override
+  String get internetBlockerVpnTitle => 'Internet Blocker (Local VPN)';
+
+  @override
+  String get contributeGithub => 'Contribute on GitHub';
+
+  @override
+  String get suggestFeature => 'Suggest a Feature';
+
+  @override
+  String get reportBug => 'Report a Bug / Bug Fix';
+
+  @override
+  String get scheduleLabel => 'Schedule';
+
+  @override
+  String get openLabel => 'Open';
+
+  @override
+  String get protectedLabel => 'Protected';
+
+  @override
+  String get coolingOffLabel => 'Cooling off';
+
+  @override
+  String get unlockWindowLabel => 'Unlock window';
+
+  @override
+  String get offTapToLockIn => 'Off · Tap to lock in';
+
+  @override
+  String get historyLabel => 'History';
+
+  @override
+  String get checkLabel => 'Check';
+
+  @override
+  String appsCountLabel(int count) {
+    return '$count apps';
+  }
+
+  @override
+  String groupsCountLabel(int count) {
+    return '$count groups';
+  }
+
+  @override
+  String grantedCountLabel(int count) {
+    return '$count/6 granted';
+  }
 }

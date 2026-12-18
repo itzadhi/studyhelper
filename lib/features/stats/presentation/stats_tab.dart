@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
+import 'package:studyhelper/core/l10n/app_strings.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
@@ -71,7 +72,7 @@ class _StatsTabState extends ConsumerState<StatsTab>
           sliver: SliverList.list(
             children: [
               Text(
-                'Stats',
+                context.l10n.navStats,
                 style: Theme.of(context).textTheme.headlineMedium
                     ?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
               ),
@@ -91,11 +92,11 @@ class _StatsTabState extends ConsumerState<StatsTab>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ChartCard(
-                        title: 'Your Time Detoxed',
+                        title: context.l10n.yourTimeDetoxed,
                         headlineValue: formatDurationSeconds(
                           snapshot.todayTotalSeconds,
                         ),
-                        headlineSuffix: 'today',
+                        headlineSuffix: context.l10n.todayLabel,
                         hourlyMinutes: snapshot.todayHourlyMinutes,
                         onActionTap: () =>
                             ref.read(usageStatsProvider.notifier).refresh(),
@@ -142,7 +143,7 @@ class _StatsTabState extends ConsumerState<StatsTab>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Internet Blocked (7 Days)',
+                                    context.l10n.internetBlocked7Days,
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleMedium,

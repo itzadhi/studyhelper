@@ -346,6 +346,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Locked outside Invincible Window. Opens at {time}.'**
   String lockedOutsideWindow(String time);
+
+  /// No description provided for @nsfwBlockerCard.
+  ///
+  /// In en, this message translates to:
+  /// **'NSFW Website Blocker'**
+  String get nsfwBlockerCard;
+
+  /// No description provided for @statusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get statusOn;
+
+  /// No description provided for @statusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get statusOff;
+
+  /// No description provided for @statusSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup'**
+  String get statusSetup;
+
+  /// No description provided for @localVpn.
+  ///
+  /// In en, this message translates to:
+  /// **'Local VPN'**
+  String get localVpn;
+
+  /// No description provided for @fiveMinLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'5m limit'**
+  String get fiveMinLimit;
+
+  /// No description provided for @nightStreakWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Night Streak'**
+  String get nightStreakWord;
+
+  /// No description provided for @yourTimeDetoxed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Time Detoxed'**
+  String get yourTimeDetoxed;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get todayLabel;
+
+  /// No description provided for @internetBlocked7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet Blocked (7 Days)'**
+  String get internetBlocked7Days;
+
+  /// No description provided for @nsfwBlockerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'NSFW Website Blocker'**
+  String get nsfwBlockerTitle;
+
+  /// No description provided for @internetBlockerVpnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet Blocker (Local VPN)'**
+  String get internetBlockerVpnTitle;
+
+  /// No description provided for @contributeGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribute on GitHub'**
+  String get contributeGithub;
+
+  /// No description provided for @suggestFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a Feature'**
+  String get suggestFeature;
+
+  /// No description provided for @reportBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a Bug / Bug Fix'**
+  String get reportBug;
+
+  /// No description provided for @scheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get scheduleLabel;
+
+  /// No description provided for @openLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openLabel;
+
+  /// No description provided for @protectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected'**
+  String get protectedLabel;
+
+  /// No description provided for @coolingOffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooling off'**
+  String get coolingOffLabel;
+
+  /// No description provided for @unlockWindowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock window'**
+  String get unlockWindowLabel;
+
+  /// No description provided for @offTapToLockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Off · Tap to lock in'**
+  String get offTapToLockIn;
+
+  /// No description provided for @historyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyLabel;
+
+  /// No description provided for @checkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get checkLabel;
+
+  /// No description provided for @appsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} apps'**
+  String appsCountLabel(int count);
+
+  /// No description provided for @groupsCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} groups'**
+  String groupsCountLabel(int count);
+
+  /// No description provided for @grantedCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/6 granted'**
+  String grantedCountLabel(int count);
 }
 
 class _AppLocalizationsDelegate

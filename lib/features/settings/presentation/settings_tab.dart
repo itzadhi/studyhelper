@@ -273,7 +273,7 @@ class SettingsTab extends ConsumerWidget {
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.visibility_off_outlined,
-                    title: 'Invisible Window',
+                    title: 'Hide from Recents & Screenshots',
                     trailingText: invisibleWindow ? 'Hidden' : 'Off',
                     colors: colors,
                     onTap: () =>

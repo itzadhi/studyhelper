@@ -203,9 +203,21 @@ class RestrictionGroupsScreen extends ConsumerWidget {
     var scheduleEnabled = existing?.scheduleEnabled ?? true;
     var startMin = existing?.startMinute ?? 22 * 60;
     var endMin = existing?.endMinute ?? 7 * 60;
+    var dailyLimitMinutes = existing?.dailyLimitMinutes ?? 0;
+    var cutInternet = existing?.cutInternet ?? true;
     final selected = <String>{...?existing?.packages};
-    final selectedDays = <bool>[true, true, true, true, true, true, true];
+    final initialMask = existing?.daysMask ?? 127;
+    final selectedDays = List<bool>.generate(
+      7,
+      (d) => (initialMask & (1 << d)) != 0,
+    );
     var appQuery = '';
+    String? stepError;
+
+    String fmtLocalTime(BuildContext ctx, int m) {
+      final clamped = ((m % 1440) + 1440) % 1440;
+      return TimeOfDay(hour: clamped ~/ 60, minute: clamped % 60).format(ctx);
+    }
 
     await showModalBottomSheet<void>(
       context: context,
@@ -223,7 +235,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
 
           return DraggableScrollableSheet(
             expand: false,
-            initialChildSize: 0.84,
+            initialChildSize: 0.86,
             maxChildSize: 0.95,
             builder: (ctx, scrollCtrl) => Padding(
               padding: EdgeInsets.fromLTRB(
@@ -237,11 +249,12 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        'Step ${step + 1} of 3 · ${const ['Preset & Name', 'Select Apps', 'Schedule'][step]}',
-                        style: Theme.of(ctx).textTheme.titleLarge,
+                      Expanded(
+                        child: Text(
+                          'Step ${step + 1} of 3 · ${const ['Preset & Name', 'Select Apps', 'Rules & Schedule'][step]}',
+                          style: Theme.of(ctx).textTheme.titleLarge,
+                        ),
                       ),
-                      const Spacer(),
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
                         icon: const Icon(Icons.close_rounded),
@@ -253,6 +266,16 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                     value: (step + 1) / 3,
                     borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
+                  if (stepError != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      stepError!,
+                      style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                            color: colors.accentBlush,
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   Expanded(
                     child: step == 0
@@ -261,9 +284,14 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                             children: [
                               TextField(
                                 controller: nameCtrl,
+                                onChanged: (_) {
+                                  if (stepError != null) {
+                                    setSheetState(() => stepError = null);
+                                  }
+                                },
                                 decoration: const InputDecoration(
                                   labelText: 'Group Name',
-                                  hintText: 'e.g. Study Hours or Sleep',
+                                  hintText: 'e.g. Social Media or Study Hours',
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.lg),
@@ -277,15 +305,16 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                 runSpacing: AppSpacing.sm,
                                 children: [
                                   for (final p in const [
-                                    ('Study hours', true, 9 * 60, 17 * 60),
-                                    ('Sleep', true, 22 * 60, 7 * 60),
-                                    ('School', true, 8 * 60, 15 * 60),
-                                    ('Weekend focus', true, 10 * 60, 18 * 60),
-                                    ('Custom', false, 21 * 60, 7 * 60),
+                                    ('Social Media', false, 22 * 60, 7 * 60, 30),
+                                    ('Study hours', true, 9 * 60, 17 * 60, 0),
+                                    ('Sleep', true, 22 * 60, 7 * 60, 0),
+                                    ('Entertainment', false, 20 * 60, 23 * 60, 45),
+                                    ('Custom', false, 21 * 60, 7 * 60, 0),
                                   ])
                                     ActionChip(
                                       label: Text(p.$1),
                                       onPressed: () => setSheetState(() {
+                                        stepError = null;
                                         if (nameCtrl.text.trim().isEmpty ||
                                             p.$1 != 'Custom') {
                                           nameCtrl.text = p.$1;
@@ -293,6 +322,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                         scheduleEnabled = p.$2;
                                         startMin = p.$3;
                                         endMin = p.$4;
+                                        dailyLimitMinutes = p.$5;
                                       }),
                                     ),
                                 ],
@@ -315,11 +345,12 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                 children: [
                                   TextButton(
                                     onPressed: () => setSheetState(() {
+                                      stepError = null;
                                       selected.addAll(
-                                        apps.map((a) => a.packageName),
+                                        filteredApps.map((a) => a.packageName),
                                       );
                                     }),
-                                    child: const Text('Select all'),
+                                    child: const Text('Select visible'),
                                   ),
                                   TextButton(
                                     onPressed: () =>
@@ -342,6 +373,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                     return CheckboxListTile(
                                       value: selected.contains(app.packageName),
                                       onChanged: (v) => setSheetState(() {
+                                        stepError = null;
                                         if (v == true) {
                                           selected.add(app.packageName);
                                         } else {
@@ -363,34 +395,74 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                         : ListView(
                             controller: scrollCtrl,
                             children: [
-                              Wrap(
-                                spacing: 6,
-                                children: [
-                                  for (var d = 0; d < 7; d++)
-                                    FilterChip(
-                                      label: Text(
-                                        const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][d],
-                                      ),
-                                      selected: selectedDays[d],
-                                      onSelected: (v) => setSheetState(
-                                        () => selectedDays[d] = v,
-                                      ),
-                                    ),
-                                ],
+                              SwitchListTile.adaptive(
+                                contentPadding: EdgeInsets.zero,
+                                title: const Text('Combined daily limit'),
+                                subtitle: Text(
+                                  dailyLimitMinutes > 0
+                                      ? '$dailyLimitMinutes min/day across all apps in group'
+                                      : 'Off',
+                                ),
+                                value: dailyLimitMinutes > 0,
+                                onChanged: (v) => setSheetState(() {
+                                  stepError = null;
+                                  dailyLimitMinutes = v ? 30 : 0;
+                                }),
                               ),
-                              const SizedBox(height: AppSpacing.md),
-                              SwitchListTile(
+                              if (dailyLimitMinutes > 0) ...[
+                                Slider(
+                                  min: 5,
+                                  max: 180,
+                                  divisions: 35,
+                                  value: dailyLimitMinutes.toDouble().clamp(5, 180),
+                                  onChanged: (d) => setSheetState(
+                                    () => dailyLimitMinutes = (d / 5).round() * 5,
+                                  ),
+                                ),
+                              ],
+                              SwitchListTile.adaptive(
+                                contentPadding: EdgeInsets.zero,
+                                title: const Text('Cut internet access'),
+                                subtitle: const Text(
+                                  'Block network for group apps via local VPN',
+                                ),
+                                value: cutInternet,
+                                onChanged: (v) => setSheetState(() {
+                                  stepError = null;
+                                  cutInternet = v;
+                                }),
+                              ),
+                              SwitchListTile.adaptive(
                                 contentPadding: EdgeInsets.zero,
                                 title: const Text('Active on daily schedule'),
                                 value: scheduleEnabled,
-                                onChanged: (v) =>
-                                    setSheetState(() => scheduleEnabled = v),
+                                onChanged: (v) => setSheetState(() {
+                                  stepError = null;
+                                  scheduleEnabled = v;
+                                }),
                               ),
                               if (scheduleEnabled) ...[
+                                const SizedBox(height: AppSpacing.xs),
+                                Wrap(
+                                  spacing: 6,
+                                  children: [
+                                    for (var d = 0; d < 7; d++)
+                                      FilterChip(
+                                        label: Text(
+                                          const ['M', 'T', 'W', 'T', 'F', 'S', 'S'][d],
+                                        ),
+                                        selected: selectedDays[d],
+                                        onSelected: (v) => setSheetState(
+                                          () => selectedDays[d] = v,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                const SizedBox(height: AppSpacing.md),
                                 Center(
                                   child: SizedBox(
-                                    width: 168,
-                                    height: 168,
+                                    width: 156,
+                                    height: 156,
                                     child: CustomPaint(
                                       painter: _ScheduleRingPainter(
                                         startMinute: startMin,
@@ -422,7 +494,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                             );
                                           }
                                         },
-                                        child: Text('Start: ${_fmtMin(startMin)}'),
+                                        child: Text('Start: ${fmtLocalTime(ctx, startMin)}'),
                                       ),
                                     ),
                                     const SizedBox(width: AppSpacing.md),
@@ -443,7 +515,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                             );
                                           }
                                         },
-                                        child: Text('End: ${_fmtMin(endMin)}'),
+                                        child: Text('End: ${fmtLocalTime(ctx, endMin)}'),
                                       ),
                                     ),
                                   ],
@@ -452,8 +524,10 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                               ],
                               Text(
                                 scheduleEnabled
-                                    ? 'Preview: Cuts internet ${_fmtMin(startMin)} – ${_fmtMin(endMin)} for ${selected.length} app(s).'
-                                    : 'Preview: Always cuts internet for ${selected.length} app(s).',
+                                    ? 'Preview: Active ${fmtLocalTime(ctx, startMin)} – ${fmtLocalTime(ctx, endMin)} for ${selected.length} app(s).'
+                                    : (dailyLimitMinutes > 0
+                                          ? 'Preview: $dailyLimitMinutes min/day limit for ${selected.length} app(s).'
+                                          : 'Preview: Always blocks ${selected.length} app(s).'),
                                 style: Theme.of(ctx).textTheme.bodyMedium,
                               ),
                             ],
@@ -465,7 +539,10 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                       if (step > 0) ...[
                         Expanded(
                           child: OutlinedButton(
-                            onPressed: () => setSheetState(() => step--),
+                            onPressed: () => setSheetState(() {
+                              stepError = null;
+                              step--;
+                            }),
                             child: const Text('Back'),
                           ),
                         ),
@@ -474,16 +551,50 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                       Expanded(
                         child: FilledButton(
                           onPressed: () async {
-                            if (step < 2) {
-                              setSheetState(() => step++);
+                            if (step == 0) {
+                              if (nameCtrl.text.trim().isEmpty) {
+                                setSheetState(
+                                  () => stepError = 'Please enter a group name.',
+                                );
+                                return;
+                              }
+                              setSheetState(() {
+                                stepError = null;
+                                step = 1;
+                              });
+                              return;
+                            }
+                            if (step == 1) {
+                              if (selected.isEmpty) {
+                                setSheetState(
+                                  () => stepError = 'Select at least one app.',
+                                );
+                                return;
+                              }
+                              setSheetState(() {
+                                stepError = null;
+                                step = 2;
+                              });
                               return;
                             }
                             final name = nameCtrl.text.trim();
-                            if (name.isEmpty || selected.isEmpty) return;
+                            if (name.isEmpty || selected.isEmpty) {
+                              setSheetState(
+                                () => stepError = 'Name and apps are required.',
+                              );
+                              return;
+                            }
+                            var mask = 0;
+                            for (var d = 0; d < 7; d++) {
+                              if (selectedDays[d]) mask |= (1 << d);
+                            }
+                            if (mask == 0) mask = 127;
                             final id =
                                 existing?.id ??
                                 'grp_${DateTime.now().millisecondsSinceEpoch}';
-                            await ref.read(vpnStateProvider.notifier).saveGroup(
+                            final ok = await ref
+                                .read(vpnStateProvider.notifier)
+                                .saveGroup(
                                   VpnGroup(
                                     id: id,
                                     name: name,
@@ -492,9 +603,22 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                     scheduleEnabled: scheduleEnabled,
                                     startMinute: startMin,
                                     endMinute: endMin,
+                                    dailyLimitMinutes: dailyLimitMinutes,
+                                    daysMask: mask,
+                                    cutInternet: cutInternet,
                                   ),
                                 );
-                            if (ctx.mounted) Navigator.pop(ctx);
+                            if (!ctx.mounted) return;
+                            Navigator.pop(ctx);
+                            if (!ok && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Could not save group (locked outside Invincible Window or one-way policy).',
+                                  ),
+                                ),
+                              );
+                            }
                           },
                           child: Text(step < 2 ? 'Next' : 'Save Group'),
                         ),

@@ -34,7 +34,7 @@ object VpnRuleResolver {
         }
 
         for (group in config.groups) {
-            if (!group.enabled) continue
+            if (!group.enabled || !group.cutInternet) continue
             if (!group.scheduleEnabled ||
                 isMinuteInSchedule(minuteOfDay, group.startMinute, group.endMinute)
             ) {

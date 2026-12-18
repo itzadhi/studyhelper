@@ -10,6 +10,9 @@ data class VpnGroupRule(
     val scheduleEnabled: Boolean,
     val startMinute: Int,
     val endMinute: Int,
+    val dailyLimitMinutes: Int = 0,
+    val daysMask: Int = 0b1111111,
+    val cutInternet: Boolean = true,
 )
 
 data class VpnRuleConfig(

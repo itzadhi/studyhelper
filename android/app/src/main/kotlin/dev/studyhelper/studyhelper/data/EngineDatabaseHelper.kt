@@ -6,6 +6,8 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.os.SystemClock
 import dev.studyhelper.studyhelper.protection.InvincibleWindowConfig
+import dev.studyhelper.studyhelper.protection.PerAppRule
+import dev.studyhelper.studyhelper.protection.ReminderStyle
 import dev.studyhelper.studyhelper.vpn.VpnGroupRule
 import dev.studyhelper.studyhelper.vpn.VpnRuleConfig
 import dev.studyhelper.studyhelper.vpn.VpnRulesIntegrity
@@ -39,6 +41,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         createEnhancedTables(db)
         createVpnTables(db)
         createInvincibleWindowTable(db)
+        createUpdate5Tables(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -108,6 +111,60 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         if (oldVersion < 12) {
             createInvincibleWindowTable(db)
         }
+        if (oldVersion < 13) {
+            createUpdate5Tables(db)
+        }
+    }
+
+    private fun createUpdate5Tables(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_PER_APP_RULES (
+                package_name TEXT PRIMARY KEY,
+                daily_timer_minutes INTEGER NOT NULL DEFAULT 0,
+                launch_limit INTEGER NOT NULL DEFAULT 0,
+                active_start_minute INTEGER NOT NULL DEFAULT -1,
+                active_end_minute INTEGER NOT NULL DEFAULT -1,
+                reminder_style INTEGER NOT NULL DEFAULT 0,
+                internet_blocked INTEGER NOT NULL DEFAULT 0,
+                group_id TEXT
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_DAILY_LAUNCH_COUNTS (
+                day_key TEXT NOT NULL,
+                package_name TEXT NOT NULL,
+                launch_count INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (day_key, package_name)
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_SESSION_UNDO (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_key TEXT NOT NULL,
+                label TEXT NOT NULL,
+                undo_type TEXT NOT NULL,
+                payload_json TEXT NOT NULL,
+                created_at_ms INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_PENDING_REMOVALS (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                target_type TEXT NOT NULL,
+                target_id TEXT NOT NULL,
+                label TEXT NOT NULL,
+                matured_trusted_ms INTEGER NOT NULL,
+                created_at_ms INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
     }
 
     private fun createInvincibleWindowTable(db: SQLiteDatabase) {
@@ -701,6 +758,9 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
             gObj.put("scheduleEnabled", g.scheduleEnabled)
             gObj.put("startMinute", g.startMinute)
             gObj.put("endMinute", g.endMinute)
+            gObj.put("dailyLimitMinutes", g.dailyLimitMinutes)
+            gObj.put("daysMask", g.daysMask)
+            gObj.put("cutInternet", g.cutInternet)
             groupsArr.put(gObj)
         }
         obj.put("groups", groupsArr)
@@ -735,6 +795,9 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
                         scheduleEnabled = g.optBoolean("scheduleEnabled", false),
                         startMinute = g.optInt("startMinute", 22 * 60),
                         endMinute = g.optInt("endMinute", 7 * 60),
+                        dailyLimitMinutes = g.optInt("dailyLimitMinutes", 0),
+                        daysMask = g.optInt("daysMask", 0b1111111),
+                        cutInternet = g.optBoolean("cutInternet", true),
                     ),
                 )
             }
@@ -752,7 +815,7 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
 
     companion object {
         private const val DATABASE_NAME = "studyhelper_engine.db"
-        private const val DATABASE_VERSION = 12
+        private const val DATABASE_VERSION = 13
         private const val TABLE_MONITORED_APPS = "monitored_apps"
         private const val TABLE_ENGINE_STATE = "engine_state"
         private const val TABLE_PROTECTION_STATE = "protection_state"
@@ -762,6 +825,203 @@ class EngineDatabaseHelper(context: Context) : SQLiteOpenHelper(
         private const val TABLE_VPN_RULES = "vpn_rules"
         private const val TABLE_VPN_ATTEMPT_STATS = "vpn_attempt_stats"
         private const val TABLE_INVINCIBLE_WINDOW = "invincible_window"
+        private const val TABLE_PER_APP_RULES = "per_app_rules"
+        private const val TABLE_DAILY_LAUNCH_COUNTS = "daily_launch_counts"
+        private const val TABLE_SESSION_UNDO = "session_undo"
+        private const val TABLE_PENDING_REMOVALS = "pending_removals"
+    }
+
+    fun getPerAppRule(packageName: String): PerAppRule {
+        readableDatabase.rawQuery(
+            """
+            SELECT daily_timer_minutes, launch_limit, active_start_minute, active_end_minute,
+                   reminder_style, internet_blocked, group_id
+            FROM $TABLE_PER_APP_RULES WHERE package_name = ?
+            """.trimIndent(),
+            arrayOf(packageName),
+        ).use { c ->
+            if (c.moveToFirst()) {
+                return PerAppRule(
+                    packageName = packageName,
+                    dailyTimerMinutes = c.getInt(0),
+                    launchLimit = c.getInt(1),
+                    activeStartMinute = c.getInt(2),
+                    activeEndMinute = c.getInt(3),
+                    reminderStyle = ReminderStyle.ofRaw(c.getInt(4)),
+                    internetBlocked = c.getInt(5) == 1,
+                    groupId = c.getString(6),
+                )
+            }
+        }
+        return PerAppRule(packageName = packageName)
+    }
+
+    fun getAllPerAppRules(): List<PerAppRule> {
+        val out = ArrayList<PerAppRule>()
+        readableDatabase.rawQuery(
+            """
+            SELECT package_name, daily_timer_minutes, launch_limit, active_start_minute,
+                   active_end_minute, reminder_style, internet_blocked, group_id
+            FROM $TABLE_PER_APP_RULES
+            """.trimIndent(),
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    PerAppRule(
+                        packageName = c.getString(0),
+                        dailyTimerMinutes = c.getInt(1),
+                        launchLimit = c.getInt(2),
+                        activeStartMinute = c.getInt(3),
+                        activeEndMinute = c.getInt(4),
+                        reminderStyle = ReminderStyle.ofRaw(c.getInt(5)),
+                        internetBlocked = c.getInt(6) == 1,
+                        groupId = c.getString(7),
+                    ),
+                )
+            }
+        }
+        return out
+    }
+
+    fun savePerAppRule(rule: PerAppRule) {
+        val values = ContentValues().apply {
+            put("package_name", rule.packageName)
+            put("daily_timer_minutes", rule.dailyTimerMinutes.coerceAtLeast(0))
+            put("launch_limit", rule.launchLimit.coerceAtLeast(0))
+            put("active_start_minute", rule.activeStartMinute)
+            put("active_end_minute", rule.activeEndMinute)
+            put("reminder_style", rule.reminderStyle.raw)
+            put("internet_blocked", if (rule.internetBlocked) 1 else 0)
+            put("group_id", rule.groupId)
+        }
+        writableDatabase.insertWithOnConflict(
+            TABLE_PER_APP_RULES,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE,
+        )
+    }
+
+    fun incrementDailyLaunch(packageName: String): Int {
+        val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
+        writableDatabase.execSQL(
+            """
+            INSERT INTO $TABLE_DAILY_LAUNCH_COUNTS (day_key, package_name, launch_count)
+            VALUES (?, ?, 1)
+            ON CONFLICT(day_key, package_name) DO UPDATE SET launch_count = launch_count + 1
+            """.trimIndent(),
+            arrayOf<Any>(dayKey, packageName),
+        )
+        return getDailyLaunchCount(packageName)
+    }
+
+    fun getDailyLaunchCount(packageName: String): Int {
+        val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
+        readableDatabase.rawQuery(
+            "SELECT launch_count FROM $TABLE_DAILY_LAUNCH_COUNTS WHERE day_key = ? AND package_name = ?",
+            arrayOf(dayKey, packageName),
+        ).use { c ->
+            if (c.moveToFirst()) return c.getInt(0)
+        }
+        return 0
+    }
+
+    data class SessionUndoRecord(
+        val id: Long,
+        val sessionKey: String,
+        val label: String,
+        val undoType: String,
+        val payloadJson: String,
+    )
+
+    fun addSessionUndo(sessionKey: String, label: String, undoType: String, payloadJson: String) {
+        val values = ContentValues().apply {
+            put("session_key", sessionKey)
+            put("label", label)
+            put("undo_type", undoType)
+            put("payload_json", payloadJson)
+            put("created_at_ms", System.currentTimeMillis())
+        }
+        writableDatabase.insert(TABLE_SESSION_UNDO, null, values)
+    }
+
+    fun getSessionUndos(sessionKey: String): List<SessionUndoRecord> {
+        val out = ArrayList<SessionUndoRecord>()
+        readableDatabase.rawQuery(
+            "SELECT id, session_key, label, undo_type, payload_json FROM $TABLE_SESSION_UNDO WHERE session_key = ? ORDER BY id DESC",
+            arrayOf(sessionKey),
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    SessionUndoRecord(
+                        id = c.getLong(0),
+                        sessionKey = c.getString(1),
+                        label = c.getString(2),
+                        undoType = c.getString(3),
+                        payloadJson = c.getString(4),
+                    ),
+                )
+            }
+        }
+        return out
+    }
+
+    fun deleteSessionUndo(id: Long) {
+        writableDatabase.delete(TABLE_SESSION_UNDO, "id = ?", arrayOf(id.toString()))
+    }
+
+    fun clearStaleSessionUndos(activeSessionKey: String) {
+        writableDatabase.delete(TABLE_SESSION_UNDO, "session_key != ?", arrayOf(activeSessionKey))
+    }
+
+    data class PendingRemovalRecord(
+        val id: Long,
+        val targetType: String,
+        val targetId: String,
+        val label: String,
+        val maturedTrustedMs: Long,
+    )
+
+    fun addPendingRemoval(
+        targetType: String,
+        targetId: String,
+        label: String,
+        maturedTrustedMs: Long,
+    ) {
+        val values = ContentValues().apply {
+            put("target_type", targetType)
+            put("target_id", targetId)
+            put("label", label)
+            put("matured_trusted_ms", maturedTrustedMs)
+            put("created_at_ms", System.currentTimeMillis())
+        }
+        writableDatabase.insert(TABLE_PENDING_REMOVALS, null, values)
+    }
+
+    fun getPendingRemovals(): List<PendingRemovalRecord> {
+        val out = ArrayList<PendingRemovalRecord>()
+        readableDatabase.rawQuery(
+            "SELECT id, target_type, target_id, label, matured_trusted_ms FROM $TABLE_PENDING_REMOVALS ORDER BY matured_trusted_ms ASC",
+            null,
+        ).use { c ->
+            while (c.moveToNext()) {
+                out.add(
+                    PendingRemovalRecord(
+                        id = c.getLong(0),
+                        targetType = c.getString(1),
+                        targetId = c.getString(2),
+                        label = c.getString(3),
+                        maturedTrustedMs = c.getLong(4),
+                    ),
+                )
+            }
+        }
+        return out
+    }
+
+    fun deletePendingRemoval(id: Long) {
+        writableDatabase.delete(TABLE_PENDING_REMOVALS, "id = ?", arrayOf(id.toString()))
     }
 
     fun getInvincibleWindowConfig(): InvincibleWindowConfig {

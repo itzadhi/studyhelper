@@ -13,6 +13,8 @@ import 'package:studyhelper/shared/widgets/doodle_background.dart';
 import 'package:studyhelper/shared/widgets/invincible_lock_banner.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/timer_chip.dart';
+import 'package:studyhelper/shared/widgets/usage_ring.dart';
+import 'package:studyhelper/shared/widgets/window_chip.dart';
 
 class RestrictionGroupsScreen extends ConsumerWidget {
   const RestrictionGroupsScreen({super.key, this.embedded = false});
@@ -53,6 +55,8 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                       ),
                     ),
                   const Spacer(),
+                  const WindowChip(),
+                  const SizedBox(width: AppSpacing.sm),
                   FilledButton.icon(
                     onPressed: isEditable
                         ? () => _showGroupWizard(context, ref, apps)
@@ -704,21 +708,31 @@ class _GroupDoodleCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      UsageRing(
+                        progress: group.dailyLimitMinutes > 0 ? 0.35 : 0.0,
+                        size: 38,
+                        strokeWidth: 4,
+                        color: colors.accentLavender,
+                      ),
+                      const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Text(
                           group.name,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),
-                      Switch(value: group.enabled, onChanged: onToggle),
-                      IconButton(
-                        tooltip: 'Delete group',
-                        onPressed: onDelete,
-                        icon: Icon(
-                          isEditable
-                              ? Icons.delete_outline_rounded
-                              : Icons.lock_outline_rounded,
+                      if (group.dailyLimitMinutes > 0) ...[
+                        Text(
+                          '${group.dailyLimitMinutes}m limit',
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
+                        const SizedBox(width: AppSpacing.sm),
+                      ],
+                      Switch(
+                        value: group.enabled,
+                        onChanged: group.enabled ? null : onToggle,
                       ),
                     ],
                   ),

@@ -20,6 +20,7 @@ import 'package:studyhelper/shared/widgets/goal_bar.dart';
 import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/pill_nav.dart';
+import 'package:studyhelper/shared/widgets/window_chip.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -189,18 +190,24 @@ class _DailyCheckInBody extends ConsumerWidget {
                   'Daily check in',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                Material(
-                  color: colors.bgCanvas.withValues(alpha: 0.18),
-                  shape: const CircleBorder(),
-                  child: IconButton(
-                    tooltip: 'Settings',
-                    onPressed: onOpenSettings,
-                    icon: Icon(
-                      Icons.tune_rounded,
-                      color: colors.textPrimary,
-                      size: 20,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    WindowChip(onTap: onOpenSettings),
+                    Material(
+                      color: colors.bgCanvas.withValues(alpha: 0.18),
+                      shape: const CircleBorder(),
+                      child: IconButton(
+                        tooltip: 'Settings',
+                        onPressed: onOpenSettings,
+                        icon: Icon(
+                          Icons.tune_rounded,
+                          color: colors.textPrimary,
+                          size: 20,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),
@@ -478,7 +485,9 @@ class AppMonitoringRow extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final app = monitoredApps[index];
                       return GestureDetector(
-                        onTap: onAddTap,
+                        onTap: () => context.push(
+                          '/app-restrictions/${Uri.encodeComponent(app.packageName)}',
+                        ),
                         child: AppIconBadge(
                           iconBytes: app.iconBytes,
                           size: 40,

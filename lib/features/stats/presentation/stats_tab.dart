@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:fl_chart/fl_chart.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
@@ -505,21 +506,27 @@ class _AppUsageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
+    return Material(
+      color: colors.bgSurface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(
+        side: BorderSide(
           color: app.isMonitored
               ? colors.accentLavender.withValues(alpha: 0.55)
               : colors.borderSubtle,
         ),
       ),
-      child: Row(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(
+          '/app-restrictions/${Uri.encodeComponent(app.packageName)}',
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          child: Row(
         children: [
           AppIconBadge(iconBytes: app.iconBytes, size: 38, label: app.appName),
           const SizedBox(width: AppSpacing.md),
@@ -555,6 +562,8 @@ class _AppUsageTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }

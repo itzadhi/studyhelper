@@ -13,3 +13,4 @@
 | 9 | **Quality & CI** | Done | Kotlin + Flutter unit/widget/golden tests, `dart format`/`flutter analyze`, CI `no-INTERNET` check. |
 | 10 | **Open-Source Readiness** | Done | `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `THIRD_PARTY.md`, `NOTICE`, `CHANGELOG.md`, and F-Droid `fastlane/metadata/android/en-US/`. |
 | 11 | **Per-App Internet Blocker (Blackhole VPN)** | Done | `BlackholeVpnService.kt`, `VpnRuleResolver.kt`, `PacketResponder.kt`, `VpnRulesIntegrity.kt`, `InternetBlockerScreen`, `docs/VPN_BLOCKER.md`, `docs/PRIVACY.md`. |
+| 12 | **One-Way Policy, Invincible Window & Per-App Restrictions** | Done | `StrictnessPolicy.kt`, `InvincibleWindowStateMachine.kt`, `AppRestrictionsScreen`, `RestrictionGroupsScreen`, `WindowChip`, `docs/STRICTNESS.md`, `docs/ONE_WAY_TEST.md`. |

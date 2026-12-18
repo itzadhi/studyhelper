@@ -13,6 +13,7 @@ import 'package:studyhelper/features/onboarding/application/onboarding_controlle
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
 import 'package:studyhelper/features/settings/application/backup_service.dart';
+import 'package:studyhelper/shared/widgets/window_chip.dart';
 
 final nsfwBlockProvider = AsyncNotifierProvider<NsfwBlockController, bool>(
   NsfwBlockController.new,
@@ -74,10 +75,19 @@ class SettingsTab extends ConsumerWidget {
           ),
           sliver: SliverList.list(
             children: [
-              Text(
-                strings.settingsTitle,
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      strings.settingsTitle,
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  WindowChip(
+                    onTap: () => _showInvincibleDialog(context, ref, invincible),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(

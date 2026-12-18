@@ -118,6 +118,18 @@ enum class ProtectionLevel(val raw: Int) {
   }
 }
 
+enum class AppReminderStyle(val raw: Int) {
+  TOAST(0),
+  NOTIFICATION(1),
+  OFF(2);
+
+  companion object {
+    fun ofRaw(raw: Int): AppReminderStyle? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class PermissionStatus (
   val usageAccess: Boolean,
@@ -532,7 +544,10 @@ data class VpnGroup (
   val enabled: Boolean,
   val scheduleEnabled: Boolean,
   val startMinute: Long,
-  val endMinute: Long
+  val endMinute: Long,
+  val dailyLimitMinutes: Long,
+  val daysMask: Long,
+  val cutInternet: Boolean
 )
  {
   companion object {
@@ -544,7 +559,10 @@ data class VpnGroup (
       val scheduleEnabled = pigeonVar_list[4] as Boolean
       val startMinute = pigeonVar_list[5] as Long
       val endMinute = pigeonVar_list[6] as Long
-      return VpnGroup(id, name, packages, enabled, scheduleEnabled, startMinute, endMinute)
+      val dailyLimitMinutes = pigeonVar_list[7] as Long
+      val daysMask = pigeonVar_list[8] as Long
+      val cutInternet = pigeonVar_list[9] as Boolean
+      return VpnGroup(id, name, packages, enabled, scheduleEnabled, startMinute, endMinute, dailyLimitMinutes, daysMask, cutInternet)
     }
   }
   fun toList(): List<Any?> {
@@ -556,10 +574,145 @@ data class VpnGroup (
       scheduleEnabled,
       startMinute,
       endMinute,
+      dailyLimitMinutes,
+      daysMask,
+      cutInternet,
     )
   }
   override fun equals(other: Any?): Boolean {
     if (other !is VpnGroup) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class PerAppRestrictionState (
+  val packageName: String,
+  val appName: String,
+  val dailyTimerMinutes: Long,
+  val todayUsedSeconds: Long,
+  val launchLimit: Long,
+  val todayLaunchCount: Long,
+  val activeStartMinute: Long,
+  val activeEndMinute: Long,
+  val reminderStyle: AppReminderStyle,
+  val internetBlocked: Boolean,
+  val groupId: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PerAppRestrictionState {
+      val packageName = pigeonVar_list[0] as String
+      val appName = pigeonVar_list[1] as String
+      val dailyTimerMinutes = pigeonVar_list[2] as Long
+      val todayUsedSeconds = pigeonVar_list[3] as Long
+      val launchLimit = pigeonVar_list[4] as Long
+      val todayLaunchCount = pigeonVar_list[5] as Long
+      val activeStartMinute = pigeonVar_list[6] as Long
+      val activeEndMinute = pigeonVar_list[7] as Long
+      val reminderStyle = pigeonVar_list[8] as AppReminderStyle
+      val internetBlocked = pigeonVar_list[9] as Boolean
+      val groupId = pigeonVar_list[10] as String?
+      return PerAppRestrictionState(packageName, appName, dailyTimerMinutes, todayUsedSeconds, launchLimit, todayLaunchCount, activeStartMinute, activeEndMinute, reminderStyle, internetBlocked, groupId)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      packageName,
+      appName,
+      dailyTimerMinutes,
+      todayUsedSeconds,
+      launchLimit,
+      todayLaunchCount,
+      activeStartMinute,
+      activeEndMinute,
+      reminderStyle,
+      internetBlocked,
+      groupId,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is PerAppRestrictionState) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class SessionUndoItem (
+  val id: Long,
+  val label: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): SessionUndoItem {
+      val id = pigeonVar_list[0] as Long
+      val label = pigeonVar_list[1] as String
+      return SessionUndoItem(id, label)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      label,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is SessionUndoItem) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return StudyHelperApiPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class PendingRemovalItem (
+  val id: Long,
+  val targetType: String,
+  val targetId: String,
+  val label: String,
+  val remainingSeconds: Long,
+  val matured: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PendingRemovalItem {
+      val id = pigeonVar_list[0] as Long
+      val targetType = pigeonVar_list[1] as String
+      val targetId = pigeonVar_list[2] as String
+      val label = pigeonVar_list[3] as String
+      val remainingSeconds = pigeonVar_list[4] as Long
+      val matured = pigeonVar_list[5] as Boolean
+      return PendingRemovalItem(id, targetType, targetId, label, remainingSeconds, matured)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      targetType,
+      targetId,
+      label,
+      remainingSeconds,
+      matured,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is PendingRemovalItem) {
       return false
     }
     if (this === other) {
@@ -873,86 +1026,106 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         }
       }
       132.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
-          PermissionStatus.fromList(it)
+        return (readValue(buffer) as Long?)?.let {
+          AppReminderStyle.ofRaw(it.toInt())
         }
       }
       133.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AppInfo.fromList(it)
+          PermissionStatus.fromList(it)
         }
       }
       134.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AppUsageSummary.fromList(it)
+          AppInfo.fromList(it)
         }
       }
       135.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          DailyUsagePoint.fromList(it)
+          AppUsageSummary.fromList(it)
         }
       }
       136.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          UsageSession.fromList(it)
+          DailyUsagePoint.fromList(it)
         }
       }
       137.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          UsageStatsSnapshot.fromList(it)
+          UsageSession.fromList(it)
         }
       }
       138.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AntiDoomConfig.fromList(it)
+          UsageStatsSnapshot.fromList(it)
         }
       }
       139.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          FocusSessionState.fromList(it)
+          AntiDoomConfig.fromList(it)
         }
       }
       140.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          OvernightConfig.fromList(it)
+          FocusSessionState.fromList(it)
         }
       }
       141.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ProtectionState.fromList(it)
+          OvernightConfig.fromList(it)
         }
       }
       142.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnGroup.fromList(it)
+          ProtectionState.fromList(it)
         }
       }
       143.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnSharedUidWarning.fromList(it)
+          VpnGroup.fromList(it)
         }
       }
       144.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnState.fromList(it)
+          PerAppRestrictionState.fromList(it)
         }
       }
       145.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnAttemptStat.fromList(it)
+          SessionUndoItem.fromList(it)
         }
       }
       146.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnHardeningStatus.fromList(it)
+          PendingRemovalItem.fromList(it)
         }
       }
       147.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnDiagnostics.fromList(it)
+          VpnSharedUidWarning.fromList(it)
         }
       }
       148.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnState.fromList(it)
+        }
+      }
+      149.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnAttemptStat.fromList(it)
+        }
+      }
+      150.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnHardeningStatus.fromList(it)
+        }
+      }
+      151.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnDiagnostics.fromList(it)
+        }
+      }
+      152.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           InvincibleWindowState.fromList(it)
         }
@@ -974,72 +1147,88 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(131)
         writeValue(stream, value.raw)
       }
-      is PermissionStatus -> {
+      is AppReminderStyle -> {
         stream.write(132)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw)
       }
-      is AppInfo -> {
+      is PermissionStatus -> {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is AppUsageSummary -> {
+      is AppInfo -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is DailyUsagePoint -> {
+      is AppUsageSummary -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is UsageSession -> {
+      is DailyUsagePoint -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is UsageStatsSnapshot -> {
+      is UsageSession -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is AntiDoomConfig -> {
+      is UsageStatsSnapshot -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is FocusSessionState -> {
+      is AntiDoomConfig -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is OvernightConfig -> {
+      is FocusSessionState -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is ProtectionState -> {
+      is OvernightConfig -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is VpnGroup -> {
+      is ProtectionState -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is VpnSharedUidWarning -> {
+      is VpnGroup -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is VpnState -> {
+      is PerAppRestrictionState -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is VpnAttemptStat -> {
+      is SessionUndoItem -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is VpnHardeningStatus -> {
+      is PendingRemovalItem -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is VpnDiagnostics -> {
+      is VpnSharedUidWarning -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is InvincibleWindowState -> {
+      is VpnState -> {
         stream.write(148)
+        writeValue(stream, value.toList())
+      }
+      is VpnAttemptStat -> {
+        stream.write(149)
+        writeValue(stream, value.toList())
+      }
+      is VpnHardeningStatus -> {
+        stream.write(150)
+        writeValue(stream, value.toList())
+      }
+      is VpnDiagnostics -> {
+        stream.write(151)
+        writeValue(stream, value.toList())
+      }
+      is InvincibleWindowState -> {
+        stream.write(152)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1101,6 +1290,16 @@ interface StudyHelperHostApi {
   fun scheduleInvincibleWindowTime(newStartMinute: Long): Boolean
   fun confirmInvincibleTimezone(newTimezoneId: String): Boolean
   fun setInvincibleWindowNotify(notify: Boolean): Boolean
+  fun getPerAppRestriction(packageName: String): PerAppRestrictionState
+  fun savePerAppRestriction(rule: PerAppRestrictionState): Boolean
+  fun launchApp(packageName: String)
+  fun openAppSystemSettings(packageName: String)
+  fun getSessionUndos(): List<SessionUndoItem>
+  fun undoSessionChange(undoId: Long): Boolean
+  fun getPendingRemovals(): List<PendingRemovalItem>
+  fun requestRuleRemoval(targetType: String, targetId: String, label: String, pin: String): Boolean
+  fun cancelRemovalRequest(removalId: Long)
+  fun executeMaturedRemovals(): Long
 
   companion object {
     /** The codec used by StudyHelperHostApi. */
@@ -1959,6 +2158,176 @@ interface StudyHelperHostApi {
             val notifyArg = args[0] as Boolean
             val wrapped: List<Any?> = try {
               listOf(api.setInvincibleWindowNotify(notifyArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPerAppRestriction$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packageNameArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.getPerAppRestriction(packageNameArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.savePerAppRestriction$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val ruleArg = args[0] as PerAppRestrictionState
+            val wrapped: List<Any?> = try {
+              listOf(api.savePerAppRestriction(ruleArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.launchApp$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packageNameArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.launchApp(packageNameArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openAppSystemSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packageNameArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.openAppSystemSettings(packageNameArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getSessionUndos$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getSessionUndos())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.undoSessionChange$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val undoIdArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              listOf(api.undoSessionChange(undoIdArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPendingRemovals$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getPendingRemovals())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestRuleRemoval$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val targetTypeArg = args[0] as String
+            val targetIdArg = args[1] as String
+            val labelArg = args[2] as String
+            val pinArg = args[3] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.requestRuleRemoval(targetTypeArg, targetIdArg, labelArg, pinArg))
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.cancelRemovalRequest$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val removalIdArg = args[0] as Long
+            val wrapped: List<Any?> = try {
+              api.cancelRemovalRequest(removalIdArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.executeMaturedRemovals$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.executeMaturedRemovals())
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)
             }

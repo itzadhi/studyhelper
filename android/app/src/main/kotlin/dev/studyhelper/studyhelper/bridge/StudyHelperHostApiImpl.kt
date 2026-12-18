@@ -29,9 +29,18 @@ import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
 import dev.studyhelper.studyhelper.protection.InvincibleWindowConfig
 import dev.studyhelper.studyhelper.protection.InvincibleWindowStateMachine
 import dev.studyhelper.studyhelper.protection.InvincibleWindowStatus
+import dev.studyhelper.studyhelper.protection.PerAppRule
 import dev.studyhelper.studyhelper.protection.ProtectionRecord
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
+import dev.studyhelper.studyhelper.protection.ProtectionStateMachine
 import dev.studyhelper.studyhelper.protection.ProtectionStatus
+import dev.studyhelper.studyhelper.protection.ReminderStyle
+import dev.studyhelper.studyhelper.protection.StrictnessDelta
+import dev.studyhelper.studyhelper.protection.StrictnessPolicy
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 import dev.studyhelper.studyhelper.service.EngineForegroundService
 import dev.studyhelper.studyhelper.service.StudyHelperAccessibilityService
 import dev.studyhelper.studyhelper.usage.UsageTracker
@@ -330,6 +339,9 @@ class StudyHelperHostApiImpl(
                     scheduleEnabled = g.scheduleEnabled,
                     startMinute = g.startMinute.toLong(),
                     endMinute = g.endMinute.toLong(),
+                    dailyLimitMinutes = g.dailyLimitMinutes.toLong(),
+                    daysMask = g.daysMask.toLong(),
+                    cutInternet = g.cutInternet,
                 )
             },
             blockOnUsageLimit = config.blockOnUsageLimit,
@@ -359,6 +371,9 @@ class StudyHelperHostApiImpl(
             scheduleEnabled = group.scheduleEnabled,
             startMinute = group.startMinute.toInt(),
             endMinute = group.endMinute.toInt(),
+            dailyLimitMinutes = group.dailyLimitMinutes.toInt(),
+            daysMask = group.daysMask.toInt(),
+            cutInternet = group.cutInternet,
         )
         val nextGroups = old.groups.filterNot { it.id == mapped.id } + mapped
         return applyVpnConfigChange(old, old.copy(groups = nextGroups))
@@ -553,6 +568,229 @@ class StudyHelperHostApiImpl(
         return true
     }
 
+    override fun getPerAppRestriction(packageName: String): PerAppRestrictionState {
+        val rule = dbHelper.getPerAppRule(packageName)
+        val vpnBlocked = dbHelper.getVpnRuleConfig().blockedPackages.contains(packageName)
+        val appName = runCatching {
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                activity.packageManager.getApplicationInfo(
+                    packageName,
+                    PackageManager.ApplicationInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                activity.packageManager.getApplicationInfo(packageName, 0)
+            }
+            activity.packageManager.getApplicationLabel(info).toString().trim()
+                .takeUnless { it.isEmpty() } ?: packageName
+        }.getOrDefault(packageName)
+        val todayUsageSec = if (hasUsageStatsPermission()) {
+            usageTracker.collectSnapshot(true, setOf(packageName))
+                .appUsages.firstOrNull { it.packageName == packageName }?.totalSeconds ?: 0L
+        } else {
+            0L
+        }
+        return PerAppRestrictionState(
+            packageName = packageName,
+            appName = appName,
+            dailyTimerMinutes = rule.dailyTimerMinutes.toLong(),
+            todayUsedSeconds = todayUsageSec,
+            launchLimit = rule.launchLimit.toLong(),
+            todayLaunchCount = dbHelper.getDailyLaunchCount(packageName).toLong(),
+            activeStartMinute = rule.activeStartMinute.toLong(),
+            activeEndMinute = rule.activeEndMinute.toLong(),
+            reminderStyle = when (rule.reminderStyle) {
+                ReminderStyle.TOAST -> AppReminderStyle.TOAST
+                ReminderStyle.NOTIFICATION -> AppReminderStyle.NOTIFICATION
+                ReminderStyle.OFF -> AppReminderStyle.OFF
+            },
+            internetBlocked = rule.internetBlocked || vpnBlocked,
+            groupId = rule.groupId,
+        )
+    }
+
+    override fun savePerAppRestriction(rule: PerAppRestrictionState): Boolean {
+        val st = evaluateInvincibleWindow()
+        val old = dbHelper.getPerAppRule(rule.packageName)
+        val mapped = PerAppRule(
+            packageName = rule.packageName,
+            dailyTimerMinutes = rule.dailyTimerMinutes.toInt(),
+            launchLimit = rule.launchLimit.toInt(),
+            activeStartMinute = rule.activeStartMinute.toInt(),
+            activeEndMinute = rule.activeEndMinute.toInt(),
+            reminderStyle = when (rule.reminderStyle) {
+                AppReminderStyle.TOAST -> ReminderStyle.TOAST
+                AppReminderStyle.NOTIFICATION -> ReminderStyle.NOTIFICATION
+                AppReminderStyle.OFF -> ReminderStyle.OFF
+            },
+            internetBlocked = rule.internetBlocked,
+            groupId = rule.groupId,
+        )
+        val delta = StrictnessPolicy.classifyPerAppRule(old, mapped)
+        val isPreferenceOnly = delta == StrictnessDelta.SAME && old.reminderStyle != mapped.reminderStyle
+        if (!isPreferenceOnly) {
+            if (st.config.enabled && !st.isOpen) return false
+            if (st.config.enabled && delta == StrictnessDelta.LOOSEN) {
+                Log.w(TAG, "One-way policy rejected loosening per-app rule for ${rule.packageName}")
+                return false
+            }
+            if (st.config.enabled && delta == StrictnessDelta.TIGHTEN) {
+                val snapJson = JSONObject().apply {
+                    put("pkg", old.packageName)
+                    put("timer", old.dailyTimerMinutes)
+                    put("launch", old.launchLimit)
+                    put("aStart", old.activeStartMinute)
+                    put("aEnd", old.activeEndMinute)
+                    put("inet", old.internetBlocked)
+                    put("group", old.groupId ?: "")
+                }.toString()
+                dbHelper.addSessionUndo(
+                    sessionKey = currentSessionKey(st),
+                    label = "Updated ${rule.appName} restriction",
+                    undoType = "per_app",
+                    payloadJson = snapJson,
+                )
+            }
+        }
+        dbHelper.savePerAppRule(mapped)
+        // Sync per-app internet block into VPN config as well.
+        val oldVpn = dbHelper.getVpnRuleConfig()
+        val nextBlocked = LinkedHashSet(oldVpn.blockedPackages)
+        if (mapped.internetBlocked) {
+            nextBlocked.add(mapped.packageName)
+        }
+        if (nextBlocked != oldVpn.blockedPackages) {
+            dbHelper.saveVpnRuleConfig(oldVpn.copy(blockedPackages = nextBlocked))
+            BlackholeVpnService.sync(activity)
+        }
+        EngineForegroundService.sync(activity)
+        return true
+    }
+
+    override fun launchApp(packageName: String) {
+        val intent = activity.packageManager.getLaunchIntentForPackage(packageName) ?: return
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivitySafely(intent)
+    }
+
+    override fun openAppSystemSettings(packageName: String) {
+        val (rec, _) = protectionRepo.loadAndCheckpoint()
+        if (packageName == activity.packageName && rec.guardsActive()) {
+            Log.w(TAG, "Refused to open StudyHelper system App Info while protected")
+            return
+        }
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", packageName, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        startActivitySafely(intent)
+    }
+
+    override fun getSessionUndos(): List<SessionUndoItem> {
+        val st = evaluateInvincibleWindow()
+        if (!st.config.enabled || !st.isOpen) return emptyList()
+        val key = currentSessionKey(st)
+        dbHelper.clearStaleSessionUndos(key)
+        return dbHelper.getSessionUndos(key).map { SessionUndoItem(id = it.id, label = it.label) }
+    }
+
+    override fun undoSessionChange(undoId: Long): Boolean {
+        val st = evaluateInvincibleWindow()
+        if (!st.config.enabled || !st.isOpen) return false
+        val key = currentSessionKey(st)
+        val item = dbHelper.getSessionUndos(key).firstOrNull { it.id == undoId } ?: return false
+        if (item.undoType == "per_app") {
+            val o = JSONObject(item.payloadJson)
+            dbHelper.savePerAppRule(
+                PerAppRule(
+                    packageName = o.getString("pkg"),
+                    dailyTimerMinutes = o.getInt("timer"),
+                    launchLimit = o.getInt("launch"),
+                    activeStartMinute = o.getInt("aStart"),
+                    activeEndMinute = o.getInt("aEnd"),
+                    reminderStyle = dbHelper.getPerAppRule(o.getString("pkg")).reminderStyle,
+                    internetBlocked = o.getBoolean("inet"),
+                    groupId = o.optString("group").takeIf { it.isNotBlank() },
+                ),
+            )
+            BlackholeVpnService.sync(activity)
+        }
+        dbHelper.deleteSessionUndo(undoId)
+        return true
+    }
+
+    override fun getPendingRemovals(): List<PendingRemovalItem> {
+        val (_, snap) = protectionRepo.loadAndCheckpoint()
+        return dbHelper.getPendingRemovals().map { r ->
+            val remMs = (r.maturedTrustedMs - snap.trustedElapsedMs).coerceAtLeast(0L)
+            PendingRemovalItem(
+                id = r.id,
+                targetType = r.targetType,
+                targetId = r.targetId,
+                label = r.label,
+                remainingSeconds = remMs / 1000L,
+                matured = remMs == 0L,
+            )
+        }
+    }
+
+    override fun requestRuleRemoval(
+        targetType: String,
+        targetId: String,
+        label: String,
+        pin: String,
+    ): Boolean {
+        if (!StrictnessPolicy.ALLOW_DELAYED_REMOVAL) return false
+        val st = evaluateInvincibleWindow()
+        if (st.config.enabled && !st.isOpen) return false
+        if (protectionRepo.pinManager.hasPin() && !protectionRepo.verifyPin(pin.trim())) {
+            return false
+        }
+        val (_, snap) = protectionRepo.loadAndCheckpoint()
+        dbHelper.addPendingRemoval(
+            targetType = targetType,
+            targetId = targetId,
+            label = label,
+            maturedTrustedMs = snap.trustedElapsedMs + ProtectionStateMachine.THIRTY_DAYS_MS,
+        )
+        return true
+    }
+
+    override fun cancelRemovalRequest(removalId: Long) {
+        dbHelper.deletePendingRemoval(removalId)
+    }
+
+    override fun executeMaturedRemovals(): Long {
+        val st = evaluateInvincibleWindow()
+        if (st.config.enabled && !st.isOpen) return 0L
+        val (_, snap) = protectionRepo.loadAndCheckpoint()
+        val matured = dbHelper.getPendingRemovals().filter { it.maturedTrustedMs <= snap.trustedElapsedMs }
+        var executed = 0L
+        for (req in matured) {
+            when (req.targetType) {
+                "group" -> {
+                    val cfg = dbHelper.getVpnRuleConfig()
+                    dbHelper.saveVpnRuleConfig(cfg.copy(groups = cfg.groups.filterNot { it.id == req.targetId }))
+                }
+                "per_app" -> {
+                    dbHelper.savePerAppRule(PerAppRule(packageName = req.targetId))
+                }
+            }
+            dbHelper.deletePendingRemoval(req.id)
+            executed++
+        }
+        if (executed > 0L) {
+            BlackholeVpnService.sync(activity)
+            EngineForegroundService.sync(activity)
+        }
+        return executed
+    }
+
+    private fun currentSessionKey(st: InvincibleWindowStatus): String {
+        val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
+        return "${day}_${st.config.windowStartMinute}"
+    }
+
     private fun evaluateInvincibleWindow(): InvincibleWindowStatus {
         val (_, snap) = protectionRepo.loadAndCheckpoint()
         val cfg = dbHelper.getInvincibleWindowConfig()
@@ -583,6 +821,12 @@ class StudyHelperHostApiImpl(
         val st = evaluateInvincibleWindow()
         if (st.config.enabled && !st.isOpen) {
             Log.w(TAG, "Blocked VPN rule change outside Invincible Window")
+            return false
+        }
+        if (st.config.enabled &&
+            StrictnessPolicy.classifyVpnConfig(oldConfig, newConfig) == StrictnessDelta.LOOSEN
+        ) {
+            Log.w(TAG, "One-way policy rejected loosening VPN rule")
             return false
         }
         val now = SystemClock.elapsedRealtime()

@@ -4,6 +4,12 @@ All notable changes to StudyHelper will be documented in this file.
 
 ## [Unreleased]
 
+### Update 5 — One-Way Restrictions Policy + Per-App Restrictions & Redesigned Groups
+- Added `StrictnessPolicy.kt` (one-way ratchet: `TIGHTEN`/`SAME`/`LOOSEN` classification, `ALLOW_DELAYED_REMOVAL = true`), `SessionUndo`, and 30-day `PendingRemoval` in `EngineDatabaseHelper` (v13) + `StudyHelperHostApiImpl.kt`.
+- Enforced per-app daily timers, launch limits, allowed active periods, and combined group daily limits in `StudyHelperAccessibilityService.kt`.
+- Built `WindowChip`, `UsageRing`, `SettingsGroupCard`, `RestrictionRow`, `LockedBadge`, and `AppRestrictionsScreen` (`/app-restrictions/:pkg`) reachable from Home, Stats, and Groups.
+- Removed delete buttons from `RestrictionGroupsScreen` and added `UsageRing` + strict one-way toggles, `docs/STRICTNESS.md`, and `docs/ONE_WAY_TEST.md`.
+
 ### Per-App Internet Blocker (Blackhole VPN)
 - Added `BlackholeVpnService.kt` (`android.net.VpnService`, `exported="false"`, zero `INTERNET` permission) routing ONLY blocked apps via `addAllowedApplication(pkg)` into an IPv4 + IPv6 blackhole with dummy DNS and fast-fail TCP `RST+ACK` / ICMP Port Unreachable responses (`PacketResponder.kt`).
 - Added `VpnRuleResolver.kt`, `VpnChangePolicy` (tighten anytime; loosen only in PIN-unlocked Edit Window), Keystore HMAC integrity (`VpnRulesIntegrity.kt`), `sharedUserId` detection, `NetworkCallback` + `onRevoke()` tamper alerts, and VPN Settings Guard matchers.

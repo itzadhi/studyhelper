@@ -21,7 +21,10 @@ import dev.studyhelper.studyhelper.protection.SettingsGuard
 import dev.studyhelper.studyhelper.ui.BlockActivity
 import dev.studyhelper.studyhelper.ui.BlockOverlayManager
 import dev.studyhelper.studyhelper.ui.ReelsDynamicIslandManager
+import dev.studyhelper.studyhelper.usage.UsageTracker
 import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
+import dev.studyhelper.studyhelper.vpn.VpnRuleResolver
+import java.util.Calendar
 
 /**
  * Foreground-package detector & blocking enforcement engine.
@@ -42,6 +45,7 @@ class StudyHelperAccessibilityService : AccessibilityService() {
     private val imePackages = HashSet<String>()
 
     private var currentForegroundPkg: String? = null
+    private var lastLaunchedPkg: String? = null
     private var consecutiveStartElapsedMs: Long = 0L
     private var lastGuardTriggerElapsedMs: Long = 0L
     private var lastShortCheckElapsedMs: Long = 0L
@@ -199,6 +203,93 @@ class StudyHelperAccessibilityService : AccessibilityService() {
                     isFocusSession = true,
                 )
                 return
+            }
+        }
+
+        // 2b. Per-App & Restriction Group Rules (launch limit, active period, daily timer, group schedule/limit).
+        if (!whitelistManager.isAlwaysAllowed(pkg)) {
+            val isNewLaunch = pkg != lastLaunchedPkg
+            lastLaunchedPkg = pkg
+            val perApp = dbHelper.getPerAppRule(pkg)
+            val launchCount = if (isNewLaunch) {
+                dbHelper.incrementDailyLaunch(pkg)
+            } else {
+                dbHelper.getDailyLaunchCount(pkg)
+            }
+            if (perApp.launchLimit > 0 && launchCount > perApp.launchLimit) {
+                triggerBlock(
+                    pkg = pkg,
+                    badgeLabel = "LAUNCH LIMIT REACHED",
+                    subtitle = "${resolveAppName(pkg)} reached ${perApp.launchLimit} opens today.",
+                    isFocusSession = true,
+                    persistUntilDismiss = true,
+                )
+                return
+            }
+            val cal = Calendar.getInstance()
+            val minuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+            if (perApp.hasActivePeriod() &&
+                !VpnRuleResolver.isMinuteInSchedule(
+                    minuteOfDay,
+                    perApp.activeStartMinute,
+                    perApp.activeEndMinute,
+                )
+            ) {
+                triggerBlock(
+                    pkg = pkg,
+                    badgeLabel = "OUTSIDE ACTIVE PERIOD",
+                    subtitle = "${resolveAppName(pkg)} is paused outside its allowed hours.",
+                    isFocusSession = true,
+                    persistUntilDismiss = true,
+                )
+                return
+            }
+
+            val vpnCfg = dbHelper.getVpnRuleConfig()
+            val matchingGroups = vpnCfg.groups.filter { it.enabled && it.packages.contains(pkg) }
+            val scheduledGroup = matchingGroups.firstOrNull {
+                it.scheduleEnabled && VpnRuleResolver.isMinuteInSchedule(minuteOfDay, it.startMinute, it.endMinute)
+            }
+            if (scheduledGroup != null) {
+                triggerBlock(
+                    pkg = pkg,
+                    badgeLabel = "GROUP SCHEDULE",
+                    subtitle = "${resolveAppName(pkg)} is paused by ${scheduledGroup.name}.",
+                    isFocusSession = true,
+                    persistUntilDismiss = true,
+                )
+                return
+            }
+            val needsUsageCheck = perApp.dailyTimerMinutes > 0 || matchingGroups.any { it.dailyLimitMinutes > 0 }
+            if (needsUsageCheck) {
+                val trackedPkgs = (setOf(pkg) + matchingGroups.flatMap { it.packages }).toSet()
+                val snap = UsageTracker(this).collectSnapshot(true, trackedPkgs)
+                val byPkgSec = snap.appUsages.associate { it.packageName to it.totalSeconds }
+                val appSec = byPkgSec[pkg] ?: 0L
+                if (perApp.dailyTimerMinutes > 0 && appSec >= perApp.dailyTimerMinutes * 60L) {
+                    triggerBlock(
+                        pkg = pkg,
+                        badgeLabel = "DAILY TIMER REACHED",
+                        subtitle = "${resolveAppName(pkg)} reached its ${perApp.dailyTimerMinutes}m daily limit.",
+                        isFocusSession = true,
+                        persistUntilDismiss = true,
+                    )
+                    return
+                }
+                for (g in matchingGroups) {
+                    if (g.dailyLimitMinutes <= 0) continue
+                    val groupSec = g.packages.sumOf { p -> byPkgSec[p] ?: 0L }
+                    if (groupSec >= g.dailyLimitMinutes * 60L) {
+                        triggerBlock(
+                            pkg = pkg,
+                            badgeLabel = "GROUP LIMIT REACHED",
+                            subtitle = "${g.name} reached its ${g.dailyLimitMinutes}m combined daily limit.",
+                            isFocusSession = true,
+                            persistUntilDismiss = true,
+                        )
+                        return
+                    }
+                }
             }
         }
 

@@ -324,6 +324,54 @@ class _GoldenFakeApi extends StudyHelperHostApi {
 
   @override
   Future<bool> setInvincibleWindowNotify(bool notify) async => true;
+
+  @override
+  Future<PerAppRestrictionState> getPerAppRestriction(
+    String packageName,
+  ) async => PerAppRestrictionState(
+    packageName: packageName,
+    appName: packageName,
+    dailyTimerMinutes: 0,
+    todayUsedSeconds: 0,
+    launchLimit: 0,
+    todayLaunchCount: 0,
+    activeStartMinute: -1,
+    activeEndMinute: -1,
+    reminderStyle: AppReminderStyle.toast,
+    internetBlocked: false,
+  );
+
+  @override
+  Future<bool> savePerAppRestriction(PerAppRestrictionState rule) async => true;
+
+  @override
+  Future<void> launchApp(String packageName) async {}
+
+  @override
+  Future<void> openAppSystemSettings(String packageName) async {}
+
+  @override
+  Future<List<SessionUndoItem>> getSessionUndos() async => const [];
+
+  @override
+  Future<bool> undoSessionChange(int undoId) async => true;
+
+  @override
+  Future<List<PendingRemovalItem>> getPendingRemovals() async => const [];
+
+  @override
+  Future<bool> requestRuleRemoval(
+    String targetType,
+    String targetId,
+    String label,
+    String pin,
+  ) async => true;
+
+  @override
+  Future<void> cancelRemovalRequest(int removalId) async {}
+
+  @override
+  Future<int> executeMaturedRemovals() async => 0;
 }
 
 Widget _wrapScreen(Widget child, ThemeMode mode) {

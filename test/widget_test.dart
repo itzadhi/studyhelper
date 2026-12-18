@@ -461,6 +461,61 @@ class _FakeHostApi extends StudyHelperHostApi {
 
   @override
   Future<bool> setInvincibleWindowNotify(bool notify) async => true;
+
+  final Map<String, PerAppRestrictionState> _perAppRules = {};
+
+  @override
+  Future<PerAppRestrictionState> getPerAppRestriction(
+    String packageName,
+  ) async =>
+      _perAppRules[packageName] ??
+      PerAppRestrictionState(
+        packageName: packageName,
+        appName: packageName,
+        dailyTimerMinutes: 0,
+        todayUsedSeconds: 0,
+        launchLimit: 0,
+        todayLaunchCount: 0,
+        activeStartMinute: -1,
+        activeEndMinute: -1,
+        reminderStyle: AppReminderStyle.toast,
+        internetBlocked: false,
+      );
+
+  @override
+  Future<bool> savePerAppRestriction(PerAppRestrictionState rule) async {
+    _perAppRules[rule.packageName] = rule;
+    return true;
+  }
+
+  @override
+  Future<void> launchApp(String packageName) async {}
+
+  @override
+  Future<void> openAppSystemSettings(String packageName) async {}
+
+  @override
+  Future<List<SessionUndoItem>> getSessionUndos() async => const [];
+
+  @override
+  Future<bool> undoSessionChange(int undoId) async => true;
+
+  @override
+  Future<List<PendingRemovalItem>> getPendingRemovals() async => const [];
+
+  @override
+  Future<bool> requestRuleRemoval(
+    String targetType,
+    String targetId,
+    String label,
+    String pin,
+  ) async => true;
+
+  @override
+  Future<void> cancelRemovalRequest(int removalId) async {}
+
+  @override
+  Future<int> executeMaturedRemovals() async => 0;
 }
 
 void main() {

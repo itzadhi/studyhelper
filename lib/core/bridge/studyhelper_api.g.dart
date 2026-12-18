@@ -51,6 +51,12 @@ enum ProtectionLevel {
   unlockWindow,
 }
 
+enum AppReminderStyle {
+  toast,
+  notification,
+  off,
+}
+
 class PermissionStatus {
   PermissionStatus({
     required this.usageAccess,
@@ -680,6 +686,9 @@ class VpnGroup {
     required this.scheduleEnabled,
     required this.startMinute,
     required this.endMinute,
+    this.dailyLimitMinutes = 0,
+    this.daysMask = 127,
+    this.cutInternet = true,
   });
 
   String id;
@@ -696,6 +705,12 @@ class VpnGroup {
 
   int endMinute;
 
+  int dailyLimitMinutes;
+
+  int daysMask;
+
+  bool cutInternet;
+
   List<Object?> _toList() {
     return <Object?>[
       id,
@@ -705,6 +720,9 @@ class VpnGroup {
       scheduleEnabled,
       startMinute,
       endMinute,
+      dailyLimitMinutes,
+      daysMask,
+      cutInternet,
     ];
   }
 
@@ -721,6 +739,9 @@ class VpnGroup {
       scheduleEnabled: result[4]! as bool,
       startMinute: result[5]! as int,
       endMinute: result[6]! as int,
+      dailyLimitMinutes: result[7]! as int,
+      daysMask: result[8]! as int,
+      cutInternet: result[9]! as bool,
     );
   }
 
@@ -728,6 +749,209 @@ class VpnGroup {
   // ignore: avoid_equals_and_hash_code_on_mutable_classes
   bool operator ==(Object other) {
     if (other is! VpnGroup || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
+class PerAppRestrictionState {
+  PerAppRestrictionState({
+    required this.packageName,
+    required this.appName,
+    required this.dailyTimerMinutes,
+    required this.todayUsedSeconds,
+    required this.launchLimit,
+    required this.todayLaunchCount,
+    required this.activeStartMinute,
+    required this.activeEndMinute,
+    required this.reminderStyle,
+    required this.internetBlocked,
+    this.groupId,
+  });
+
+  String packageName;
+
+  String appName;
+
+  int dailyTimerMinutes;
+
+  int todayUsedSeconds;
+
+  int launchLimit;
+
+  int todayLaunchCount;
+
+  int activeStartMinute;
+
+  int activeEndMinute;
+
+  AppReminderStyle reminderStyle;
+
+  bool internetBlocked;
+
+  String? groupId;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      packageName,
+      appName,
+      dailyTimerMinutes,
+      todayUsedSeconds,
+      launchLimit,
+      todayLaunchCount,
+      activeStartMinute,
+      activeEndMinute,
+      reminderStyle,
+      internetBlocked,
+      groupId,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static PerAppRestrictionState decode(Object result) {
+    result as List<Object?>;
+    return PerAppRestrictionState(
+      packageName: result[0]! as String,
+      appName: result[1]! as String,
+      dailyTimerMinutes: result[2]! as int,
+      todayUsedSeconds: result[3]! as int,
+      launchLimit: result[4]! as int,
+      todayLaunchCount: result[5]! as int,
+      activeStartMinute: result[6]! as int,
+      activeEndMinute: result[7]! as int,
+      reminderStyle: result[8]! as AppReminderStyle,
+      internetBlocked: result[9]! as bool,
+      groupId: result[10] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PerAppRestrictionState || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
+class SessionUndoItem {
+  SessionUndoItem({
+    required this.id,
+    required this.label,
+  });
+
+  int id;
+
+  String label;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      label,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static SessionUndoItem decode(Object result) {
+    result as List<Object?>;
+    return SessionUndoItem(
+      id: result[0]! as int,
+      label: result[1]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! SessionUndoItem || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
+class PendingRemovalItem {
+  PendingRemovalItem({
+    required this.id,
+    required this.targetType,
+    required this.targetId,
+    required this.label,
+    required this.remainingSeconds,
+    required this.matured,
+  });
+
+  int id;
+
+  String targetType;
+
+  String targetId;
+
+  String label;
+
+  int remainingSeconds;
+
+  bool matured;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      targetType,
+      targetId,
+      label,
+      remainingSeconds,
+      matured,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static PendingRemovalItem decode(Object result) {
+    result as List<Object?>;
+    return PendingRemovalItem(
+      id: result[0]! as int,
+      targetType: result[1]! as String,
+      targetId: result[2]! as String,
+      label: result[3]! as String,
+      remainingSeconds: result[4]! as int,
+      matured: result[5]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PendingRemovalItem || other.runtimeType != runtimeType) {
       return false;
     }
     if (identical(this, other)) {
@@ -1200,56 +1424,68 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is ProtectionLevel) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    }    else if (value is PermissionStatus) {
+    }    else if (value is AppReminderStyle) {
       buffer.putUint8(132);
-      writeValue(buffer, value.encode());
-    }    else if (value is AppInfo) {
+      writeValue(buffer, value.index);
+    }    else if (value is PermissionStatus) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    }    else if (value is AppUsageSummary) {
+    }    else if (value is AppInfo) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    }    else if (value is DailyUsagePoint) {
+    }    else if (value is AppUsageSummary) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    }    else if (value is UsageSession) {
+    }    else if (value is DailyUsagePoint) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    }    else if (value is UsageStatsSnapshot) {
+    }    else if (value is UsageSession) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    }    else if (value is AntiDoomConfig) {
+    }    else if (value is UsageStatsSnapshot) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    }    else if (value is FocusSessionState) {
+    }    else if (value is AntiDoomConfig) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    }    else if (value is OvernightConfig) {
+    }    else if (value is FocusSessionState) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    }    else if (value is ProtectionState) {
+    }    else if (value is OvernightConfig) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnGroup) {
+    }    else if (value is ProtectionState) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnSharedUidWarning) {
+    }    else if (value is VpnGroup) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnState) {
+    }    else if (value is PerAppRestrictionState) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnAttemptStat) {
+    }    else if (value is SessionUndoItem) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnHardeningStatus) {
+    }    else if (value is PendingRemovalItem) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    }    else if (value is VpnDiagnostics) {
+    }    else if (value is VpnSharedUidWarning) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    }    else if (value is InvincibleWindowState) {
+    }    else if (value is VpnState) {
       buffer.putUint8(148);
+      writeValue(buffer, value.encode());
+    }    else if (value is VpnAttemptStat) {
+      buffer.putUint8(149);
+      writeValue(buffer, value.encode());
+    }    else if (value is VpnHardeningStatus) {
+      buffer.putUint8(150);
+      writeValue(buffer, value.encode());
+    }    else if (value is VpnDiagnostics) {
+      buffer.putUint8(151);
+      writeValue(buffer, value.encode());
+    }    else if (value is InvincibleWindowState) {
+      buffer.putUint8(152);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1269,38 +1505,47 @@ class _PigeonCodec extends StandardMessageCodec {
         final int? value = readValue(buffer) as int?;
         return value == null ? null : ProtectionLevel.values[value];
       case 132: 
-        return PermissionStatus.decode(readValue(buffer)!);
+        final int? value = readValue(buffer) as int?;
+        return value == null ? null : AppReminderStyle.values[value];
       case 133: 
-        return AppInfo.decode(readValue(buffer)!);
+        return PermissionStatus.decode(readValue(buffer)!);
       case 134: 
-        return AppUsageSummary.decode(readValue(buffer)!);
+        return AppInfo.decode(readValue(buffer)!);
       case 135: 
-        return DailyUsagePoint.decode(readValue(buffer)!);
+        return AppUsageSummary.decode(readValue(buffer)!);
       case 136: 
-        return UsageSession.decode(readValue(buffer)!);
+        return DailyUsagePoint.decode(readValue(buffer)!);
       case 137: 
-        return UsageStatsSnapshot.decode(readValue(buffer)!);
+        return UsageSession.decode(readValue(buffer)!);
       case 138: 
-        return AntiDoomConfig.decode(readValue(buffer)!);
+        return UsageStatsSnapshot.decode(readValue(buffer)!);
       case 139: 
-        return FocusSessionState.decode(readValue(buffer)!);
+        return AntiDoomConfig.decode(readValue(buffer)!);
       case 140: 
-        return OvernightConfig.decode(readValue(buffer)!);
+        return FocusSessionState.decode(readValue(buffer)!);
       case 141: 
-        return ProtectionState.decode(readValue(buffer)!);
+        return OvernightConfig.decode(readValue(buffer)!);
       case 142: 
-        return VpnGroup.decode(readValue(buffer)!);
+        return ProtectionState.decode(readValue(buffer)!);
       case 143: 
-        return VpnSharedUidWarning.decode(readValue(buffer)!);
+        return VpnGroup.decode(readValue(buffer)!);
       case 144: 
-        return VpnState.decode(readValue(buffer)!);
+        return PerAppRestrictionState.decode(readValue(buffer)!);
       case 145: 
-        return VpnAttemptStat.decode(readValue(buffer)!);
+        return SessionUndoItem.decode(readValue(buffer)!);
       case 146: 
-        return VpnHardeningStatus.decode(readValue(buffer)!);
+        return PendingRemovalItem.decode(readValue(buffer)!);
       case 147: 
-        return VpnDiagnostics.decode(readValue(buffer)!);
+        return VpnSharedUidWarning.decode(readValue(buffer)!);
       case 148: 
+        return VpnState.decode(readValue(buffer)!);
+      case 149: 
+        return VpnAttemptStat.decode(readValue(buffer)!);
+      case 150: 
+        return VpnHardeningStatus.decode(readValue(buffer)!);
+      case 151: 
+        return VpnDiagnostics.decode(readValue(buffer)!);
+      case 152: 
         return InvincibleWindowState.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2666,6 +2911,271 @@ class StudyHelperHostApi {
       );
     } else {
       return (pigeonVar_replyList[0] as bool?)!;
+    }
+  }
+
+  Future<PerAppRestrictionState> getPerAppRestriction(String packageName) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPerAppRestriction$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packageName]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as PerAppRestrictionState?)!;
+    }
+  }
+
+  Future<bool> savePerAppRestriction(PerAppRestrictionState rule) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.savePerAppRestriction$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[rule]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as bool?)!;
+    }
+  }
+
+  Future<void> launchApp(String packageName) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.launchApp$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packageName]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
+  Future<void> openAppSystemSettings(String packageName) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.openAppSystemSettings$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[packageName]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
+  Future<List<SessionUndoItem>> getSessionUndos() async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getSessionUndos$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as List<Object?>?)!.cast<SessionUndoItem>();
+    }
+  }
+
+  Future<bool> undoSessionChange(int undoId) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.undoSessionChange$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[undoId]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as bool?)!;
+    }
+  }
+
+  Future<List<PendingRemovalItem>> getPendingRemovals() async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getPendingRemovals$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as List<Object?>?)!.cast<PendingRemovalItem>();
+    }
+  }
+
+  Future<bool> requestRuleRemoval(String targetType, String targetId, String label, String pin) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.requestRuleRemoval$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[targetType, targetId, label, pin]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as bool?)!;
+    }
+  }
+
+  Future<void> cancelRemovalRequest(int removalId) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.cancelRemovalRequest$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[removalId]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
+  Future<int> executeMaturedRemovals() async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.executeMaturedRemovals$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as int?)!;
     }
   }
 }

@@ -197,6 +197,9 @@ class VpnGroup {
     required this.scheduleEnabled,
     required this.startMinute,
     required this.endMinute,
+    this.dailyLimitMinutes = 0,
+    this.daysMask = 127,
+    this.cutInternet = true,
   });
 
   final String id;
@@ -206,6 +209,64 @@ class VpnGroup {
   final bool scheduleEnabled;
   final int startMinute;
   final int endMinute;
+  final int dailyLimitMinutes;
+  final int daysMask;
+  final bool cutInternet;
+}
+
+enum AppReminderStyle { toast, notification, off }
+
+class PerAppRestrictionState {
+  const PerAppRestrictionState({
+    required this.packageName,
+    required this.appName,
+    required this.dailyTimerMinutes,
+    required this.todayUsedSeconds,
+    required this.launchLimit,
+    required this.todayLaunchCount,
+    required this.activeStartMinute,
+    required this.activeEndMinute,
+    required this.reminderStyle,
+    required this.internetBlocked,
+    this.groupId,
+  });
+
+  final String packageName;
+  final String appName;
+  final int dailyTimerMinutes;
+  final int todayUsedSeconds;
+  final int launchLimit;
+  final int todayLaunchCount;
+  final int activeStartMinute;
+  final int activeEndMinute;
+  final AppReminderStyle reminderStyle;
+  final bool internetBlocked;
+  final String? groupId;
+}
+
+class SessionUndoItem {
+  const SessionUndoItem({required this.id, required this.label});
+
+  final int id;
+  final String label;
+}
+
+class PendingRemovalItem {
+  const PendingRemovalItem({
+    required this.id,
+    required this.targetType,
+    required this.targetId,
+    required this.label,
+    required this.remainingSeconds,
+    required this.matured,
+  });
+
+  final int id;
+  final String targetType;
+  final String targetId;
+  final String label;
+  final int remainingSeconds;
+  final bool matured;
 }
 
 class VpnSharedUidWarning {
@@ -417,4 +478,20 @@ abstract class StudyHelperHostApi {
   bool scheduleInvincibleWindowTime(int newStartMinute);
   bool confirmInvincibleTimezone(String newTimezoneId);
   bool setInvincibleWindowNotify(bool notify);
+
+  PerAppRestrictionState getPerAppRestriction(String packageName);
+  bool savePerAppRestriction(PerAppRestrictionState rule);
+  void launchApp(String packageName);
+  void openAppSystemSettings(String packageName);
+  List<SessionUndoItem> getSessionUndos();
+  bool undoSessionChange(int undoId);
+  List<PendingRemovalItem> getPendingRemovals();
+  bool requestRuleRemoval(
+    String targetType,
+    String targetId,
+    String label,
+    String pin,
+  );
+  void cancelRemovalRequest(int removalId);
+  int executeMaturedRemovals();
 }

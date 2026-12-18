@@ -231,14 +231,14 @@ class SettingsTab extends ConsumerWidget {
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.timer_outlined,
-                    title: 'Invincible Window',
+                    title: strings.invincibleWindowTitle,
                     trailingText: invincible == null || !invincible.enabled
                         ? 'Off · Tap to lock in'
                         : (invincible.isOpen
                               ? 'Open (${formatMinuteOfDay(context, invincible.windowStartMinute)})'
                               : 'Locked · ${formatMinuteOfDay(context, invincible.windowStartMinute)}'),
                     colors: colors,
-                    onTap: () => showInvincibleWindowSheet(context, ref),
+                    onTap: () => context.push('/invincible-window'),
                   ),
                   Divider(height: 1, color: colors.borderSubtle),
                   _SettingsRow(

@@ -94,6 +94,8 @@ class AppStrings {
   String get appSettingsTitle => isTamil ? 'செயலி அமைப்புகள்' : 'App settings';
   String get protectionTitle =>
       isTamil ? '30-நாள் பாதுகாப்பு' : '30-Day Protection';
+  String get invincibleWindowTitle =>
+      isTamil ? 'மாற்ற முடியாத நேரம்' : 'Invincible Window';
   String get permissionsTitle =>
       isTamil ? 'அனுமதிகள் & இயந்திரம்' : 'Permissions & Engine';
   String get languageLabel => isTamil ? 'மொழி' : 'Language';

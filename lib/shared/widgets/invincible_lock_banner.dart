@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
@@ -27,9 +28,14 @@ class InvincibleLockBanner extends ConsumerWidget {
             : colors.cardPink,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.card),
+          side: BorderSide(
+            color: twoMinWarning
+                ? colors.accentBlush
+                : (isOpen ? colors.accentSky : colors.borderSubtle),
+          ),
         ),
         child: InkWell(
-          onTap: () => showInvincibleWindowSheet(context, ref),
+          onTap: () => context.push('/invincible-window'),
           borderRadius: BorderRadius.circular(AppRadii.card),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),

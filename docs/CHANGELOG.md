@@ -4,6 +4,13 @@ All notable changes to StudyHelper will be documented in this file.
 
 ## [Unreleased]
 
+### Update 7A — Usage Limit & VPN Fixes, Tamil L10n, Dragon Mascot, Cool Theme & Invincible Hero UI
+- **Usage Limits:** Added `UsageLimitEvaluator.kt`, `UsageLimitEngine.kt`, `ExactLimitReceiver.kt`, and `daily_usage_state` SQLite table (v14) for mid-session exact `AlarmManager` enforcement, 15s interactive-only heartbeats, `ACTION_SCREEN_OFF` flush, crash recovery, split-screen evaluation, and debug `UsageDiagnosticsScreen`.
+- **Blackhole VPN:** Fixed rebuild leak gap (establish new TUN before closing old), reset `selfStopping`, added `killBackgroundProcesses` for newly blocked apps, exact group transition alarms, and exceeded daily-limit sync.
+- **Localization (`en` / `ta`):** Wired `flutter_localizations` + `gen_l10n` (`lib/l10n/app_{en,ta}.arb`), bundled `NotoSansTamil.ttf` (OFL), added `res/values-ta/strings.xml`, `res/xml/locales_config.xml`, `LocaleHelper.kt`, `scripts/check_l10n.dart`, and `docs/TRANSLATING.md`.
+- **Dragon Mascot & Cool Theme:** Replaced spiky-star assets with original hand-drawn dragon poses (`waving`, `sleeping`, `guarding`, `celebrating`, `book`) and refreshed `AppColors` with Cool dark (`#0D0D0F`, `#1B1B1E`, `#957BFF`, `#3DD6F5`, `#FF7A59`) verified by WCAG AA contrast tests.
+- **Invincible Window Hero UI:** Added `InvincibleWindowScreen` (`/invincible-window`) with a 24-hour dial, live "now" marker, sleeping/guarding dragon, Session Undo, Pending Removals, and What's Locked cards.
+
 ### Update 6 — Automatic "What's New" Changelog & Optional GitHub Check
 - Added `scripts/generate_changelog.py`, `cliff.toml`, `.github/workflows/release.yml`, `assets/changelog.json`, and 500-char Fastlane changelogs.
 - Built `ChangelogParser`, `SafeMarkdown` AST sanitizer, `CategoryDoodleIcon` (8 custom doodle line icons), `WhatsNewSheet` (auto-shown once after upgrades, aggregated skipped versions), and `ChangelogScreen` (`/changelog`).

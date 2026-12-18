@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
@@ -24,47 +25,53 @@ class WindowChip extends ConsumerWidget {
         ? 'Window open, $mins:$secs left'
         : 'Window opens $opensAt';
 
-    return Material(
-      color: colors.bgSurface.withValues(alpha: 0.9),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        side: BorderSide(
-          color: isOpen ? colors.accentSky : colors.borderSubtle,
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: colors.bgSurface.withValues(alpha: 0.85),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+          side: BorderSide(
+            color: isOpen ? colors.accentSky : colors.borderSubtle,
+          ),
         ),
-      ),
-      child: InkWell(
-        onTap: onTap ?? () => showInvincibleWindowSheet(context, ref),
-        borderRadius: BorderRadius.circular(AppRadii.pill),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: 14,
-                height: 14,
-                child: isOpen
-                    ? CircularProgressIndicator(
-                        value: progress,
-                        strokeWidth: 2,
-                        color: colors.accentSky,
-                        backgroundColor: colors.bgSurfaceAlt,
-                      )
-                    : Icon(
-                        Icons.lock_clock_rounded,
-                        size: 14,
-                        color: colors.accentLavender,
-                      ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w600,
+        child: InkWell(
+          onTap: onTap ?? () => context.push('/invincible-window'),
+          borderRadius: BorderRadius.circular(AppRadii.pill),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  isOpen ? Icons.shield_outlined : Icons.lock_clock_rounded,
+                  size: 14,
+                  color: isOpen ? colors.accentSky : colors.accentBlush,
+                ),
+                if (isOpen) ...[
+                  const SizedBox(width: 4),
+                  SizedBox(
+                    width: 12,
+                    height: 12,
+                    child: CircularProgressIndicator(
+                      value: progress,
+                      strokeWidth: 2,
+                      color: colors.accentSky,
+                      backgroundColor: colors.bgSurfaceAlt,
                     ),
-              ),
-            ],
+                  ),
+                ],
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

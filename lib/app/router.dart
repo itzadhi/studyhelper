@@ -12,8 +12,10 @@ import 'package:studyhelper/features/internet_blocker/presentation/vpn_diagnosti
 import 'package:studyhelper/features/nsfw/presentation/nsfw_blocker_screen.dart';
 import 'package:studyhelper/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:studyhelper/features/overnight/presentation/overnight_screen.dart';
+import 'package:studyhelper/features/protection/presentation/invincible_window_screen.dart';
 import 'package:studyhelper/features/protection/presentation/protection_screen.dart';
 import 'package:studyhelper/features/restrictions/presentation/app_restrictions_screen.dart';
+import 'package:studyhelper/features/restrictions/presentation/usage_diagnostics_screen.dart';
 
 final initialRouteProvider = Provider<String>((ref) => '/onboarding');
 
@@ -87,6 +89,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/protection',
         pageBuilder: (context, state) =>
             _smoothPage(state, const ProtectionScreen()),
+      ),
+      GoRoute(
+        path: '/invincible-window',
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const InvincibleWindowScreen()),
+      ),
+      GoRoute(
+        path: '/usage-diagnostics',
+        pageBuilder: (context, state) =>
+            _smoothPage(state, const UsageDiagnosticsScreen()),
       ),
       GoRoute(
         path: '/nsfw',

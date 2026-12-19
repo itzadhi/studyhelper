@@ -20,13 +20,21 @@ class FocusSessionController extends AsyncNotifier<FocusSessionState> {
     return initial;
   }
 
-  Future<void> start(int durationMinutes, {bool locked = false}) async {
-    await ref.read(hostApiProvider).startFocusSession(durationMinutes, locked);
+  Future<void> start(
+    int durationMinutes, {
+    bool locked = false,
+    FocusDifficulty difficulty = FocusDifficulty.easy,
+  }) async {
+    final effectiveLocked = locked || difficulty == FocusDifficulty.hard;
+    await ref
+        .read(hostApiProvider)
+        .startFocusSession(durationMinutes, effectiveLocked, difficulty);
     final updated = FocusSessionState(
       active: true,
       durationMinutes: durationMinutes,
       remainingSeconds: durationMinutes * 60,
-      locked: locked,
+      locked: effectiveLocked,
+      difficulty: difficulty,
     );
     state = AsyncData(updated);
     _syncTicker(updated);
@@ -40,12 +48,14 @@ class FocusSessionController extends AsyncNotifier<FocusSessionState> {
     await ref.read(hostApiProvider).stopFocusSession();
     _ticker?.cancel();
     final currentDuration = current?.durationMinutes ?? 25;
+    final currentDifficulty = current?.difficulty ?? FocusDifficulty.easy;
     state = AsyncData(
       FocusSessionState(
         active: false,
         durationMinutes: currentDuration,
         remainingSeconds: 0,
         locked: false,
+        difficulty: currentDifficulty,
       ),
     );
   }
@@ -69,6 +79,7 @@ class FocusSessionController extends AsyncNotifier<FocusSessionState> {
             durationMinutes: latest.durationMinutes,
             remainingSeconds: 0,
             locked: false,
+            difficulty: latest.difficulty,
           ),
         );
       } else {
@@ -78,6 +89,7 @@ class FocusSessionController extends AsyncNotifier<FocusSessionState> {
             durationMinutes: latest.durationMinutes,
             remainingSeconds: nextSec,
             locked: latest.locked,
+            difficulty: latest.difficulty,
           ),
         );
       }

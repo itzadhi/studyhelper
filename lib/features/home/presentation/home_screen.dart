@@ -17,10 +17,11 @@ import 'package:studyhelper/features/protection/application/invincible_window_co
 import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
 import 'package:studyhelper/features/stats/presentation/stats_tab.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
-import 'package:studyhelper/shared/widgets/block_card.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
 import 'package:studyhelper/shared/widgets/doodle_header.dart';
-import 'package:studyhelper/shared/widgets/doodle_motif_background.dart';
 import 'package:studyhelper/shared/widgets/goal_bar.dart';
+import 'package:studyhelper/shared/widgets/opal_milestone_gems.dart';
+import 'package:studyhelper/shared/widgets/opal_rules_bento_grid.dart';
 import 'package:studyhelper/shared/widgets/pill_nav.dart';
 import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 import 'package:studyhelper/shared/widgets/window_chip.dart';
@@ -118,7 +119,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               },
               children: [
                 _KeepAliveTab(
-                  child: _DailyCheckInBody(onOpenSettings: () => _selectTab(3)),
+                  child: _DailyCheckInBody(
+                    onOpenSettings: () => _selectTab(3),
+                    onOpenStats: () => _selectTab(1),
+                  ),
                 ),
                 _KeepAliveTab(
                   child: SafeArea(
@@ -171,15 +175,24 @@ class _KeepAliveTabState extends State<_KeepAliveTab>
 }
 
 class _DailyCheckInBody extends ConsumerWidget {
-  const _DailyCheckInBody({required this.onOpenSettings});
+  const _DailyCheckInBody({
+    required this.onOpenSettings,
+    required this.onOpenStats,
+  });
 
   final VoidCallback onOpenSettings;
+  final VoidCallback onOpenStats;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final monitoredApps = ref.watch(monitoredAppsProvider);
+    final monitoredIcons = monitoredApps
+        .take(3)
+        .map((a) => a.iconBytes)
+        .toList(growable: false);
     final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
     final antiDoomChip = (antiDoom != null && antiDoom.enabled)
         ? '${antiDoom.usageMinutes}m → ${antiDoom.blockMinutes}m'
@@ -187,9 +200,27 @@ class _DailyCheckInBody extends ConsumerWidget {
     final focus = ref.watch(focusSessionProvider).valueOrNull;
     final focusChip = (focus != null && focus.active)
         ? formatCountdownMmSs(focus.remainingSeconds)
-        : null;
+        : 'Ready';
     final overnight = ref.watch(overnightConfigProvider).valueOrNull;
     final nightStreak = overnight?.nightStreak ?? 0;
+    final overnightBadge = (overnight?.enabled ?? false)
+        ? 'On · ${nightStreak}d'
+        : '${nightStreak}d streak';
+    final vpn = ref.watch(vpnStateProvider).valueOrNull;
+    final vpnChip = vpn == null
+        ? l10n.localVpn
+        : (!vpn.hasConsent
+              ? l10n.statusSetup
+              : (vpn.isRunning
+                    ? '${vpn.activeBlockedPackages.length} · ${vpn.todayBlockedAttempts}'
+                    : l10n.statusOff));
+    final vpnIcons = vpn == null
+        ? monitoredIcons
+        : monitoredApps
+              .where((a) => vpn.activeBlockedPackages.contains(a.packageName))
+              .take(3)
+              .map((a) => a.iconBytes)
+              .toList(growable: false);
 
     return CustomScrollView(
       slivers: [
@@ -276,56 +307,71 @@ class _DailyCheckInBody extends ConsumerWidget {
                 onAddTap: () => context.push('/apps'),
               ),
               const SizedBox(height: AppSpacing.lg),
-              Row(
-                children: [
-                  Expanded(
-                    child: BlockCard(
-                      title: l10n.setAntiDoom,
-                      cardColor: colors.cardPeach,
-                      accentColor: colors.accentCoral,
-                      motif: DoodleMotif.hourglass,
-                      chipLabel: antiDoomChip,
-                      onTap: () => context.push('/cooldown'),
-                    ),
+              _HomeMilestoneStrip(nightStreak: nightStreak, onTap: onOpenStats),
+              const SizedBox(height: AppSpacing.lg),
+              OpalRulesBentoGrid(
+                rules: [
+                  OpalRuleItem(
+                    id: 'anti-doom',
+                    title: l10n.setAntiDoom,
+                    badgeLabel: antiDoomChip,
+                    flowType: OpalRuleFlowType.lockToShield,
+                    isActive: antiDoom?.enabled ?? false,
+                    glowColor: colors.accentCoral,
+                    appIcons: monitoredIcons,
+                    appCount: monitoredApps.length,
+                    fallbackGlyphs: const [
+                      Icons.hourglass_bottom_rounded,
+                      Icons.phone_android_rounded,
+                    ],
+                    onTap: () => context.push('/cooldown'),
                   ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: BlockCard(
-                      title: l10n.blockAllApps,
-                      cardColor: colors.cardPeriwinkle,
-                      accentColor: colors.accentAmber,
-                      motif: DoodleMotif.spark,
-                      chipLabel: focusChip,
-                      onTap: () => context.push('/focus'),
-                    ),
+                  OpalRuleItem(
+                    id: 'focus-now',
+                    title: l10n.blockAllApps,
+                    badgeLabel: focusChip,
+                    flowType: OpalRuleFlowType.lockToShield,
+                    isActive: focus?.active ?? false,
+                    glowColor: colors.accentAmber,
+                    appIcons: monitoredIcons,
+                    appCount: monitoredApps.length,
+                    fallbackGlyphs: const [
+                      Icons.bolt_rounded,
+                      Icons.lock_rounded,
+                    ],
+                    onTap: () => context.push('/focus'),
+                  ),
+                  OpalRuleItem(
+                    id: 'overnight',
+                    title: l10n.overnightBlockCard,
+                    badgeLabel: overnightBadge,
+                    flowType: OpalRuleFlowType.calendarToShield,
+                    isActive: overnight?.enabled ?? false,
+                    glowColor: OpalPalette.violet(isDark),
+                    appIcons: monitoredIcons,
+                    appCount: monitoredApps.length,
+                    fallbackGlyphs: const [
+                      Icons.nights_stay_rounded,
+                      Icons.bedtime_rounded,
+                    ],
+                    onTap: () => context.push('/overnight'),
+                  ),
+                  OpalRuleItem(
+                    id: 'vpn',
+                    title: l10n.internetBlockCard,
+                    badgeLabel: vpnChip,
+                    flowType: OpalRuleFlowType.lockToShield,
+                    isActive: vpn?.isRunning ?? false,
+                    glowColor: colors.accentCobalt,
+                    appIcons: vpnIcons,
+                    appCount: vpn?.activeBlockedPackages.length ?? 0,
+                    fallbackGlyphs: const [
+                      Icons.wifi_off_rounded,
+                      Icons.public_off_rounded,
+                    ],
+                    onTap: () => context.push('/vpn'),
                   ),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              StreakCard(
-                streakCount: nightStreak,
-                onTap: () => context.push('/overnight'),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Consumer(
-                builder: (context, ref, _) {
-                  final vpn = ref.watch(vpnStateProvider).valueOrNull;
-                  final chip = vpn == null
-                      ? l10n.localVpn
-                      : (!vpn.hasConsent
-                            ? l10n.statusSetup
-                            : (vpn.isRunning
-                                  ? '${vpn.activeBlockedPackages.length} · ${vpn.todayBlockedAttempts}'
-                                  : l10n.statusOff));
-                  return BlockCard(
-                    title: l10n.internetBlockCard,
-                    cardColor: colors.cardPeriwinkle,
-                    accentColor: colors.accentCobalt,
-                    motif: DoodleMotif.notebook,
-                    chipLabel: chip,
-                    onTap: () => context.push('/vpn'),
-                  );
-                },
               ),
             ],
           ),
@@ -435,6 +481,93 @@ class _DailyCheckInBody extends ConsumerWidget {
     } finally {
       customCtrl.dispose();
     }
+  }
+}
+
+class _HomeMilestoneStrip extends StatelessWidget {
+  const _HomeMilestoneStrip({required this.nightStreak, required this.onTap});
+
+  final int nightStreak;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final glow = nightStreak > 0 ? colors.accentAmber : colors.accentCobalt;
+
+    return DoodleCard(
+      glowColor: glow,
+      glowAlignment: const Alignment(-0.85, -0.7),
+      glowRadius: 1.3,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm + 2,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: glow.withValues(alpha: isDark ? 0.16 : 0.12),
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                  border: Border.all(
+                    color: glow.withValues(alpha: isDark ? 0.36 : 0.28),
+                    width: 1.0,
+                  ),
+                ),
+                child: Text(
+                  '🔥 $nightStreak',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  context.l10n.nightStreakWord,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                'Stats',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: colors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: colors.textSecondary,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          OpalMilestoneGems(
+            currentStreakDays: nightStreak,
+            onGemTap: (_) => onTap(),
+          ),
+        ],
+      ),
+    );
   }
 }
 

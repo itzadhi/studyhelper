@@ -1,24 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
-  <!-- Pip Shield (Light) -->
-  <path d="M24 152 C60 150, 122 150, 156 152" stroke="#1C1B18" stroke-width="3" stroke-linecap="round"/>
-  <!-- Hand-drawn Shield at left -->
-  <path d="M56 84 L82 94 C82 118, 72 134, 56 144 C40 134, 30 118, 30 94 Z" fill="#D4F0DE" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M56 91 L74 98 C74 115, 67 127, 56 135 C45 127, 38 115, 38 98 Z" fill="#FFFFFF" stroke="#15803D" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M47 113 L54 120 L67 105" stroke="#15803D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Pip Shield (Light: Warm Opal Paper) -->
+  <!-- Mint organic shield-echo spot halo -->
+  <path d="M100 30 C138 30, 172 56, 170 100 C168 142, 138 166, 98 166 C58 166, 28 140, 30 98 C32 58, 62 30, 100 30 Z" fill="#D1FAE5"/>
 
-  <!-- Pip Lamp -->
-  <path d="M98 151 C98 141, 108 136, 124 136 C140 136, 150 141, 150 151 Z" fill="#E0E3FC" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M124 136 L138 102 L116 74" stroke="#1C1B18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="138" cy="102" r="5" fill="#FFF1B8" stroke="#1C1B18" stroke-width="3"/>
-  <!-- Arm holding shield rim -->
-  <path d="M132 106 C112 108, 96 106, 82 102" stroke="#1C1B18" stroke-width="3" stroke-linecap="round"/>
+  <!-- Ground baseline & contact shadows -->
+  <path d="M22 166 L178 166" stroke="#111318" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="134" cy="166" rx="30" ry="4.5" fill="#111318"/>
+  <ellipse cx="62" cy="166" rx="22" ry="4" fill="#111318"/>
 
-  <path d="M84 74 C88 52, 110 44, 124 56 L130 74 C114 84, 94 82, 84 74 Z" fill="#2B4CE0" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="118" cy="58" r="5.5" fill="#FAF7F0" stroke="#1C1B18" stroke-width="2.5"/>
-  <ellipse cx="101" cy="77" rx="14" ry="5" transform="rotate(-12 101 77)" fill="#FFF1B8" stroke="#1C1B18" stroke-width="2.5"/>
-  <circle cx="100" cy="61" r="2.2" fill="#FFFFFF"/>
-  <circle cx="110" cy="60" r="2.2" fill="#FFFFFF"/>
-  <path d="M101 67 C104 70, 108 69, 110 66" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <!-- Pip arm steadily supporting the shield -->
+  <path d="M144 112 C126 114, 108 112, 90 106" stroke="#111318" stroke-width="3.4" stroke-linecap="round"/>
 
-  <path d="M56 50 L58 58 L66 60 L58 62 L56 70 L54 62 L46 60 L54 58 Z" fill="#FFF1B8" stroke="#1C1B18" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Articulated lower & upper arm struts -->
+  <path d="M131 143 L146 108 L156 113 L141 146 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M146 112 L124 76 L133 70 L155 106 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Pip weighted dome base -->
+  <path d="M106 164 C106 148, 118 140, 134 140 C150 140, 162 148, 162 164 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M106 164 C106 159, 110 156, 116 156 L152 156 C158 156, 162 159, 162 164 Z" fill="#111318"/>
+  <rect x="115" y="145" width="10" height="6" rx="3" fill="#FBBF24" stroke="#111318" stroke-width="3"/>
+
+  <!-- Elbow hinge pivot -->
+  <circle cx="151" cy="110" r="9" fill="#111318"/>
+  <circle cx="151" cy="110" r="3.2" fill="#FFFFFF"/>
+
+  <!-- Editorial heraldic shield prop -->
+  <path d="M62 84 L94 96 C94 126, 82 148, 62 162 C42 148, 30 126, 30 96 Z" fill="#111318" stroke="#111318" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M62 92 L85 101 C85 123, 76 140, 62 151 C48 140, 39 123, 39 101 Z" fill="#FFFFFF"/>
+  <!-- Bold semantic mint shield check -->
+  <path d="M50 121 L59 130 L75 111" stroke="#10B981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Pip head standing calm and confident -->
+  <g transform="translate(116 68) rotate(-14)">
+    <rect x="-11" y="-40" width="22" height="14" rx="6" fill="#111318"/>
+    <path d="M-15 -27 C-27 -24, -33 -10, -37 16 L37 16 C33 -10, 27 -24, 15 -27 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.4" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="18" rx="37" ry="10" fill="#111318"/>
+    <circle cx="0" cy="21" r="9.5" fill="#FBBF24" stroke="#111318" stroke-width="3.2"/>
+    <circle cx="-11" cy="-9" r="3.6" fill="#111318"/>
+    <circle cx="11" cy="-9" r="3.6" fill="#111318"/>
+    <path d="M-6 -1 Q0 4, 6 -1" stroke="#111318" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M-21 -14 C-24 -8, -26 -3, -27 2" stroke="#111318" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Crisp spark & mint accent dot -->
+  <path d="M56 46 C58 54, 60 56, 68 58 C60 60, 58 62, 56 70 C54 62, 52 60, 44 58 C52 56, 54 54, 56 46 Z" fill="#FBBF24" stroke="#111318" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="160" cy="46" r="4" fill="#10B981"/>
 </svg>

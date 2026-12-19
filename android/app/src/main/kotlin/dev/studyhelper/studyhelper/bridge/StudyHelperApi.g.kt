@@ -219,6 +219,18 @@ enum class PermissionType(val raw: Int) {
   }
 }
 
+enum class FocusDifficulty(val raw: Int) {
+  EASY(0),
+  INCREASING(1),
+  HARD(2);
+
+  companion object {
+    fun ofRaw(raw: Int): FocusDifficulty? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
 enum class ProtectionLevel(val raw: Int) {
   UNPROTECTED(0),
   PROTECTED(1),
@@ -608,11 +620,57 @@ data class AntiDoomConfig (
 }
 
 /** Generated class from Pigeon that represents data sent in messages. */
+data class WaitingRoomConfig (
+  val mindfulBreathingEnabled: Boolean,
+  val brainGameEnabled: Boolean,
+  val pauseSeconds: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): WaitingRoomConfig {
+      val mindfulBreathingEnabled = pigeonVar_list[0] as Boolean
+      val brainGameEnabled = pigeonVar_list[1] as Boolean
+      val pauseSeconds = pigeonVar_list[2] as Long
+      return WaitingRoomConfig(mindfulBreathingEnabled, brainGameEnabled, pauseSeconds)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      mindfulBreathingEnabled,
+      brainGameEnabled,
+      pauseSeconds,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as WaitingRoomConfig
+    return StudyHelperApiPigeonUtils.deepEquals(this.mindfulBreathingEnabled, other.mindfulBreathingEnabled) && StudyHelperApiPigeonUtils.deepEquals(this.brainGameEnabled, other.brainGameEnabled) && StudyHelperApiPigeonUtils.deepEquals(this.pauseSeconds, other.pauseSeconds)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + StudyHelperApiPigeonUtils.deepHash(this.mindfulBreathingEnabled)
+    result = 31 * result + StudyHelperApiPigeonUtils.deepHash(this.brainGameEnabled)
+    result = 31 * result + StudyHelperApiPigeonUtils.deepHash(this.pauseSeconds)
+    return result
+  }
+  override fun toString(): String {
+    return "WaitingRoomConfig(mindfulBreathingEnabled=$mindfulBreathingEnabled, brainGameEnabled=$brainGameEnabled, pauseSeconds=$pauseSeconds)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
 data class FocusSessionState (
   val active: Boolean,
   val durationMinutes: Long,
   val remainingSeconds: Long,
-  val locked: Boolean
+  val locked: Boolean,
+  val difficulty: FocusDifficulty
 )
  {
   companion object {
@@ -621,7 +679,8 @@ data class FocusSessionState (
       val durationMinutes = pigeonVar_list[1] as Long
       val remainingSeconds = pigeonVar_list[2] as Long
       val locked = pigeonVar_list[3] as Boolean
-      return FocusSessionState(active, durationMinutes, remainingSeconds, locked)
+      val difficulty = pigeonVar_list[4] as FocusDifficulty
+      return FocusSessionState(active, durationMinutes, remainingSeconds, locked, difficulty)
     }
   }
   fun toList(): List<Any?> {
@@ -630,6 +689,7 @@ data class FocusSessionState (
       durationMinutes,
       remainingSeconds,
       locked,
+      difficulty,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -640,7 +700,7 @@ data class FocusSessionState (
       return true
     }
     val other = other as FocusSessionState
-    return StudyHelperApiPigeonUtils.deepEquals(this.active, other.active) && StudyHelperApiPigeonUtils.deepEquals(this.durationMinutes, other.durationMinutes) && StudyHelperApiPigeonUtils.deepEquals(this.remainingSeconds, other.remainingSeconds) && StudyHelperApiPigeonUtils.deepEquals(this.locked, other.locked)
+    return StudyHelperApiPigeonUtils.deepEquals(this.active, other.active) && StudyHelperApiPigeonUtils.deepEquals(this.durationMinutes, other.durationMinutes) && StudyHelperApiPigeonUtils.deepEquals(this.remainingSeconds, other.remainingSeconds) && StudyHelperApiPigeonUtils.deepEquals(this.locked, other.locked) && StudyHelperApiPigeonUtils.deepEquals(this.difficulty, other.difficulty)
   }
 
   override fun hashCode(): Int {
@@ -649,10 +709,11 @@ data class FocusSessionState (
     result = 31 * result + StudyHelperApiPigeonUtils.deepHash(this.durationMinutes)
     result = 31 * result + StudyHelperApiPigeonUtils.deepHash(this.remainingSeconds)
     result = 31 * result + StudyHelperApiPigeonUtils.deepHash(this.locked)
+    result = 31 * result + StudyHelperApiPigeonUtils.deepHash(this.difficulty)
     return result
   }
   override fun toString(): String {
-    return "FocusSessionState(active=$active, durationMinutes=$durationMinutes, remainingSeconds=$remainingSeconds, locked=$locked)"
+    return "FocusSessionState(active=$active, durationMinutes=$durationMinutes, remainingSeconds=$remainingSeconds, locked=$locked, difficulty=$difficulty)"
   }
 }
 
@@ -1455,115 +1516,125 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
       }
       131.toByte() -> {
         return (readValue(buffer) as Long?)?.let {
-          ProtectionLevel.ofRaw(it.toInt())
+          FocusDifficulty.ofRaw(it.toInt())
         }
       }
       132.toByte() -> {
         return (readValue(buffer) as Long?)?.let {
-          AppReminderStyle.ofRaw(it.toInt())
+          ProtectionLevel.ofRaw(it.toInt())
         }
       }
       133.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
-          PermissionStatus.fromList(it)
+        return (readValue(buffer) as Long?)?.let {
+          AppReminderStyle.ofRaw(it.toInt())
         }
       }
       134.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AppInfo.fromList(it)
+          PermissionStatus.fromList(it)
         }
       }
       135.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AppUsageSummary.fromList(it)
+          AppInfo.fromList(it)
         }
       }
       136.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          DailyUsagePoint.fromList(it)
+          AppUsageSummary.fromList(it)
         }
       }
       137.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          UsageSession.fromList(it)
+          DailyUsagePoint.fromList(it)
         }
       }
       138.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          UsageStatsSnapshot.fromList(it)
+          UsageSession.fromList(it)
         }
       }
       139.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AntiDoomConfig.fromList(it)
+          UsageStatsSnapshot.fromList(it)
         }
       }
       140.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          FocusSessionState.fromList(it)
+          AntiDoomConfig.fromList(it)
         }
       }
       141.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          OvernightConfig.fromList(it)
+          WaitingRoomConfig.fromList(it)
         }
       }
       142.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          ProtectionState.fromList(it)
+          FocusSessionState.fromList(it)
         }
       }
       143.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnGroup.fromList(it)
+          OvernightConfig.fromList(it)
         }
       }
       144.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PerAppRestrictionState.fromList(it)
+          ProtectionState.fromList(it)
         }
       }
       145.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          SessionUndoItem.fromList(it)
+          VpnGroup.fromList(it)
         }
       }
       146.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PendingRemovalItem.fromList(it)
+          PerAppRestrictionState.fromList(it)
         }
       }
       147.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          AppVersionInfo.fromList(it)
+          SessionUndoItem.fromList(it)
         }
       }
       148.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnSharedUidWarning.fromList(it)
+          PendingRemovalItem.fromList(it)
         }
       }
       149.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnState.fromList(it)
+          AppVersionInfo.fromList(it)
         }
       }
       150.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnAttemptStat.fromList(it)
+          VpnSharedUidWarning.fromList(it)
         }
       }
       151.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnHardeningStatus.fromList(it)
+          VpnState.fromList(it)
         }
       }
       152.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          VpnDiagnostics.fromList(it)
+          VpnAttemptStat.fromList(it)
         }
       }
       153.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnHardeningStatus.fromList(it)
+        }
+      }
+      154.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VpnDiagnostics.fromList(it)
+        }
+      }
+      155.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           InvincibleWindowState.fromList(it)
         }
@@ -1581,96 +1652,104 @@ private open class StudyHelperApiPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.raw.toLong())
       }
-      is ProtectionLevel -> {
+      is FocusDifficulty -> {
         stream.write(131)
         writeValue(stream, value.raw.toLong())
       }
-      is AppReminderStyle -> {
+      is ProtectionLevel -> {
         stream.write(132)
         writeValue(stream, value.raw.toLong())
       }
-      is PermissionStatus -> {
+      is AppReminderStyle -> {
         stream.write(133)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is AppInfo -> {
+      is PermissionStatus -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is AppUsageSummary -> {
+      is AppInfo -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is DailyUsagePoint -> {
+      is AppUsageSummary -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is UsageSession -> {
+      is DailyUsagePoint -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is UsageStatsSnapshot -> {
+      is UsageSession -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is AntiDoomConfig -> {
+      is UsageStatsSnapshot -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is FocusSessionState -> {
+      is AntiDoomConfig -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is OvernightConfig -> {
+      is WaitingRoomConfig -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is ProtectionState -> {
+      is FocusSessionState -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is VpnGroup -> {
+      is OvernightConfig -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is PerAppRestrictionState -> {
+      is ProtectionState -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is SessionUndoItem -> {
+      is VpnGroup -> {
         stream.write(145)
         writeValue(stream, value.toList())
       }
-      is PendingRemovalItem -> {
+      is PerAppRestrictionState -> {
         stream.write(146)
         writeValue(stream, value.toList())
       }
-      is AppVersionInfo -> {
+      is SessionUndoItem -> {
         stream.write(147)
         writeValue(stream, value.toList())
       }
-      is VpnSharedUidWarning -> {
+      is PendingRemovalItem -> {
         stream.write(148)
         writeValue(stream, value.toList())
       }
-      is VpnState -> {
+      is AppVersionInfo -> {
         stream.write(149)
         writeValue(stream, value.toList())
       }
-      is VpnAttemptStat -> {
+      is VpnSharedUidWarning -> {
         stream.write(150)
         writeValue(stream, value.toList())
       }
-      is VpnHardeningStatus -> {
+      is VpnState -> {
         stream.write(151)
         writeValue(stream, value.toList())
       }
-      is VpnDiagnostics -> {
+      is VpnAttemptStat -> {
         stream.write(152)
         writeValue(stream, value.toList())
       }
-      is InvincibleWindowState -> {
+      is VpnHardeningStatus -> {
         stream.write(153)
+        writeValue(stream, value.toList())
+      }
+      is VpnDiagnostics -> {
+        stream.write(154)
+        writeValue(stream, value.toList())
+      }
+      is InvincibleWindowState -> {
+        stream.write(155)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1696,8 +1775,10 @@ interface StudyHelperHostApi {
   fun getThemeMode(): AppThemeMode
   fun setThemeMode(mode: AppThemeMode)
   fun getFocusSessionState(): FocusSessionState
-  fun startFocusSession(durationMinutes: Long, locked: Boolean)
+  fun startFocusSession(durationMinutes: Long, locked: Boolean, difficulty: FocusDifficulty)
   fun stopFocusSession()
+  fun getWaitingRoomConfig(): WaitingRoomConfig
+  fun setWaitingRoomConfig(config: WaitingRoomConfig)
   fun getOvernightConfig(): OvernightConfig
   fun setOvernightConfig(enabled: Boolean, startHour: Long, startMinute: Long, endHour: Long, endMinute: Long)
   fun getProtectionState(): ProtectionState
@@ -2010,8 +2091,9 @@ interface StudyHelperHostApi {
             val args = message as List<Any?>
             val durationMinutesArg = args[0] as Long
             val lockedArg = args[1] as Boolean
+            val difficultyArg = args[2] as FocusDifficulty
             val wrapped: List<Any?> = try {
-              api.startFocusSession(durationMinutesArg, lockedArg)
+              api.startFocusSession(durationMinutesArg, lockedArg, difficultyArg)
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)
@@ -2028,6 +2110,39 @@ interface StudyHelperHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               api.stopFocusSession()
+              listOf(null)
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getWaitingRoomConfig$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.getWaitingRoomConfig())
+            } catch (exception: Throwable) {
+              StudyHelperApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setWaitingRoomConfig$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val configArg = args[0] as WaitingRoomConfig
+            val wrapped: List<Any?> = try {
+              api.setWaitingRoomConfig(configArg)
               listOf(null)
             } catch (exception: Throwable) {
               StudyHelperApiPigeonUtils.wrapError(exception)

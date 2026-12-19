@@ -1,7 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-  <!-- Motif Spark (Light) -->
-  <path d="M60 22 C63 45, 75 57, 98 60 C75 63, 63 75, 60 98 C57 75, 45 63, 22 60 C45 57, 57 45, 60 22 Z" stroke="#1C1B18" stroke-width="3.2" stroke-linejoin="round"/>
-  <path d="M26 36 C40 24, 78 24, 94 42" stroke="#1C1B18" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round"/>
-  <circle cx="92" cy="88" r="3" fill="#1C1B18"/>
-  <circle cx="28" cy="84" r="2.5" fill="#1C1B18"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Motif Spark (Light: Warm Opal Paper) -->
+  <!-- Flat amber organic spot halo -->
+  <circle cx="100" cy="100" r="66" fill="#FBBF24" fill-opacity="0.24"/>
+
+  <!-- Playful orbital dashed swoosh -->
+  <path d="M38 66 C60 32, 132 28, 162 72" stroke="#111318" stroke-width="3.2" stroke-dasharray="7 7" stroke-linecap="round"/>
+
+  <!-- Outer bold editorial 4-point spark contour -->
+  <path d="M98 32 C104 72, 124 92, 164 98 C124 104, 104 124, 98 164 C92 124, 72 104, 32 98 C72 92, 92 72, 98 32 Z" fill="none" stroke="#111318" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- Solid ink inner star core (crisp massing + survives srcIn) -->
+  <path d="M98 68 C101 86, 110 95, 128 98 C110 101, 101 110, 98 128 C95 110, 86 101, 68 98 C86 95, 95 86, 98 68 Z" fill="#111318"/>
+
+  <!-- Secondary violet accent mini spark -->
+  <path d="M154 36 C156 46, 159 49, 169 51 C159 53, 156 56, 154 66 C152 56, 149 53, 139 51 C149 49, 152 46, 154 36 Z" fill="#8B5CF6" stroke="#111318" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Grounding ink accent dots -->
+  <circle cx="44" cy="144" r="6" fill="#111318"/>
+  <circle cx="152" cy="146" r="4.5" fill="#111318"/>
 </svg>

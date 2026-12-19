@@ -1,7 +1,10 @@
 package dev.studyhelper.studyhelper.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.SystemClock
+import dev.studyhelper.studyhelper.bridge.FocusDifficulty
+import dev.studyhelper.studyhelper.bridge.WaitingRoomConfig
 import dev.studyhelper.studyhelper.protection.InvincibleWindowConfig
 import dev.studyhelper.studyhelper.protection.PerAppRule
 import dev.studyhelper.studyhelper.protection.ProtectionRecord
@@ -9,6 +12,7 @@ import dev.studyhelper.studyhelper.protection.ProtectionStatus
 import dev.studyhelper.studyhelper.protection.ReminderStyle
 import dev.studyhelper.studyhelper.protection.RuleIntegrityManager
 import dev.studyhelper.studyhelper.protection.TrustedClockSnapshot
+import dev.studyhelper.studyhelper.ui.WaitingRoomChallenge
 import dev.studyhelper.studyhelper.usage.DailyUsageCounter
 import dev.studyhelper.studyhelper.usage.UsageLimitEvaluator
 import dev.studyhelper.studyhelper.vpn.VpnGroupRule
@@ -25,6 +29,7 @@ import java.util.Locale
  */
 class EngineStore private constructor(
     private val db: EngineDatabase,
+    private val prefs: SharedPreferences,
     private val ruleIntegrity: RuleIntegrityManager = RuleIntegrityManager(),
 ) {
 
@@ -111,17 +116,62 @@ class EngineStore private constructor(
         )
     }
 
-    fun startFocusSession(durationMinutes: Int, locked: Boolean) {
+    fun startFocusSession(
+        durationMinutes: Int,
+        locked: Boolean,
+        difficulty: FocusDifficulty = FocusDifficulty.EASY,
+    ) {
         val mins = durationMinutes.coerceIn(1, 720)
         val until = SystemClock.elapsedRealtime() + mins * 60_000L
+        val effectiveLocked = locked || difficulty == FocusDifficulty.HARD
         val cur = getOrDefaultConfig()
         db.engineConfigDao().upsert(
             cur.copy(
                 focusDurationMinutes = mins,
                 focusUntilElapsedMs = until,
-                focusLocked = locked,
+                focusLocked = effectiveLocked,
             ),
         )
+        prefs.edit()
+            .putInt(KEY_FOCUS_DIFFICULTY, difficulty.raw)
+            .apply()
+    }
+
+    fun getFocusDifficulty(): FocusDifficulty {
+        val raw = prefs.getInt(KEY_FOCUS_DIFFICULTY, FocusDifficulty.EASY.raw)
+        return FocusDifficulty.ofRaw(raw) ?: FocusDifficulty.EASY
+    }
+
+    fun getWaitingRoomConfig(): WaitingRoomConfig {
+        return WaitingRoomConfig(
+            mindfulBreathingEnabled = prefs.getBoolean(KEY_WR_MINDFUL_BREATHING, true),
+            brainGameEnabled = prefs.getBoolean(KEY_WR_BRAIN_GAME, false),
+            pauseSeconds = prefs.getLong(KEY_WR_PAUSE_SECONDS, DEFAULT_PAUSE_SECONDS),
+        )
+    }
+
+    fun setWaitingRoomConfig(config: WaitingRoomConfig) {
+        prefs.edit()
+            .putBoolean(KEY_WR_MINDFUL_BREATHING, config.mindfulBreathingEnabled)
+            .putBoolean(KEY_WR_BRAIN_GAME, config.brainGameEnabled)
+            .putLong(KEY_WR_PAUSE_SECONDS, config.pauseSeconds.coerceIn(0L, 300L))
+            .apply()
+    }
+
+    fun nextIncreasingDelaySeconds(): Int {
+        val today = todayDayKey()
+        val storedDay = prefs.getString(KEY_FOCUS_BREAK_DAY, "") ?: ""
+        val currentAttempts = if (storedDay == today) {
+            prefs.getInt(KEY_FOCUS_BREAK_ATTEMPTS, 0)
+        } else {
+            0
+        }
+        val nextAttempts = currentAttempts + 1
+        prefs.edit()
+            .putString(KEY_FOCUS_BREAK_DAY, today)
+            .putInt(KEY_FOCUS_BREAK_ATTEMPTS, nextAttempts)
+            .apply()
+        return WaitingRoomChallenge.increasingDelaySeconds(nextAttempts)
     }
 
     fun stopFocusSession() {
@@ -576,12 +626,25 @@ class EngineStore private constructor(
     }
 
     companion object {
+        private const val PREFS_NAME = "studyhelper_engine_prefs"
+        private const val KEY_FOCUS_DIFFICULTY = "focus_difficulty"
+        private const val KEY_FOCUS_BREAK_DAY = "focus_break_attempts_day"
+        private const val KEY_FOCUS_BREAK_ATTEMPTS = "focus_break_attempts_count"
+        private const val KEY_WR_MINDFUL_BREATHING = "wr_mindful_breathing"
+        private const val KEY_WR_BRAIN_GAME = "wr_brain_game"
+        private const val KEY_WR_PAUSE_SECONDS = "wr_pause_seconds"
+        private const val DEFAULT_PAUSE_SECONDS = 12L
+
         @Volatile
         private var instance: EngineStore? = null
 
         fun getInstance(context: Context): EngineStore {
             return instance ?: synchronized(this) {
-                instance ?: EngineStore(EngineDatabase.getInstance(context)).also {
+                val appCtx = context.applicationContext
+                instance ?: EngineStore(
+                    db = EngineDatabase.getInstance(appCtx),
+                    prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
+                ).also {
                     instance = it
                 }
             }

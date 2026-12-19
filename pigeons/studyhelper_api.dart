@@ -125,18 +125,34 @@ class AntiDoomConfig {
   final int cooldownRemainingSeconds;
 }
 
+enum FocusDifficulty { easy, increasing, hard }
+
+class WaitingRoomConfig {
+  const WaitingRoomConfig({
+    required this.mindfulBreathingEnabled,
+    required this.brainGameEnabled,
+    required this.pauseSeconds,
+  });
+
+  final bool mindfulBreathingEnabled;
+  final bool brainGameEnabled;
+  final int pauseSeconds;
+}
+
 class FocusSessionState {
   const FocusSessionState({
     required this.active,
     required this.durationMinutes,
     required this.remainingSeconds,
     required this.locked,
+    required this.difficulty,
   });
 
   final bool active;
   final int durationMinutes;
   final int remainingSeconds;
   final bool locked;
+  final FocusDifficulty difficulty;
 }
 
 class OvernightConfig {
@@ -430,8 +446,15 @@ abstract class StudyHelperHostApi {
   void setThemeMode(AppThemeMode mode);
 
   FocusSessionState getFocusSessionState();
-  void startFocusSession(int durationMinutes, bool locked);
+  void startFocusSession(
+    int durationMinutes,
+    bool locked,
+    FocusDifficulty difficulty,
+  );
   void stopFocusSession();
+
+  WaitingRoomConfig getWaitingRoomConfig();
+  void setWaitingRoomConfig(WaitingRoomConfig config);
 
   OvernightConfig getOvernightConfig();
   void setOvernightConfig(

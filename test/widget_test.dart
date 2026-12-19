@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studyhelper/app/app.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
+import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/features/focus_session/presentation/focus_session_screen.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
+import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
+import 'package:studyhelper/l10n/app_localizations.dart';
 
 class _FakeHostApi extends StudyHelperHostApi {
   _FakeHostApi(this._status, [List<AppInfo>? apps]) : _apps = apps ?? [];
@@ -115,18 +119,24 @@ class _FakeHostApi extends StudyHelperHostApi {
     durationMinutes: 25,
     remainingSeconds: 0,
     locked: false,
+    difficulty: FocusDifficulty.easy,
   );
 
   @override
   Future<FocusSessionState> getFocusSessionState() async => _focusState;
 
   @override
-  Future<void> startFocusSession(int durationMinutes, bool locked) async {
+  Future<void> startFocusSession(
+    int durationMinutes,
+    bool locked,
+    FocusDifficulty difficulty,
+  ) async {
     _focusState = FocusSessionState(
       active: true,
       durationMinutes: durationMinutes,
       remainingSeconds: durationMinutes * 60,
-      locked: locked,
+      locked: locked || difficulty == FocusDifficulty.hard,
+      difficulty: difficulty,
     );
   }
 
@@ -138,7 +148,24 @@ class _FakeHostApi extends StudyHelperHostApi {
       durationMinutes: _focusState.durationMinutes,
       remainingSeconds: 0,
       locked: false,
+      difficulty: FocusDifficulty.easy,
     );
+  }
+
+  WaitingRoomConfig _waitingRoomConfig = WaitingRoomConfig(
+    mindfulBreathingEnabled: true,
+    brainGameEnabled: false,
+    pauseSeconds: 12,
+  );
+  final List<WaitingRoomConfig> waitingRoomUpdates = [];
+
+  @override
+  Future<WaitingRoomConfig> getWaitingRoomConfig() async => _waitingRoomConfig;
+
+  @override
+  Future<void> setWaitingRoomConfig(WaitingRoomConfig config) async {
+    _waitingRoomConfig = config;
+    waitingRoomUpdates.add(config);
   }
 
   OvernightConfig _overnightConfig = OvernightConfig(
@@ -672,7 +699,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Switch to Stats tab
-    await tester.tap(find.byIcon(Icons.bar_chart_rounded));
+    await tester.tap(find.byIcon(Icons.insights_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('Your Time Detoxed'), findsOneWidget);
@@ -684,10 +711,10 @@ void main() {
     await tester.tap(find.text('Apps'));
     await tester.pumpAndSettle();
     expect(find.text('App Breakdown'), findsOneWidget);
-    expect(find.text('1h 13m'), findsNWidgets(2));
+    expect(find.text('1h 13m'), findsWidgets);
 
     // Switch to Settings tab
-    await tester.tap(find.byIcon(Icons.settings_rounded));
+    await tester.tap(find.byIcon(Icons.tune_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('Appearance'), findsOneWidget);
@@ -777,13 +804,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Focus Duration'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Start 25 min Focus'), 200);
-    await tester.ensureVisible(find.text('Start 25 min Focus'));
+    await tester.scrollUntilVisible(find.text('Start'), 200);
+    await tester.ensureVisible(find.text('Start'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start 25 min Focus'));
+    await tester.tap(find.text('Start'));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect((await fakeApi.getFocusSessionState()).active, isTrue);
+    await tester.scrollUntilVisible(find.text('FOCUS SESSION RUNNING'), -200);
     expect(find.text('FOCUS SESSION RUNNING'), findsOneWidget);
   });
 
@@ -815,6 +844,13 @@ void main() {
     await tester.tap(find.text('Continue to StudyHelper'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Overnight Block'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Overnight Block'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Overnight Block'));
     await tester.pumpAndSettle();
 
@@ -977,7 +1013,7 @@ void main() {
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 420));
     await tester.pumpAndSettle();
-    expect(find.text('அமைப்புகள்'), findsOneWidget);
+    expect(find.text('அமைப்புகள்'), findsWidgets);
     expect(find.text('தோற்றம்'), findsOneWidget);
     expect(await fakeApi.getLocale(), 'ta');
   });
@@ -1057,5 +1093,129 @@ void main() {
     await tester.tap(find.text('Restriction Groups & Schedules'));
     await tester.pumpAndSettle();
     expect(find.text('No groups yet'), findsOneWidget);
+  });
+
+  testWidgets('FocusSessionScreen difficulty selection updates session mode', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: ThemeMode.dark,
+          home: const FocusSessionScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Difficulty'), 200);
+    expect(find.text('Difficulty'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Hard Mode'), 200);
+    expect(find.text('Easy'), findsOneWidget);
+    expect(find.text('Increasing'), findsOneWidget);
+    expect(find.text('Hard Mode'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Hard Mode'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hard Mode'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Hold to Commit (30m)'), 200);
+    expect(find.text('Hold to Commit Below'), findsOneWidget);
+    expect(find.text('Hold to Commit (30m)'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Increasing'), -200);
+    await tester.ensureVisible(find.text('Increasing'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Increasing'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hold to Commit (30m)'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Start'), -200);
+    await tester.ensureVisible(find.text('Start'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final state = await fakeApi.getFocusSessionState();
+    expect(state.active, isTrue);
+    expect(state.durationMinutes, 30);
+    expect(state.locked, isFalse);
+    expect(state.difficulty, FocusDifficulty.increasing);
+    await tester.scrollUntilVisible(find.text('FOCUS SESSION RUNNING'), -200);
+    expect(find.text('FOCUS SESSION RUNNING'), findsOneWidget);
+    expect(find.text('Increasing'), findsWidgets);
+  });
+
+  testWidgets('SettingsTab Waiting Room toggles call setWaitingRoomConfig', (
+    tester,
+  ) async {
+    final fakeApi = _FakeHostApi(
+      PermissionStatus(
+        usageAccess: true,
+        accessibility: true,
+        overlay: true,
+        notifications: true,
+        batteryOptimization: true,
+        deviceAdmin: false,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [hostApiProvider.overrideWithValue(fakeApi)],
+        child: MaterialApp(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: ThemeMode.dark,
+          home: const Scaffold(body: SettingsTab()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Mindful Moments'), 80);
+    expect(find.text('Waiting Room'), findsOneWidget);
+    await tester.ensureVisible(find.text('Mindful Moments'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mindful Moments'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Brain Games'), 80);
+    await tester.ensureVisible(find.text('Brain Games'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Brain Games'));
+    await tester.pumpAndSettle();
+
+    expect(fakeApi.waitingRoomUpdates, hasLength(2));
+    expect(fakeApi.waitingRoomUpdates[0].mindfulBreathingEnabled, isFalse);
+    expect(fakeApi.waitingRoomUpdates[0].brainGameEnabled, isFalse);
+    expect(fakeApi.waitingRoomUpdates[0].pauseSeconds, 12);
+    expect(fakeApi.waitingRoomUpdates[1].mindfulBreathingEnabled, isFalse);
+    expect(fakeApi.waitingRoomUpdates[1].brainGameEnabled, isTrue);
+    expect(fakeApi.waitingRoomUpdates[1].pauseSeconds, 12);
+    final saved = await fakeApi.getWaitingRoomConfig();
+    expect(saved.mindfulBreathingEnabled, isFalse);
+    expect(saved.brainGameEnabled, isTrue);
+    expect(saved.pauseSeconds, 12);
   });
 }

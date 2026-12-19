@@ -106,6 +106,7 @@ void main() {
           durationMinutes: 25,
           remainingSeconds: 600,
           locked: true,
+          difficulty: FocusDifficulty.easy,
         ),
         antiDoom: AntiDoomConfig(
           enabled: true,

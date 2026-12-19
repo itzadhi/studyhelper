@@ -15,6 +15,7 @@ import 'package:studyhelper/features/protection/application/invincible_window_co
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
 import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
 import 'package:studyhelper/features/settings/application/backup_service.dart';
+import 'package:studyhelper/features/settings/application/waiting_room_controller.dart';
 import 'package:studyhelper/shared/widgets/doodle_card.dart';
 import 'package:studyhelper/shared/widgets/window_chip.dart';
 
@@ -34,6 +35,8 @@ class SettingsTab extends ConsumerWidget {
     final vpn = ref.watch(vpnStateProvider).valueOrNull;
     final invincible = ref.watch(invincibleWindowProvider).valueOrNull;
     final versionInfo = ref.watch(appVersionInfoProvider).valueOrNull;
+    final waitingRoom = ref.watch(waitingRoomConfigProvider).valueOrNull;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return CustomScrollView(
       slivers: [
@@ -164,6 +167,34 @@ class SettingsTab extends ConsumerWidget {
                     onTap: () => context.push('/groups'),
                   ),
                 ],
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                'Waiting Room',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              _WaitingRoomSectionCard(
+                colors: colors,
+                isDark: isDark,
+                mindfulEnabled: waitingRoom?.mindfulBreathingEnabled ?? true,
+                brainGameEnabled: waitingRoom?.brainGameEnabled ?? false,
+                onToggleMindful: (value) async {
+                  await _handleWaitingRoomToggle(
+                    context,
+                    () => ref
+                        .read(waitingRoomConfigProvider.notifier)
+                        .setMindfulBreathing(value),
+                  );
+                },
+                onToggleBrainGame: (value) async {
+                  await _handleWaitingRoomToggle(
+                    context,
+                    () => ref
+                        .read(waitingRoomConfigProvider.notifier)
+                        .setBrainGame(value),
+                  );
+                },
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
@@ -321,6 +352,25 @@ class SettingsTab extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _handleWaitingRoomToggle(
+    BuildContext context,
+    Future<WaitingRoomUpdateResult> Function() action,
+  ) async {
+    try {
+      final result = await action();
+      if (!result.isOk && context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(result.lockedUntilMessage!)));
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not update Waiting Room: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _showLanguageDialog(
@@ -673,6 +723,130 @@ class _SettingsRow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _WaitingRoomSectionCard extends StatelessWidget {
+  const _WaitingRoomSectionCard({
+    required this.colors,
+    required this.isDark,
+    required this.mindfulEnabled,
+    required this.brainGameEnabled,
+    required this.onToggleMindful,
+    required this.onToggleBrainGame,
+  });
+
+  final AppColors colors;
+  final bool isDark;
+  final bool mindfulEnabled;
+  final bool brainGameEnabled;
+  final ValueChanged<bool> onToggleMindful;
+  final ValueChanged<bool> onToggleBrainGame;
+
+  @override
+  Widget build(BuildContext context) {
+    final violet = OpalPalette.violet(isDark);
+    return DoodleCard(
+      fillColor: colors.bgSurface,
+      borderColor: colors.borderSubtle,
+      child: Column(
+        children: [
+          _WaitingRoomToggleRow(
+            icon: Icons.air_rounded,
+            title: 'Mindful Moments',
+            subtitle: 'Breathing Exercises',
+            value: mindfulEnabled,
+            accent: colors.accentTeal,
+            colors: colors,
+            isDark: isDark,
+            onChanged: onToggleMindful,
+          ),
+          Divider(height: 1, indent: 48, color: colors.borderSubtle),
+          _WaitingRoomToggleRow(
+            icon: Icons.calculate_outlined,
+            title: 'Brain Games',
+            subtitle: 'Math Games',
+            value: brainGameEnabled,
+            accent: violet,
+            colors: colors,
+            isDark: isDark,
+            onChanged: onToggleBrainGame,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WaitingRoomToggleRow extends StatelessWidget {
+  const _WaitingRoomToggleRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.accent,
+    required this.colors,
+    required this.isDark,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final Color accent;
+  final AppColors colors;
+  final bool isDark;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: value
+            ? RadialGradient(
+                center: const Alignment(0.85, -0.5),
+                radius: 1.45,
+                colors: [
+                  accent.withValues(alpha: isDark ? 0.18 : 0.12),
+                  accent.withValues(alpha: 0.0),
+                ],
+              )
+            : null,
+      ),
+      child: SwitchListTile(
+        secondary: Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: value
+                ? accent.withValues(alpha: isDark ? 0.2 : 0.14)
+                : colors.bgSurfaceAlt,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            icon,
+            size: 18,
+            color: value ? accent : colors.textSecondary,
+          ),
+        ),
+        title: Text(
+          title,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: colors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colors.textSecondary),
+        ),
+        activeTrackColor: accent,
+        value: value,
+        onChanged: onChanged,
       ),
     );
   }

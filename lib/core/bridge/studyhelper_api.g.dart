@@ -108,6 +108,8 @@ enum PermissionType {
   deviceAdmin,
 }
 
+enum FocusDifficulty { easy, increasing, hard }
+
 enum ProtectionLevel { unprotected, protected, requested, unlockWindow }
 
 enum AppReminderStyle { toast, notification, off }
@@ -579,12 +581,70 @@ class AntiDoomConfig {
   }
 }
 
+class WaitingRoomConfig {
+  WaitingRoomConfig({
+    required this.mindfulBreathingEnabled,
+    required this.brainGameEnabled,
+    required this.pauseSeconds,
+  });
+
+  bool mindfulBreathingEnabled;
+
+  bool brainGameEnabled;
+
+  int pauseSeconds;
+
+  List<Object?> _toList() {
+    return <Object?>[mindfulBreathingEnabled, brainGameEnabled, pauseSeconds];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static WaitingRoomConfig decode(Object result) {
+    result as List<Object?>;
+    return WaitingRoomConfig(
+      mindfulBreathingEnabled: result[0]! as bool,
+      brainGameEnabled: result[1]! as bool,
+      pauseSeconds: result[2]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! WaitingRoomConfig || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(
+          mindfulBreathingEnabled,
+          other.mindfulBreathingEnabled,
+        ) &&
+        _deepEquals(brainGameEnabled, other.brainGameEnabled) &&
+        _deepEquals(pauseSeconds, other.pauseSeconds);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'WaitingRoomConfig(mindfulBreathingEnabled: $mindfulBreathingEnabled, brainGameEnabled: $brainGameEnabled, pauseSeconds: $pauseSeconds)';
+  }
+}
+
 class FocusSessionState {
   FocusSessionState({
     required this.active,
     required this.durationMinutes,
     required this.remainingSeconds,
     required this.locked,
+    required this.difficulty,
   });
 
   bool active;
@@ -595,8 +655,16 @@ class FocusSessionState {
 
   bool locked;
 
+  FocusDifficulty difficulty;
+
   List<Object?> _toList() {
-    return <Object?>[active, durationMinutes, remainingSeconds, locked];
+    return <Object?>[
+      active,
+      durationMinutes,
+      remainingSeconds,
+      locked,
+      difficulty,
+    ];
   }
 
   Object encode() {
@@ -610,6 +678,7 @@ class FocusSessionState {
       durationMinutes: result[1]! as int,
       remainingSeconds: result[2]! as int,
       locked: result[3]! as bool,
+      difficulty: result[4]! as FocusDifficulty,
     );
   }
 
@@ -625,7 +694,8 @@ class FocusSessionState {
     return _deepEquals(active, other.active) &&
         _deepEquals(durationMinutes, other.durationMinutes) &&
         _deepEquals(remainingSeconds, other.remainingSeconds) &&
-        _deepEquals(locked, other.locked);
+        _deepEquals(locked, other.locked) &&
+        _deepEquals(difficulty, other.difficulty);
   }
 
   @override
@@ -634,7 +704,7 @@ class FocusSessionState {
 
   @override
   String toString() {
-    return 'FocusSessionState(active: $active, durationMinutes: $durationMinutes, remainingSeconds: $remainingSeconds, locked: $locked)';
+    return 'FocusSessionState(active: $active, durationMinutes: $durationMinutes, remainingSeconds: $remainingSeconds, locked: $locked, difficulty: $difficulty)';
   }
 }
 
@@ -1687,74 +1757,80 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PermissionType) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is ProtectionLevel) {
+    } else if (value is FocusDifficulty) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    } else if (value is AppReminderStyle) {
+    } else if (value is ProtectionLevel) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    } else if (value is PermissionStatus) {
+    } else if (value is AppReminderStyle) {
       buffer.putUint8(133);
-      writeValue(buffer, value.encode());
-    } else if (value is AppInfo) {
+      writeValue(buffer, value.index);
+    } else if (value is PermissionStatus) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is AppUsageSummary) {
+    } else if (value is AppInfo) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is DailyUsagePoint) {
+    } else if (value is AppUsageSummary) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is UsageSession) {
+    } else if (value is DailyUsagePoint) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is UsageStatsSnapshot) {
+    } else if (value is UsageSession) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is AntiDoomConfig) {
+    } else if (value is UsageStatsSnapshot) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is FocusSessionState) {
+    } else if (value is AntiDoomConfig) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is OvernightConfig) {
+    } else if (value is WaitingRoomConfig) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is ProtectionState) {
+    } else if (value is FocusSessionState) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is VpnGroup) {
+    } else if (value is OvernightConfig) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is PerAppRestrictionState) {
+    } else if (value is ProtectionState) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is SessionUndoItem) {
+    } else if (value is VpnGroup) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is PendingRemovalItem) {
+    } else if (value is PerAppRestrictionState) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is AppVersionInfo) {
+    } else if (value is SessionUndoItem) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is VpnSharedUidWarning) {
+    } else if (value is PendingRemovalItem) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is VpnState) {
+    } else if (value is AppVersionInfo) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is VpnAttemptStat) {
+    } else if (value is VpnSharedUidWarning) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is VpnHardeningStatus) {
+    } else if (value is VpnState) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is VpnDiagnostics) {
+    } else if (value is VpnAttemptStat) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    } else if (value is InvincibleWindowState) {
+    } else if (value is VpnHardeningStatus) {
       buffer.putUint8(153);
+      writeValue(buffer, value.encode());
+    } else if (value is VpnDiagnostics) {
+      buffer.putUint8(154);
+      writeValue(buffer, value.encode());
+    } else if (value is InvincibleWindowState) {
+      buffer.putUint8(155);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1772,51 +1848,56 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : PermissionType.values[value];
       case 131:
         final value = readValue(buffer) as int?;
-        return value == null ? null : ProtectionLevel.values[value];
+        return value == null ? null : FocusDifficulty.values[value];
       case 132:
         final value = readValue(buffer) as int?;
-        return value == null ? null : AppReminderStyle.values[value];
+        return value == null ? null : ProtectionLevel.values[value];
       case 133:
-        return PermissionStatus.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : AppReminderStyle.values[value];
       case 134:
-        return AppInfo.decode(readValue(buffer)!);
+        return PermissionStatus.decode(readValue(buffer)!);
       case 135:
-        return AppUsageSummary.decode(readValue(buffer)!);
+        return AppInfo.decode(readValue(buffer)!);
       case 136:
-        return DailyUsagePoint.decode(readValue(buffer)!);
+        return AppUsageSummary.decode(readValue(buffer)!);
       case 137:
-        return UsageSession.decode(readValue(buffer)!);
+        return DailyUsagePoint.decode(readValue(buffer)!);
       case 138:
-        return UsageStatsSnapshot.decode(readValue(buffer)!);
+        return UsageSession.decode(readValue(buffer)!);
       case 139:
-        return AntiDoomConfig.decode(readValue(buffer)!);
+        return UsageStatsSnapshot.decode(readValue(buffer)!);
       case 140:
-        return FocusSessionState.decode(readValue(buffer)!);
+        return AntiDoomConfig.decode(readValue(buffer)!);
       case 141:
-        return OvernightConfig.decode(readValue(buffer)!);
+        return WaitingRoomConfig.decode(readValue(buffer)!);
       case 142:
-        return ProtectionState.decode(readValue(buffer)!);
+        return FocusSessionState.decode(readValue(buffer)!);
       case 143:
-        return VpnGroup.decode(readValue(buffer)!);
+        return OvernightConfig.decode(readValue(buffer)!);
       case 144:
-        return PerAppRestrictionState.decode(readValue(buffer)!);
+        return ProtectionState.decode(readValue(buffer)!);
       case 145:
-        return SessionUndoItem.decode(readValue(buffer)!);
+        return VpnGroup.decode(readValue(buffer)!);
       case 146:
-        return PendingRemovalItem.decode(readValue(buffer)!);
+        return PerAppRestrictionState.decode(readValue(buffer)!);
       case 147:
-        return AppVersionInfo.decode(readValue(buffer)!);
+        return SessionUndoItem.decode(readValue(buffer)!);
       case 148:
-        return VpnSharedUidWarning.decode(readValue(buffer)!);
+        return PendingRemovalItem.decode(readValue(buffer)!);
       case 149:
-        return VpnState.decode(readValue(buffer)!);
+        return AppVersionInfo.decode(readValue(buffer)!);
       case 150:
-        return VpnAttemptStat.decode(readValue(buffer)!);
+        return VpnSharedUidWarning.decode(readValue(buffer)!);
       case 151:
-        return VpnHardeningStatus.decode(readValue(buffer)!);
+        return VpnState.decode(readValue(buffer)!);
       case 152:
-        return VpnDiagnostics.decode(readValue(buffer)!);
+        return VpnAttemptStat.decode(readValue(buffer)!);
       case 153:
+        return VpnHardeningStatus.decode(readValue(buffer)!);
+      case 154:
+        return VpnDiagnostics.decode(readValue(buffer)!);
+      case 155:
         return InvincibleWindowState.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2137,7 +2218,11 @@ class StudyHelperHostApi {
     return pigeonVar_replyValue! as FocusSessionState;
   }
 
-  Future<void> startFocusSession(int durationMinutes, bool locked) async {
+  Future<void> startFocusSession(
+    int durationMinutes,
+    bool locked,
+    FocusDifficulty difficulty,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.startFocusSession$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -2146,7 +2231,7 @@ class StudyHelperHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[durationMinutes, locked],
+      <Object?>[durationMinutes, locked, difficulty],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
@@ -2166,6 +2251,45 @@ class StudyHelperHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<WaitingRoomConfig> getWaitingRoomConfig() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.getWaitingRoomConfig$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as WaitingRoomConfig;
+  }
+
+  Future<void> setWaitingRoomConfig(WaitingRoomConfig config) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.studyhelper.StudyHelperHostApi.setWaitingRoomConfig$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[config],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(

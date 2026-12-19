@@ -1,15 +1,16 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/features/app_picker/application/monitored_apps_controller.dart';
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
 import 'package:studyhelper/shared/widgets/custom_minutes_dialog.dart';
 import 'package:studyhelper/shared/widgets/doodle_card.dart';
 import 'package:studyhelper/shared/widgets/doodle_header.dart';
-import 'package:studyhelper/shared/widgets/doodle_motif_background.dart';
+import 'package:studyhelper/shared/widgets/hold_to_commit_button.dart';
+import 'package:studyhelper/shared/widgets/opal_timer_bezel.dart';
 import 'package:studyhelper/shared/widgets/pip_doodle.dart';
-import 'package:studyhelper/shared/widgets/stat_card.dart';
-import 'package:studyhelper/shared/widgets/tick_slider.dart';
 
 class FocusSessionScreen extends ConsumerStatefulWidget {
   const FocusSessionScreen({super.key});
@@ -19,18 +20,21 @@ class FocusSessionScreen extends ConsumerStatefulWidget {
 }
 
 class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
-  static const _presets = [5, 10, 15, 25, 45, 60, 90, 120, 240, 480];
-  int _selectedMinutes = 25;
-  bool _strictLock = false;
+  int _selectedMinutes = 30;
+  FocusDifficulty _difficulty = FocusDifficulty.easy;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final focusAsync = ref.watch(focusSessionProvider);
     final focusState = focusAsync.valueOrNull;
     final isActive = focusState?.active ?? false;
-    final sliderIndex = _nearestPresetIndex(_selectedMinutes);
+    final isLocked = isActive && (focusState?.locked ?? false);
+    final activeDifficulty = isActive
+        ? (focusState?.difficulty ?? _difficulty)
+        : _difficulty;
+    final monitoredCount = ref.watch(monitoredAppsProvider).length;
+    final isHardSelected = !isActive && _difficulty == FocusDifficulty.hard;
 
     return Scaffold(
       body: CustomScrollView(
@@ -72,7 +76,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                 eyebrow: 'Deep focus session',
                 titleRegular: 'Block ',
                 titleBold: 'All Apps\nRight Now',
-                pose: PipPose.reading,
+                pose: PipPose.timer,
               ),
             ),
           ),
@@ -85,203 +89,168 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
             ),
             sliver: SliverList.list(
               children: [
-                if (isActive && focusState != null) ...[
-                  DoodleCard(
-                    fillColor: colors.bgSurface,
-                    borderColor: colors.accentAmber,
-                    borderWidth: 2,
-                    padding: const EdgeInsets.all(AppSpacing.xxl),
-                    motif: DoodleMotif.spark,
-                    motifSize: 86,
-                    motifRight: -12,
-                    motifBottom: -14,
-                    motifOpacity: 0.30,
-                    motifColor: isDark
-                        ? colors.accentAmber
-                        : colors.textPrimary,
-                    child: Center(
-                      child: Column(
-                        children: [
-                          Text(
-                            'FOCUS SESSION RUNNING',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.1,
-                              color: colors.accentAmber,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          Text(
-                            formatCountdownMmSs(focusState.remainingSeconds),
-                            style: TextStyle(
-                              fontSize: 44,
-                              fontWeight: FontWeight.w800,
-                              color: colors.textPrimary,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                          ),
-                        ],
+                if (isActive) ...[
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.radio_button_checked_rounded,
+                        size: 14,
+                        color: colors.accentMint,
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                ] else ...[
-                  StatCard(
-                    label: 'Focus Duration',
-                    value: formatMinutesLabel(_selectedMinutes),
-                    accentColor: colors.accentAmber,
-                    selected: true,
-                    onTap: () => _pickCustom(context),
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  GestureDetector(
-                    onTap: () => _pickCustom(context),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          formatMinutesLabel(_selectedMinutes),
+                      const SizedBox(width: AppSpacing.xs + 2),
+                      Expanded(
+                        child: Text(
+                          'FOCUS SESSION RUNNING',
                           style: TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w800,
-                            color: colors.textPrimary,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.1,
+                            color: colors.accentMint,
                           ),
                         ),
-                        const SizedBox(width: AppSpacing.xs),
-                        Icon(
-                          Icons.edit_rounded,
-                          size: 16,
-                          color: colors.textSecondary,
+                      ),
+                      _DifficultyBadge(
+                        difficulty: activeDifficulty,
+                        colors: colors,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                ] else ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Focus Duration',
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'of distraction-free focus (tap number for custom hr/min)',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  RulerTickSlider(
-                    count: _presets.length,
-                    selectedIndex: sliderIndex,
-                    thumbColor: colors.accentAmber,
-                    ringColor: colors.bgSurface,
-                    tickColor: colors.textSecondary.withValues(alpha: 0.45),
-                    onChanged: (idx) =>
-                        setState(() => _selectedMinutes = _presets[idx]),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    'Distracting apps will be blocked for ${formatMinutesLabel(_selectedMinutes)}.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  DoodleCard(
-                    fillColor: colors.bgSurface,
-                    borderColor: colors.borderSubtle,
-                    child: SwitchListTile(
-                      secondary: Icon(
-                        Icons.lock_outline_rounded,
-                        color: colors.textPrimary,
                       ),
-                      title: const Text("Lock Session (Can't end early)"),
-                      subtitle: Text(
-                        'Once started, this session runs until the timer finishes',
-                        style: Theme.of(context).textTheme.bodyMedium,
+                      TextButton.icon(
+                        onPressed: () => _pickCustom(context),
+                        icon: const Icon(Icons.edit_rounded, size: 15),
+                        label: const Text('Custom'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: colors.textSecondary,
+                          visualDensity: VisualDensity.compact,
+                        ),
                       ),
-                      value: _strictLock,
-                      onChanged: (v) => setState(() => _strictLock = v),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.xxl),
+                  const SizedBox(height: AppSpacing.sm),
                 ],
-                if (isActive && (focusState?.locked ?? false))
-                  Container(
+                OpalTimerBezel(
+                  durationMinutes: isActive && focusState != null
+                      ? focusState.durationMinutes
+                      : _selectedMinutes,
+                  remainingSeconds: isActive && focusState != null
+                      ? focusState.remainingSeconds
+                      : null,
+                  minMinutes: 5,
+                  maxMinutes: 480,
+                  stepMinutes: 5,
+                  isRunning: isActive,
+                  showBlockAppsChip: true,
+                  isBlockingApps: true,
+                  blockAppsLabel: monitoredCount > 0
+                      ? 'Block Apps ($monitoredCount)'
+                      : 'Block Apps',
+                  startLabel: isHardSelected ? 'Hold to Commit Below' : 'Start',
+                  stopLabel: 'End Session',
+                  onDurationChanged: isActive
+                      ? null
+                      : (mins) => setState(() => _selectedMinutes = mins),
+                  onToggleBlockApps: () => context.push('/apps'),
+                  onStart: isActive || isHardSelected
+                      ? null
+                      : () => _startSession(context),
+                  onStop: isActive && !isLocked
+                      ? () => _stopSession(context)
+                      : null,
+                ),
+                if (isLocked) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  DoodleCard(
+                    fillColor: colors.bgSurfaceAlt,
+                    borderColor: colors.accentCoral.withValues(alpha: 0.4),
+                    borderRadius: AppRadii.pill,
                     padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.lg,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.bgSurfaceAlt,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                      border: Border.all(color: colors.borderSubtle),
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
                           Icons.lock_rounded,
-                          size: 18,
-                          color: colors.accentCobalt,
+                          size: 16,
+                          color: colors.accentCoral,
                         ),
                         const SizedBox(width: AppSpacing.sm),
-                        Text(
-                          'Strict Lock active — cannot end early',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: colors.textPrimary,
+                        Flexible(
+                          child: Text(
+                            'Hard Mode active — cannot end early',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: colors.textPrimary,
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  )
-                else
-                  FilledButton(
-                    onPressed: () async {
-                      if (isActive) {
-                        await ref.read(focusSessionProvider.notifier).stop();
-                      } else {
-                        await ref
-                            .read(focusSessionProvider.notifier)
-                            .start(_selectedMinutes, locked: _strictLock);
-                      }
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              isActive
-                                  ? 'Focus session ended.'
-                                  : 'Focus session started for ${formatMinutesLabel(_selectedMinutes)}.',
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                    style: FilledButton.styleFrom(
-                      backgroundColor: isActive
-                          ? colors.accentCoral
-                          : colors.accentCobalt,
-                      foregroundColor: colors.onAccent,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.lg,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadii.pill),
-                      ),
-                    ),
-                    child: Text(
-                      isActive
-                          ? 'End Focus Session'
-                          : 'Start ${formatMinutesLabel(_selectedMinutes)} Focus',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
                   ),
+                ],
+                const SizedBox(height: AppSpacing.xl),
+                Text(
+                  'Difficulty',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _DifficultySelectorCard(
+                  selected: activeDifficulty,
+                  enabled: !isActive,
+                  onChanged: (next) => setState(() => _difficulty = next),
+                ),
+                if (isHardSelected) ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  HoldToCommitButton(
+                    label: 'Hold to Commit (${_selectedMinutes}m)',
+                    completedLabel: 'Session Locked',
+                    consequenceCaption:
+                        "You won't be able to cancel, bypass, or edit this.",
+                    accentColor: colors.accentCoral,
+                    onCommitted: () => _startSession(context),
+                  ),
+                ],
               ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _startSession(BuildContext context) async {
+    final locked = _difficulty == FocusDifficulty.hard;
+    await ref
+        .read(focusSessionProvider.notifier)
+        .start(_selectedMinutes, locked: locked, difficulty: _difficulty);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Focus session started for ${formatMinutesLabel(_selectedMinutes)}.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _stopSession(BuildContext context) async {
+    await ref.read(focusSessionProvider.notifier).stop();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Focus session ended.')));
   }
 
   Future<void> _pickCustom(BuildContext context) async {
@@ -296,17 +265,219 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
       setState(() => _selectedMinutes = custom);
     }
   }
+}
 
-  int _nearestPresetIndex(int minutes) {
-    var bestIdx = 0;
-    var bestDiff = (minutes - _presets[0]).abs();
-    for (var i = 1; i < _presets.length; i++) {
-      final diff = (minutes - _presets[i]).abs();
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        bestIdx = i;
-      }
-    }
-    return bestIdx;
+class _DifficultyBadge extends StatelessWidget {
+  const _DifficultyBadge({required this.difficulty, required this.colors});
+
+  final FocusDifficulty difficulty;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final (label, color) = switch (difficulty) {
+      FocusDifficulty.easy => ('Easy', colors.accentMint),
+      FocusDifficulty.increasing => ('Increasing', colors.accentAmber),
+      FocusDifficulty.hard => ('Hard Mode', colors.accentCoral),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 2,
+        vertical: 3,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.16 : 0.12),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        border: Border.all(color: color.withValues(alpha: 0.4), width: 1.0),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
+class _DifficultySelectorCard extends StatelessWidget {
+  const _DifficultySelectorCard({
+    required this.selected,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final FocusDifficulty selected;
+  final bool enabled;
+  final ValueChanged<FocusDifficulty> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final tiers = [
+      (
+        value: FocusDifficulty.easy,
+        title: 'Easy',
+        description: 'Normal session. End early whenever you need.',
+        icon: Icons.spa_rounded,
+        accent: colors.accentMint,
+      ),
+      (
+        value: FocusDifficulty.increasing,
+        title: 'Increasing',
+        description: 'Longer pause each time you try to leave early.',
+        icon: Icons.trending_up_rounded,
+        accent: colors.accentAmber,
+      ),
+      (
+        value: FocusDifficulty.hard,
+        title: 'Hard Mode',
+        description: 'Strictly locked until the timer finishes.',
+        icon: Icons.lock_rounded,
+        accent: colors.accentCoral,
+      ),
+    ];
+
+    return DoodleCard(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        children: [
+          for (var i = 0; i < tiers.length; i++) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.xs + 2),
+            _DifficultyTierTile(
+              title: tiers[i].title,
+              description: tiers[i].description,
+              icon: tiers[i].icon,
+              accent: tiers[i].accent,
+              selected: selected == tiers[i].value,
+              enabled: enabled,
+              onTap: () => onChanged(tiers[i].value),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DifficultyTierTile extends StatelessWidget {
+  const _DifficultyTierTile({
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.accent,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String title;
+  final String description;
+  final IconData icon;
+  final Color accent;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Semantics(
+      button: enabled,
+      selected: selected,
+      enabled: enabled,
+      label: '$title difficulty. $description',
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadii.tile),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadii.tile),
+              color: selected ? colors.bgSurfaceAlt : Colors.transparent,
+              gradient: selected
+                  ? RadialGradient(
+                      center: const Alignment(-0.85, -0.7),
+                      radius: 1.5,
+                      colors: [
+                        accent.withValues(alpha: isDark ? 0.18 : 0.12),
+                        accent.withValues(alpha: 0.0),
+                      ],
+                    )
+                  : null,
+              border: Border.all(
+                color: selected
+                    ? accent.withValues(alpha: isDark ? 0.5 : 0.4)
+                    : colors.borderSubtle.withValues(alpha: 0.6),
+                width: selected ? 1.25 : 1.0,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? accent.withValues(alpha: isDark ? 0.2 : 0.14)
+                        : colors.bgSurfaceAlt,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 18,
+                    color: selected ? accent : colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: selected
+                              ? colors.textPrimary
+                              : colors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        description,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 20,
+                  color: selected
+                      ? accent
+                      : colors.textSecondary.withValues(alpha: 0.5),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -1,20 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
-  <!-- Pip Resting (Dark) -->
-  <path d="M24 152 C60 150, 122 150, 156 152" stroke="#F5F2EB" stroke-width="3" stroke-linecap="round"/>
-  <path d="M54 46 C44 49, 40 60, 44 69 C48 78, 59 81, 68 77 C58 78, 51 71, 51 61 C51 54, 52 49, 54 46 Z" fill="#FDE047" stroke="#F5F2EB" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="36" cy="44" r="2.2" fill="#8AA6FF"/>
-  <circle cx="72" cy="40" r="1.8" fill="#5EEAD4"/>
-  <path d="M68 88 L76 88 L68 96 L76 96" stroke="#B3B0A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Pip Resting (Dark: Opal Obsidian) -->
+  <!-- Muted luminous violet arch spot halo -->
+  <path d="M32 166 L32 114 C32 68, 66 36, 108 38 C148 40, 174 72, 174 114 L174 166 Z" fill="#A78BFA" fill-opacity="0.24"/>
 
-  <rect x="34" y="132" width="48" height="16" rx="4" fill="#212036" stroke="#F5F2EB" stroke-width="3"/>
-  <path d="M42 138 L74 138" stroke="#B3B0A6" stroke-width="2" stroke-linecap="round"/>
+  <!-- Ground baseline & contact shadow -->
+  <path d="M22 166 L178 166" stroke="#EAE8E3" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="130" cy="166" rx="32" ry="4.5" fill="#13151A"/>
 
-  <path d="M92 151 C92 141, 104 136, 120 136 C136 136, 148 141, 148 151 Z" fill="#212036" stroke="#F5F2EB" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M120 136 L134 114 L112 96" stroke="#F5F2EB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="134" cy="114" r="5" fill="#FDE047" stroke="#F5F2EB" stroke-width="3"/>
+  <!-- Crescent moon & quiet sleep marks -->
+  <path d="M62 46 C46 50, 40 66, 47 80 C54 93, 70 97, 83 89 C69 90, 58 80, 57 66 C56 57, 58 50, 62 46 Z" fill="#FBBF24"/>
+  <path d="M84 96 L96 96 L84 108 L96 108" stroke="#EAE8E3" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="38" cy="54" r="3.4" fill="#EAE8E3"/>
+  <circle cx="92" cy="48" r="3.2" fill="#A78BFA"/>
 
-  <path d="M80 100 C84 80, 104 72, 118 82 L124 98 C108 108, 90 108, 80 100 Z" fill="#8AA6FF" stroke="#F5F2EB" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="114" cy="86" r="5" fill="#1D2026" stroke="#F5F2EB" stroke-width="2.5"/>
-  <ellipse cx="98" cy="103" rx="12" ry="4" transform="rotate(-10 98 103)" fill="#262A33" stroke="#F5F2EB" stroke-width="2.5"/>
-  <path d="M93 90 C95 92, 98 92, 100 90 M104 89 C106 91, 109 91, 111 89" stroke="#111318" stroke-width="2" stroke-linecap="round"/>
+  <!-- Closed stacked hardcover notebook -->
+  <rect x="30" y="144" width="58" height="20" rx="6" fill="#13151A" stroke="#EAE8E3" stroke-width="3.2"/>
+  <path d="M36 144 L44 144 L44 164 L36 164 C32 164, 30 161, 30 158 L30 150 C30 147, 32 144, 36 144 Z" fill="#EAE8E3"/>
+  <path d="M52 154 L78 154" stroke="#EAE8E3" stroke-width="3" stroke-linecap="round"/>
+  <rect x="84" y="150" width="9" height="8" rx="2.5" fill="#FBBF24"/>
+
+  <!-- Lowered resting arm struts -->
+  <path d="M127 146 L142 126 L151 131 L136 150 Z" fill="#13151A" stroke="#EAE8E3" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M142 130 L118 106 L126 100 L150 124 Z" fill="#13151A" stroke="#EAE8E3" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Pip weighted dome base -->
+  <path d="M100 164 C100 148, 113 140, 130 140 C147 140, 160 148, 160 164 Z" fill="#13151A" stroke="#EAE8E3" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M100 164 C100 159, 104 156, 110 156 L150 156 C156 156, 160 159, 160 164 Z" fill="#EAE8E3"/>
+  <rect x="110" y="145" width="10" height="6" rx="3" fill="#A78BFA"/>
+
+  <!-- Elbow hinge pivot -->
+  <circle cx="147" cy="128" r="8.5" fill="#EAE8E3"/>
+  <circle cx="147" cy="128" r="3.4" fill="#13151A"/>
+
+  <!-- Sleepy bowed Pip head -->
+  <g transform="translate(108 102) rotate(-26)">
+    <rect x="-11" y="-38" width="22" height="13" rx="6" fill="#EAE8E3"/>
+    <path d="M-15 -26 C-26 -23, -32 -10, -35 15 L35 15 C32 -10, 26 -23, 15 -26 Z" fill="#13151A" stroke="#EAE8E3" stroke-width="3.4" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="17" rx="35" ry="9.5" fill="#13151A" stroke="#EAE8E3" stroke-width="3.2"/>
+    <circle cx="0" cy="20" r="8.5" fill="#A78BFA" fill-opacity="0.7" stroke="#EAE8E3" stroke-width="3"/>
+    <path d="M-16 -9 Q-11 -4, -6 -9" stroke="#EAE8E3" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M6 -9 Q11 -4, 16 -9" stroke="#EAE8E3" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M-5 0 Q0 3.5, 5 0" stroke="#EAE8E3" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-20 -13 C-23 -8, -24 -3, -25 2" stroke="#EAE8E3" stroke-width="3" stroke-linecap="round"/>
+  </g>
 </svg>

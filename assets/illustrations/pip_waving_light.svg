@@ -1,40 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
-  <!-- Pip Waving (Light: Warm Sketchbook Paper Ink) -->
-  <!-- Desk ground sketch line -->
-  <path d="M24 152 C56 150, 124 150, 156 152" stroke="#1C1B18" stroke-width="3" stroke-linecap="round"/>
-  <!-- Small open sketchbook at left -->
-  <path d="M28 144 L28 122 C28 119, 31 117, 34 118 L56 123 L78 118 C81 117, 84 119, 84 122 L84 144 C70 140, 60 142, 56 146 C52 142, 42 140, 28 144 Z" fill="#FFF1B8" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M56 123 L56 146" stroke="#1C1B18" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M35 127 L49 130 M35 134 L48 136 M63 130 L76 127 M64 136 L76 134" stroke="#57534E" stroke-width="2" stroke-linecap="round"/>
-  <!-- Bookmark ribbon -->
-  <path d="M62 121 L62 135 L66 131 L70 135 L70 119" fill="#C2412D" stroke="#1C1B18" stroke-width="2" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Pip Waving (Light: Warm Opal Paper) -->
+  <!-- Cobalt flat organic spot halo -->
+  <path d="M104 32 C142 30, 174 58, 172 98 C170 138, 144 166, 98 166 C56 166, 26 138, 28 98 C30 60, 62 34, 104 32 Z" fill="#DBEAFE"/>
 
-  <!-- Pip Lamp Base -->
-  <path d="M90 151 C90 141, 102 136, 118 136 C134 136, 146 141, 146 151 Z" fill="#D2ECFA" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M102 144 C112 142, 124 142, 134 144" stroke="#2B4CE0" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Ground baseline & solid ink contact shadow -->
+  <path d="M26 166 L174 166" stroke="#111318" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="118" cy="166" rx="34" ry="5" fill="#111318"/>
+  <ellipse cx="56" cy="166" rx="20" ry="4" fill="#111318"/>
 
-  <!-- Pip Articulated Arm -->
-  <path d="M118 136 L132 104 L112 76" stroke="#1C1B18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="132" cy="104" r="5" fill="#FFF1B8" stroke="#1C1B18" stroke-width="3"/>
+  <!-- Mini pocket sketchbook prop -->
+  <g transform="rotate(-5 56 146)">
+    <rect x="38" y="128" width="36" height="36" rx="6" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M44 128 L49 128 L49 164 L44 164 C40 164, 38 161, 38 158 L38 134 C38 131, 40 128, 44 128 Z" fill="#111318"/>
+    <path d="M56 141 L67 141 M56 149 L64 149" stroke="#111318" stroke-width="3" stroke-linecap="round"/>
+    <path d="M62 128 L62 138 L66 134.5 L70 138 L70 128 Z" fill="#FBBF24" stroke="#111318" stroke-width="3" stroke-linejoin="round"/>
+  </g>
 
-  <!-- Pip Waving Little Arm -->
-  <path d="M126 108 C139 102, 148 92, 150 78" stroke="#1C1B18" stroke-width="3" stroke-linecap="round"/>
-  <path d="M145 81 L150 75 L155 82" stroke="#2B4CE0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M156 72 C160 76, 160 82, 156 86" stroke="#0F766E" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Pip waving arm (ribbon silhouette + ink mitten) -->
+  <path d="M138 110 C154 106, 162 94, 162 78" stroke="#111318" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="162" cy="76" r="6" fill="#111318"/>
+  <path d="M172 68 C176 73, 176 81, 172 86" stroke="#3B82F6" stroke-width="3.2" stroke-linecap="round"/>
 
-  <!-- Pip Lamp Head / Shade -->
-  <path d="M80 78 C83 56, 104 46, 120 56 L128 74 C112 85, 92 86, 80 78 Z" fill="#2B4CE0" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <!-- Lamp Collar -->
-  <circle cx="114" cy="60" r="6" fill="#FAF7F0" stroke="#1C1B18" stroke-width="2.5"/>
-  <!-- Warm Bulb Rim + Friendly Face -->
-  <ellipse cx="97" cy="80" rx="14" ry="5.5" transform="rotate(-14 97 80)" fill="#FFF1B8" stroke="#1C1B18" stroke-width="2.5"/>
-  <!-- Friendly eye dots on shade -->
-  <circle cx="96" cy="64" r="2.3" fill="#FFFFFF"/>
-  <circle cx="106" cy="62" r="2.3" fill="#FFFFFF"/>
-  <path d="M98 69 C101 72, 105 71, 107 68" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <!-- Articulated lower arm strut -->
+  <path d="M114 143 L132 108 L142 113 L124 146 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Articulated upper arm strut -->
+  <path d="M131 112 L111 77 L120 71 L141 106 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
 
-  <!-- Glowing Study Spark above Pip -->
-  <path d="M74 36 C76 46, 78 48, 88 50 C78 52, 76 54, 74 64 C72 54, 70 52, 60 50 C70 48, 72 46, 74 36 Z" fill="#FFF1B8" stroke="#1C1B18" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="52" cy="40" r="2.5" fill="#0F766E"/>
-  <circle cx="94" cy="34" r="2" fill="#C2412D"/>
+  <!-- Pip weighted dome base -->
+  <path d="M88 164 C88 148, 101 140, 118 140 C135 140, 148 148, 148 164 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M88 164 C88 159, 92 156, 98 156 L138 156 C144 156, 148 159, 148 164 Z" fill="#111318"/>
+  <rect x="97" y="145" width="11" height="6" rx="3" fill="#FBBF24" stroke="#111318" stroke-width="3"/>
+
+  <!-- Solid ink elbow hinge pivot -->
+  <circle cx="137" cy="110" r="9" fill="#111318"/>
+  <circle cx="137" cy="110" r="3.2" fill="#FFFFFF"/>
+
+  <!-- Pip iconic bell-dome head -->
+  <g transform="translate(96 72) rotate(-20)">
+    <rect x="-11" y="-40" width="22" height="14" rx="6" fill="#111318"/>
+    <path d="M-15 -27 C-27 -24, -33 -10, -37 16 L37 16 C33 -10, 27 -24, 15 -27 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.4" stroke-linejoin="round"/>
+    <!-- Recessed solid ink mouth cavity -->
+    <ellipse cx="0" cy="18" rx="37" ry="10" fill="#111318"/>
+    <!-- Warm peeking bulb -->
+    <circle cx="0" cy="21" r="9.5" fill="#FBBF24" stroke="#111318" stroke-width="3.2"/>
+    <!-- Expressive Notion-style face -->
+    <circle cx="-11" cy="-9" r="3.6" fill="#111318"/>
+    <circle cx="11" cy="-9" r="3.6" fill="#111318"/>
+    <path d="M-6 -1 Q0 4, 6 -1" stroke="#111318" stroke-width="3.2" stroke-linecap="round"/>
+    <!-- Subtle inner dome sheen tick -->
+    <path d="M-21 -14 C-24 -8, -26 -3, -27 2" stroke="#111318" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Playful study spark -->
+  <path d="M48 44 C50 53, 52 55, 61 57 C52 59, 50 61, 48 70 C46 61, 44 59, 35 57 C44 55, 46 53, 48 44 Z" fill="#FBBF24" stroke="#111318" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="152" cy="44" r="4" fill="#3B82F6"/>
+  <circle cx="34" cy="80" r="3.2" fill="#111318"/>
 </svg>

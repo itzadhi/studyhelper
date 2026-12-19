@@ -1,8 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-  <!-- Motif Notebook (Dark) -->
-  <rect x="24" y="18" width="70" height="84" rx="10" stroke="#F5F2EB" stroke-width="3.5"/>
-  <path d="M38 18 L38 102" stroke="#F5F2EB" stroke-width="2.5"/>
-  <path d="M18 34 L28 34 M18 52 L28 52 M18 70 L28 70 M18 88 L28 88" stroke="#F5F2EB" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M48 38 L80 38 M48 52 L76 52 M48 66 L72 66 M48 80 L64 80" stroke="#F5F2EB" stroke-width="2.8" stroke-linecap="round"/>
-  <path d="M68 18 L68 32 L73 28 L78 32 L78 18" stroke="#F5F2EB" stroke-width="2.5" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Motif Notebook (Dark: Opal Obsidian) -->
+  <!-- Muted luminous cobalt spot backdrop -->
+  <rect x="44" y="34" width="122" height="136" rx="32" transform="rotate(6 105 102)" fill="#60A5FA" fill-opacity="0.26"/>
+
+  <!-- Ground shadow ellipse -->
+  <ellipse cx="102" cy="172" rx="52" ry="7" fill="#13151A" fill-opacity="0.5"/>
+
+  <!-- Editorial spiral notebook -->
+  <g transform="rotate(-6 100 100)">
+    <rect x="52" y="34" width="102" height="136" rx="16" fill="#13151A" fill-opacity="0.35"/>
+    <rect x="48" y="30" width="102" height="136" rx="16" fill="none" stroke="#EAE8E3" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Solid chalk-bone binding spine strip -->
+    <path d="M64 30 L74 30 L74 166 L64 166 C55 166, 48 159, 48 150 L48 46 C48 37, 55 30, 64 30 Z" fill="#EAE8E3"/>
+    <!-- Chunky spiral binding loops -->
+    <path d="M36 56 L58 56 M36 86 L58 86 M36 116 L58 116 M36 146 L58 146" stroke="#EAE8E3" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Bold ruled note lines -->
+    <path d="M90 70 L134 70 M90 92 L128 92 M90 114 L122 114 M90 136 L112 136" stroke="#EAE8E3" stroke-width="3.2" stroke-linecap="round"/>
+    <!-- Luminous amber ribbon bookmark -->
+    <path d="M114 30 L114 58 L122 51 L130 58 L130 30 Z" fill="#FBBF24"/>
+  </g>
 </svg>

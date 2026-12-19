@@ -1,29 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
-  <!-- Pip Celebrating (Light) -->
-  <path d="M24 152 C60 150, 122 150, 156 152" stroke="#1C1B18" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Pip Celebrating (Light: Warm Opal Paper) -->
+  <!-- Warm amber radiant halo circle -->
+  <circle cx="100" cy="98" r="68" fill="#FEF3C7"/>
 
-  <!-- Paper stars & confetti -->
-  <path d="M46 42 L49 50 L57 52 L49 54 L46 62 L43 54 L35 52 L43 50 Z" fill="#FFF1B8" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
-  <path d="M138 38 L140 44 L146 46 L140 48 L138 54 L136 48 L130 46 L136 44 Z" fill="#D4F0DE" stroke="#1C1B18" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M36 92 C42 84, 48 84, 52 90" stroke="#C2412D" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M144 82 C150 76, 156 78, 158 84" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="64" cy="34" r="2.5" fill="#2B4CE0"/>
-  <circle cx="116" cy="32" r="2.5" fill="#C2412D"/>
+  <!-- Ground baseline & hop contact shadow -->
+  <path d="M26 168 L174 168" stroke="#111318" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="100" cy="168" rx="28" ry="4.5" fill="#111318"/>
 
-  <!-- Pip Lamp bright & uplifted -->
-  <path d="M68 151 C68 140, 80 135, 96 135 C112 135, 124 140, 124 151 Z" fill="#FFF1B8" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M96 135 L112 100 L92 70" stroke="#1C1B18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="112" cy="100" r="5" fill="#D4F0DE" stroke="#1C1B18" stroke-width="3"/>
+  <!-- Two cheerful raised arms with solid ink mittens -->
+  <path d="M118 106 C136 100, 148 88, 152 70" stroke="#111318" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="152" cy="68" r="6" fill="#111318"/>
+  <path d="M96 108 C76 104, 62 94, 54 76" stroke="#111318" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="54" cy="74" r="6" fill="#111318"/>
 
-  <!-- Two cheerful doodle arms raised -->
-  <path d="M107 104 C122 98, 132 88, 136 74" stroke="#1C1B18" stroke-width="3" stroke-linecap="round"/>
-  <path d="M88 106 C72 102, 62 94, 58 80" stroke="#1C1B18" stroke-width="3" stroke-linecap="round"/>
+  <!-- Articulated arm struts (joyful lifted hop pose) -->
+  <path d="M98 134 L115 102 L125 107 L108 137 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M115 106 L97 73 L106 67 L124 100 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
 
-  <!-- Shade -->
-  <path d="M62 72 C64 49, 86 40, 102 50 L108 68 C92 79, 72 80, 62 72 Z" fill="#2B4CE0" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="96" cy="54" r="5.5" fill="#FAF7F0" stroke="#1C1B18" stroke-width="2.5"/>
-  <ellipse cx="79" cy="74" rx="14" ry="5" transform="rotate(-14 79 74)" fill="#FFF1B8" stroke="#1C1B18" stroke-width="2.5"/>
-  <!-- Happy curved eyes -->
-  <path d="M75 58 C77 55, 80 55, 82 58 M86 56 C88 53, 91 53, 93 56" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M79 63 C82 67, 87 66, 89 62" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <!-- Pip weighted dome base (lifted in happy jump!) -->
+  <path d="M70 155 C70 139, 83 131, 100 131 C117 131, 130 139, 130 155 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M70 155 C70 150, 74 147, 80 147 L120 147 C126 147, 130 150, 130 155 Z" fill="#111318"/>
+  <rect x="80" y="136" width="10" height="6" rx="3" fill="#F43F5E" stroke="#111318" stroke-width="3"/>
+
+  <!-- Elbow hinge pivot -->
+  <circle cx="120" cy="104" r="9" fill="#111318"/>
+  <circle cx="120" cy="104" r="3.2" fill="#FFFFFF"/>
+
+  <!-- Joyful Pip head -->
+  <g transform="translate(94 68) rotate(-10)">
+    <rect x="-11" y="-40" width="22" height="14" rx="6" fill="#111318"/>
+    <path d="M-15 -27 C-27 -24, -33 -10, -37 16 L37 16 C33 -10, 27 -24, 15 -27 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.4" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="18" rx="37" ry="10" fill="#111318"/>
+    <circle cx="0" cy="21" r="9.5" fill="#FBBF24" stroke="#111318" stroke-width="3.2"/>
+    <!-- Joyful curved smiling eyes -->
+    <path d="M-16 -7 Q-11 -14, -6 -7" stroke="#111318" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M6 -7 Q11 -14, 16 -7" stroke="#111318" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M-8 -1 Q0 7, 8 -1 Z" fill="#111318" stroke="#111318" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-21 -14 C-24 -8, -26 -3, -27 2" stroke="#111318" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Crisp celebratory stars & coral confetti -->
+  <path d="M40 38 C42 47, 44 49, 53 51 C44 53, 42 55, 40 64 C38 55, 36 53, 27 51 C36 49, 38 47, 40 38 Z" fill="#FBBF24" stroke="#111318" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M158 34 C160 41, 162 43, 169 45 C162 47, 160 49, 158 56 C156 49, 154 47, 147 45 C154 43, 156 41, 158 34 Z" fill="#F43F5E" stroke="#111318" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M28 112 C34 102, 42 104, 46 112" stroke="#F43F5E" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M154 114 C160 104, 168 106, 172 114" stroke="#F43F5E" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="136" cy="34" r="4" fill="#111318"/>
+  <circle cx="62" cy="130" r="3.5" fill="#F43F5E"/>
 </svg>

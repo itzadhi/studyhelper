@@ -1,30 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
-  <!-- Pip Timer (Light) -->
-  <path d="M24 152 C60 150, 122 150, 156 152" stroke="#1C1B18" stroke-width="3" stroke-linecap="round"/>
-  <!-- Sketched Hourglass -->
-  <path d="M36 92 L76 92" stroke="#1C1B18" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M36 146 L76 146" stroke="#1C1B18" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M42 94 C42 108, 52 114, 56 119 C60 114, 70 108, 70 94 Z" fill="#FFE0D4" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M42 144 C42 130, 52 124, 56 119 C60 124, 70 130, 70 144 Z" fill="#FFF1B8" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="56" cy="126" r="2" fill="#9A5B04"/>
-  <circle cx="56" cy="133" r="2" fill="#9A5B04"/>
-  <path d="M48 141 C53 137, 59 137, 64 141" stroke="#9A5B04" stroke-width="2.5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Pip Timer (Light: Warm Opal Paper) -->
+  <!-- Coral rounded pill spot halo -->
+  <path d="M36 96 C36 52, 68 30, 108 32 C148 34, 174 62, 172 104 C170 144, 140 166, 98 166 C56 166, 36 138, 36 96 Z" fill="#FFE4E6"/>
 
-  <!-- Timer arc tick around hourglass -->
-  <path d="M30 108 C24 118, 25 130, 32 138" stroke="#2B4CE0" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round"/>
+  <!-- Ground baseline & contact shadows -->
+  <path d="M22 166 L178 166" stroke="#111318" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="134" cy="166" rx="30" ry="4.5" fill="#111318"/>
+  <ellipse cx="60" cy="166" rx="22" ry="4" fill="#111318"/>
 
-  <!-- Pip Lamp -->
-  <path d="M96 151 C96 141, 108 136, 124 136 C140 136, 152 141, 152 151 Z" fill="#FFE0D4" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M124 136 L138 102 L116 74" stroke="#1C1B18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="138" cy="102" r="5" fill="#FFF1B8" stroke="#1C1B18" stroke-width="3"/>
+  <!-- Editorial hourglass prop -->
+  <path d="M40 94 C40 112, 53 121, 60 128 C67 121, 80 112, 80 94 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M40 162 C40 144, 53 135, 60 128 C67 135, 80 144, 80 162 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Amber sand fill -->
+  <path d="M47 104 C51 114, 56 119, 60 123 C64 119, 69 114, 73 104 Z" fill="#FBBF24"/>
+  <path d="M43 160 C46 150, 54 146, 60 146 C66 146, 74 150, 77 160 Z" fill="#FBBF24"/>
+  <circle cx="60" cy="135" r="2.6" fill="#FBBF24"/>
+  <circle cx="60" cy="142" r="2.6" fill="#FBBF24"/>
+  <!-- Bold solid ink hourglass caps -->
+  <rect x="33" y="84" width="54" height="11" rx="5.5" fill="#111318"/>
+  <rect x="33" y="155" width="54" height="11" rx="5.5" fill="#111318"/>
+  <!-- Motion timing arc -->
+  <path d="M26 110 C20 122, 22 136, 29 146" stroke="#F43F5E" stroke-width="3.2" stroke-dasharray="6 6" stroke-linecap="round"/>
 
-  <path d="M84 76 C88 54, 110 46, 124 58 L130 76 C114 86, 94 84, 84 76 Z" fill="#C2412D" stroke="#1C1B18" stroke-width="3" stroke-linejoin="round"/>
-  <circle cx="118" cy="60" r="5.5" fill="#FAF7F0" stroke="#1C1B18" stroke-width="2.5"/>
-  <ellipse cx="101" cy="79" rx="14" ry="5" transform="rotate(-12 101 79)" fill="#FFF1B8" stroke="#1C1B18" stroke-width="2.5"/>
-  <circle cx="100" cy="63" r="2.2" fill="#FFFFFF"/>
-  <circle cx="110" cy="62" r="2.2" fill="#FFFFFF"/>
-  <path d="M101 69 C104 71, 108 71, 110 68" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <!-- Articulated lower & upper arm struts -->
+  <path d="M131 143 L146 108 L156 113 L141 146 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M146 112 L122 76 L131 70 L155 106 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.2" stroke-linejoin="round"/>
 
-  <!-- Gentle timer spark -->
-  <path d="M56 54 L58 62 L66 64 L58 66 L56 74 L54 66 L46 64 L54 62 Z" fill="#FFF1B8" stroke="#1C1B18" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Pip weighted dome base -->
+  <path d="M106 164 C106 148, 118 140, 134 140 C150 140, 162 148, 162 164 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M106 164 C106 159, 110 156, 116 156 L152 156 C158 156, 162 159, 162 164 Z" fill="#111318"/>
+  <rect x="115" y="145" width="10" height="6" rx="3" fill="#FBBF24" stroke="#111318" stroke-width="3"/>
+
+  <!-- Elbow hinge pivot -->
+  <circle cx="151" cy="110" r="9" fill="#111318"/>
+  <circle cx="151" cy="110" r="3.2" fill="#FFFFFF"/>
+
+  <!-- Pip head watching the hourglass -->
+  <g transform="translate(110 70) rotate(-22)">
+    <rect x="-11" y="-40" width="22" height="14" rx="6" fill="#111318"/>
+    <path d="M-15 -27 C-27 -24, -33 -10, -37 16 L37 16 C33 -10, 27 -24, 15 -27 Z" fill="#FFFFFF" stroke="#111318" stroke-width="3.4" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="18" rx="37" ry="10" fill="#111318"/>
+    <circle cx="0" cy="21" r="9.5" fill="#FBBF24" stroke="#111318" stroke-width="3.2"/>
+    <circle cx="-11" cy="-9" r="3.6" fill="#111318"/>
+    <circle cx="11" cy="-9" r="3.6" fill="#111318"/>
+    <path d="M-5 -1 Q0 3, 5 -1" stroke="#111318" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M-21 -14 C-24 -8, -26 -3, -27 2" stroke="#111318" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Crisp spark & coral dot -->
+  <path d="M54 44 C56 52, 58 54, 66 56 C58 58, 56 60, 54 68 C52 60, 50 58, 42 56 C50 54, 52 52, 54 44 Z" fill="#FBBF24" stroke="#111318" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="158" cy="48" r="4" fill="#F43F5E"/>
 </svg>

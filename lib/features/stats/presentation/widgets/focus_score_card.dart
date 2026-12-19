@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
@@ -94,48 +95,117 @@ class FocusScoreSummary {
   }
 }
 
+/// Opal-style Study Score card with a half-arc gradient gauge, delta marker,
+/// connected sub-score pills (Overnight, Focus, Detox), and a 3-column summary.
 class FocusScoreCard extends StatelessWidget {
-  const FocusScoreCard({super.key, required this.summary});
+  const FocusScoreCard({
+    super.key,
+    required this.summary,
+    this.culpritIcons,
+    this.culpritCount,
+    this.scoreDelta,
+  });
 
   final FocusScoreSummary summary;
+  final List<Uint8List?>? culpritIcons;
+  final int? culpritCount;
+  final int? scoreDelta;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final l10n = context.l10n;
     final deltaMins = summary.sevenDayAvgMinutes == null
         ? null
         : summary.todayMinutes - summary.sevenDayAvgMinutes!;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Semi-circle Focus Score gauge
-        Semantics(
-          label: '${l10n.focusScoreLabel}: ${summary.overallScore} / 100',
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+    final isPositiveTrend = scoreDelta != null
+        ? scoreDelta! >= 0
+        : (deltaMins == null ? summary.overallScore >= 60 : deltaMins <= 0);
+    final trendLabel = scoreDelta != null
+        ? '${scoreDelta! >= 0 ? '▲' : '▼'} ${scoreDelta!.abs()}'
+        : (deltaMins == null
+              ? (summary.overallScore >= 60 ? '▲' : '—')
+              : (deltaMins <= 0
+                    ? '▲ ${_fmtMins(deltaMins.abs())}'
+                    : '▼ ${_fmtMins(deltaMins)}'));
+    final trendColor = deltaMins == null && scoreDelta == null
+        ? colors.textSecondary
+        : (isPositiveTrend ? colors.accentMint : colors.accentCoral);
+
+    return DoodleCard(
+      borderRadius: AppRadii.hero,
+      glowColor: colors.accentCobalt,
+      glowAlignment: const Alignment(0, -0.85),
+      glowRadius: 1.15,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Half-arc gradient gauge (0–100) with delta indicator
+          Semantics(
+            label: '${l10n.focusScoreLabel}: ${summary.overallScore} / 100',
             child: Center(
               child: RepaintBoundary(
                 child: SizedBox(
-                  width: 210,
-                  height: 122,
+                  width: 232,
+                  height: 132,
                   child: CustomPaint(
-                    painter: _SemiGaugePainter(
+                    painter: _OpalArcGaugePainter(
                       progress: summary.overallScore / 100.0,
                       trackColor: colors.borderSubtle,
-                      activeColor: colors.accentAmber,
+                      gradientColors: [
+                        colors.accentCoral,
+                        colors.accentAmber,
+                        colors.accentCobalt,
+                        colors.accentMint,
+                      ],
+                      knobHaloColor: colors.bgSurface,
                     ),
                     child: Align(
-                      alignment: const Alignment(0, 0.45),
+                      alignment: const Alignment(0, 0.56),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: trendColor.withValues(
+                                alpha: isDark ? 0.16 : 0.12,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.pill,
+                              ),
+                            ),
+                            child: Text(
+                              trendLabel,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: trendColor,
+                                height: 1.2,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
                           Text(
                             '${summary.overallScore}',
                             style: TextStyle(
-                              fontSize: 40,
+                              fontSize: 48,
                               fontWeight: FontWeight.w800,
+                              letterSpacing: -1.5,
                               color: colors.textPrimary,
                               height: 1.0,
                               fontFeatures: const [
@@ -143,11 +213,14 @@ class FocusScoreCard extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
                             l10n.focusScoreLabel,
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: colors.textSecondary),
+                                ?.copyWith(
+                                  color: colors.textSecondary,
+                                  fontWeight: FontWeight.w500,
+                                ),
                           ),
                         ],
                       ),
@@ -157,102 +230,100 @@ class FocusScoreCard extends StatelessWidget {
               ),
             ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        // 3 sketchbook pillar pills (intrinsic height for Tamil wrapping)
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _PillarPill(
-                  icon: Icons.nights_stay_outlined,
-                  label: l10n.overnightPillar,
-                  score: summary.overnightScore,
-                  accent: colors.accentTeal,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _PillarPill(
-                  icon: Icons.hourglass_bottom_rounded,
-                  label: l10n.focusPillar,
-                  score: summary.focusScore,
-                  accent: colors.accentCobalt,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: _PillarPill(
-                  icon: Icons.spa_outlined,
-                  label: l10n.detoxPillar,
-                  score: summary.detoxScore,
-                  accent: colors.accentMint,
-                ),
-              ),
-            ],
+          // Subtle connector lines from gauge base down to the 3 pillar pills
+          SizedBox(
+            height: 18,
+            child: CustomPaint(
+              painter: _PillarConnectorPainter(color: colors.borderStrong),
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        // Explainer + Screen Time & Distracting Apps comparison bars
-        DoodleCard(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
+          // 3 pill sub-score badges
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _SubScorePill(
+                    icon: Icons.nights_stay_rounded,
+                    label: l10n.overnightPillar,
+                    score: summary.overnightScore,
+                    accent: colors.accentTeal,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: _SubScorePill(
+                    icon: Icons.hourglass_bottom_rounded,
+                    label: l10n.focusPillar,
+                    score: summary.focusScore,
+                    accent: colors.accentCobalt,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: _SubScorePill(
+                    icon: Icons.spa_rounded,
+                    label: l10n.detoxPillar,
+                    score: summary.detoxScore,
+                    accent: colors.accentMint,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Divider(color: colors.borderSubtle, height: 1, thickness: 1),
+          const SizedBox(height: AppSpacing.lg),
+          // 3-column at-a-glance row (Score, Focus Time, Culprits)
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.focusScoreExplainerTitle,
-                style: Theme.of(context).textTheme.titleMedium,
+              Expanded(
+                child: _MetricColumn(
+                  title: 'Score',
+                  value: '${summary.overallScore}',
+                  subtitle: summary.sevenDayAvgMinutes == null
+                      ? l10n.buildingBaseline
+                      : (isPositiveTrend ? '▲ On track' : '▼ Slipping'),
+                  valueColor: colors.textPrimary,
+                  subtitleColor: trendColor,
+                ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.focusScoreExplainerBody,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: colors.textSecondary, height: 1.35),
+              Container(
+                width: 1,
+                height: 46,
+                color: colors.borderSubtle,
+                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              _AvgComparisonRow(
-                title: l10n.screenTimeLabel,
-                valueLabel: _fmtMins(summary.todayMinutes),
-                avgLabel: summary.sevenDayAvgMinutes == null
-                    ? l10n.avgLabel
-                    : '${l10n.avgLabel} ${_fmtMins(summary.sevenDayAvgMinutes!)}',
-                ratio: summary.sevenDayAvgMinutes == null
-                    ? 0.5
-                    : (summary.todayMinutes /
-                              math.max(1, summary.sevenDayAvgMinutes! * 2))
-                          .clamp(0.08, 0.95),
-                deltaLabel: deltaMins == null
-                    ? l10n.buildingBaseline
-                    : (deltaMins <= 0
-                          ? '▼ ${_fmtMins(deltaMins.abs())}'
-                          : '▲ ${_fmtMins(deltaMins)}'),
-                deltaColor: deltaMins == null
-                    ? colors.textSecondary
-                    : (deltaMins <= 0 ? colors.accentMint : colors.accentCoral),
+              Expanded(
+                child: _MetricColumn(
+                  title: 'Focus Time',
+                  value: _fmtMins(summary.todayMinutes),
+                  subtitle: summary.sevenDayAvgMinutes == null
+                      ? l10n.todayLabel
+                      : '${l10n.avgLabel} ${_fmtMins(summary.sevenDayAvgMinutes!)}',
+                  valueColor: colors.textPrimary,
+                  subtitleColor: colors.textSecondary,
+                ),
               ),
-              const SizedBox(height: AppSpacing.md),
-              _AvgComparisonRow(
-                title: l10n.distractingAppsLabel,
-                valueLabel: _fmtMins(summary.distractingMinutes),
-                avgLabel: l10n.avgLabel,
-                showAvgTick: false,
-                ratio: summary.todayMinutes == 0
-                    ? 0.08
-                    : (summary.distractingMinutes /
-                              math.max(1, summary.todayMinutes))
-                          .clamp(0.08, 0.95),
-                deltaLabel: summary.todayMinutes == 0
-                    ? '0%'
-                    : '${((summary.distractingMinutes / summary.todayMinutes) * 100).round()}%',
-                deltaColor: summary.distractingMinutes <= 30
-                    ? colors.accentMint
-                    : colors.accentCoral,
+              Container(
+                width: 1,
+                height: 46,
+                color: colors.borderSubtle,
+                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              ),
+              Expanded(
+                child: _CulpritsColumn(
+                  title: 'Culprits',
+                  icons: culpritIcons,
+                  count: culpritCount,
+                  subtitle: _fmtMins(summary.distractingMinutes),
+                ),
               ),
             ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -265,8 +336,8 @@ class FocusScoreCard extends StatelessWidget {
   }
 }
 
-class _PillarPill extends StatelessWidget {
-  const _PillarPill({
+class _SubScorePill extends StatelessWidget {
+  const _SubScorePill({
     required this.icon,
     required this.label,
     required this.score,
@@ -281,51 +352,54 @@ class _PillarPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Semantics(
       label: '$label: $score',
-      child: DoodleCard(
-        fillColor: colors.bgSurface,
-        borderColor: colors.borderSubtle,
+      child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
-          vertical: AppSpacing.sm + 2,
+          vertical: AppSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: colors.bgSurfaceAlt,
+          borderRadius: BorderRadius.circular(AppRadii.tile),
+          border: Border.all(
+            color: accent.withValues(alpha: isDark ? 0.35 : 0.28),
+            width: 1.0,
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
-              width: 30,
-              height: 30,
-              child: CustomPaint(
-                painter: _MiniRingPainter(
-                  progress: score / 100.0,
-                  trackColor: colors.borderSubtle,
-                  activeColor: accent,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 13, color: accent),
+                const SizedBox(width: 4),
+                Text(
+                  '$score',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: colors.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-                child: Center(
-                  child: Icon(icon, size: 15, color: colors.textPrimary),
-                ),
-              ),
+              ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 3),
             Text(
               label,
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.textPrimary,
-                fontWeight: FontWeight.w600,
-                height: 1.2,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '$score',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: colors.textSecondary,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                fontWeight: FontWeight.w600,
+                height: 1.15,
               ),
             ),
           ],
@@ -335,111 +409,182 @@ class _PillarPill extends StatelessWidget {
   }
 }
 
-class _AvgComparisonRow extends StatelessWidget {
-  const _AvgComparisonRow({
+class _MetricColumn extends StatelessWidget {
+  const _MetricColumn({
     required this.title,
-    required this.valueLabel,
-    required this.avgLabel,
-    required this.ratio,
-    required this.deltaLabel,
-    required this.deltaColor,
-    this.showAvgTick = true,
+    required this.value,
+    required this.subtitle,
+    required this.valueColor,
+    required this.subtitleColor,
   });
 
   final String title;
-  final String valueLabel;
-  final String avgLabel;
-  final double ratio;
-  final String deltaLabel;
-  final Color deltaColor;
-  final bool showAvgTick;
+  final String value;
+  final String subtitle;
+  final Color valueColor;
+  final Color subtitleColor;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '$title ',
-                      style: Theme.of(context).textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    TextSpan(
-                      text: valueLabel,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: colors.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Text(
-              deltaLabel,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: deltaColor,
-                fontWeight: FontWeight.w700,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadii.pill),
-              child: LinearProgressIndicator(
-                value: ratio,
-                minHeight: 5,
-                backgroundColor: colors.bgSurfaceAlt,
-                valueColor: AlwaysStoppedAnimation<Color>(deltaColor),
-              ),
-            ),
-            if (showAvgTick)
-              Container(width: 2, height: 10, color: colors.textPrimary),
-          ],
-        ),
-        if (showAvgTick) ...[
-          const SizedBox(height: 2),
-          Center(
-            child: Text(
-              avgLabel,
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: colors.textSecondary, fontSize: 10),
-            ),
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: colors.textSecondary,
+            fontWeight: FontWeight.w500,
           ),
-        ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w800,
+            color: valueColor,
+            letterSpacing: -0.3,
+            height: 1.1,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: subtitleColor,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
       ],
     );
   }
 }
 
-class _SemiGaugePainter extends CustomPainter {
-  const _SemiGaugePainter({
+class _CulpritsColumn extends StatelessWidget {
+  const _CulpritsColumn({
+    required this.title,
+    required this.icons,
+    required this.count,
+    required this.subtitle,
+  });
+
+  final String title;
+  final List<Uint8List?>? icons;
+  final int? count;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final hasBytes = icons != null && icons!.isNotEmpty;
+    final shownCount = hasBytes ? math.min(3, icons!.length) : 3;
+    final fallbackIcons = [
+      (icon: Icons.play_arrow_rounded, color: colors.accentCoral),
+      (icon: Icons.forum_rounded, color: colors.accentCobalt),
+      (icon: Icons.public_rounded, color: colors.accentAmber),
+    ];
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: colors.textSecondary,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 4),
+        SizedBox(
+          width: shownCount * 15.0 + 9.0,
+          height: 22,
+          child: Stack(
+            children: [
+              for (var i = 0; i < shownCount; i++)
+                Positioned(
+                  left: i * 15.0,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: hasBytes
+                          ? colors.bgSurfaceAlt
+                          : fallbackIcons[i].color.withValues(alpha: 0.16),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: colors.bgSurface, width: 1.5),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child:
+                        hasBytes && icons![i] != null && icons![i]!.isNotEmpty
+                        ? Image.memory(
+                            icons![i]!,
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                          )
+                        : Icon(
+                            fallbackIcons[i % fallbackIcons.length].icon,
+                            size: 12,
+                            color:
+                                fallbackIcons[i % fallbackIcons.length].color,
+                          ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          count != null && count! > 0 ? '$count · $subtitle' : subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: colors.textSecondary,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _OpalArcGaugePainter extends CustomPainter {
+  const _OpalArcGaugePainter({
     required this.progress,
     required this.trackColor,
-    required this.activeColor,
+    required this.gradientColors,
+    required this.knobHaloColor,
   });
 
   final double progress;
   final Color trackColor;
-  final Color activeColor;
+  final List<Color> gradientColors;
+  final Color knobHaloColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height - 12);
+    final center = Offset(size.width / 2, size.height - 14);
     final radius = size.width * 0.43;
-    const stroke = 7.0;
+    const stroke = 11.0;
     final rect = Rect.fromCircle(center: center, radius: radius);
+    final clamped = progress.clamp(0.0, 1.0);
 
+    // Subtle recessed track arc
     final trackPaint = Paint()
       ..color = trackColor
       ..style = PaintingStyle.stroke
@@ -447,67 +592,97 @@ class _SemiGaugePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawArc(rect, math.pi, math.pi, false, trackPaint);
 
-    final activePaint = Paint()
-      ..color = activeColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(
-      rect,
-      math.pi,
-      math.pi * progress.clamp(0.0, 1.0),
-      false,
-      activePaint,
+    // Delicate tick dots inside the arc
+    final tickPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.fill;
+    for (var i = 0; i <= 10; i++) {
+      final angle = math.pi + (math.pi * i / 10);
+      final pt = Offset(
+        center.dx + (radius - 14) * math.cos(angle),
+        center.dy + (radius - 14) * math.sin(angle),
+      );
+      canvas.drawCircle(pt, i % 5 == 0 ? 1.8 : 1.0, tickPaint);
+    }
+
+    if (clamped > 0.005) {
+      final activePaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: gradientColors,
+        ).createShader(rect)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round;
+      canvas.drawArc(rect, math.pi, math.pi * clamped, false, activePaint);
+    }
+
+    // Indicator knob along the arc edge
+    final knobAngle = math.pi + math.pi * clamped;
+    final knobCenter = Offset(
+      center.dx + radius * math.cos(knobAngle),
+      center.dy + radius * math.sin(knobAngle),
     );
+    final knobColor = _sampleGradient(gradientColors, clamped);
+    canvas.drawCircle(knobCenter, 7.5, Paint()..color = knobHaloColor);
+    canvas.drawCircle(knobCenter, 4.5, Paint()..color = knobColor);
+  }
+
+  static Color _sampleGradient(List<Color> colors, double t) {
+    if (colors.isEmpty) return const Color(0xFF7B9BFF);
+    if (colors.length == 1 || t <= 0) return colors.first;
+    if (t >= 1) return colors.last;
+    final scaled = t * (colors.length - 1);
+    final idx = scaled.floor();
+    final frac = scaled - idx;
+    return Color.lerp(colors[idx], colors[idx + 1], frac)!;
   }
 
   @override
-  bool shouldRepaint(covariant _SemiGaugePainter oldDelegate) =>
+  bool shouldRepaint(covariant _OpalArcGaugePainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.trackColor != trackColor ||
-      oldDelegate.activeColor != activeColor;
+      oldDelegate.knobHaloColor != knobHaloColor;
 }
 
-class _MiniRingPainter extends CustomPainter {
-  const _MiniRingPainter({
-    required this.progress,
-    required this.trackColor,
-    required this.activeColor,
-  });
+class _PillarConnectorPainter extends CustomPainter {
+  const _PillarConnectorPainter({required this.color});
 
-  final double progress;
-  final Color trackColor;
-  final Color activeColor;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final deflated = rect.deflate(2);
-    canvas.drawArc(
-      deflated,
-      0,
-      math.pi * 2,
-      false,
-      Paint()
-        ..color = trackColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5,
-    );
-    canvas.drawArc(
-      deflated,
-      -math.pi / 2,
-      math.pi * 2 * progress.clamp(0.0, 1.0),
-      false,
-      Paint()
-        ..color = activeColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round,
-    );
+    final paint = Paint()
+      ..color = color.withValues(alpha: 0.45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..strokeCap = StrokeCap.round;
+
+    final midX = size.width / 2;
+    final colLeft = size.width / 6;
+    final colRight = size.width * 5 / 6;
+    final midY = size.height * 0.42;
+
+    // Horizontal bus bar splitting down to each of the 3 pill badges
+    canvas.drawLine(Offset(midX, 0), Offset(midX, size.height), paint);
+    final path = Path()
+      ..moveTo(colLeft, size.height)
+      ..lineTo(colLeft, midY + 4)
+      ..quadraticBezierTo(colLeft, midY, colLeft + 6, midY)
+      ..lineTo(colRight - 6, midY)
+      ..quadraticBezierTo(colRight, midY, colRight, midY + 4)
+      ..lineTo(colRight, size.height);
+    canvas.drawPath(path, paint);
+
+    // Subtle anchor dots where connectors meet the pills
+    final dotPaint = Paint()..color = color.withValues(alpha: 0.65);
+    canvas.drawCircle(Offset(colLeft, size.height - 1.5), 1.6, dotPaint);
+    canvas.drawCircle(Offset(midX, size.height - 1.5), 1.6, dotPaint);
+    canvas.drawCircle(Offset(colRight, size.height - 1.5), 1.6, dotPaint);
   }
 
   @override
-  bool shouldRepaint(covariant _MiniRingPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.activeColor != activeColor;
+  bool shouldRepaint(covariant _PillarConnectorPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

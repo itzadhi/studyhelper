@@ -1,9 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-  <!-- Motif Hourglass (Light) -->
-  <path d="M32 22 L88 22 M32 98 L88 98" stroke="#1C1B18" stroke-width="4" stroke-linecap="round"/>
-  <path d="M40 24 C40 44, 54 52, 60 60 C66 52, 80 44, 80 24 Z" stroke="#1C1B18" stroke-width="3.2" stroke-linejoin="round"/>
-  <path d="M40 96 C40 76, 54 68, 60 60 C66 68, 80 76, 80 96 Z" stroke="#1C1B18" stroke-width="3.2" stroke-linejoin="round"/>
-  <path d="M48 90 C54 84, 66 84, 72 90" stroke="#1C1B18" stroke-width="2.8" stroke-linecap="round"/>
-  <circle cx="60" cy="70" r="2.2" fill="#1C1B18"/>
-  <circle cx="60" cy="78" r="2.2" fill="#1C1B18"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <!-- Motif Hourglass (Light: Warm Opal Paper) -->
+  <!-- Flat coral organic spot halo -->
+  <circle cx="100" cy="100" r="68" fill="#FB7185" fill-opacity="0.20"/>
+
+  <!-- Ground shadow ellipse -->
+  <ellipse cx="100" cy="170" rx="50" ry="6.5" fill="#111318" fill-opacity="0.22"/>
+
+  <!-- Subtle timing dashed arc -->
+  <path d="M36 74 C26 90, 26 112, 36 128" stroke="#111318" stroke-width="3.2" stroke-dasharray="7 7" stroke-linecap="round"/>
+
+  <!-- Glass bulbs (transparent interior keeps card tint and srcIn clean) -->
+  <path d="M62 42 C62 72, 86 88, 100 100 C114 88, 138 72, 138 42 Z" fill="none" stroke="#111318" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M62 158 C62 128, 86 112, 100 100 C114 112, 138 128, 138 158 Z" fill="none" stroke="#111318" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- Semantic amber sand fills -->
+  <path d="M74 60 C80 76, 91 84, 100 92 C109 84, 120 76, 126 60 Z" fill="#FBBF24"/>
+  <path d="M66 154 C74 134, 88 126, 100 126 C112 126, 126 134, 134 154 Z" fill="#FBBF24"/>
+  <circle cx="100" cy="109" r="3.2" fill="#FBBF24"/>
+  <circle cx="100" cy="119" r="3.2" fill="#FBBF24"/>
+
+  <!-- Glass shine tick -->
+  <path d="M124 54 C122 64, 118 72, 113 78" stroke="#111318" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Bold solid ink plinth caps -->
+  <rect x="48" y="30" width="104" height="14" rx="7" fill="#111318"/>
+  <rect x="48" y="156" width="104" height="14" rx="7" fill="#111318"/>
 </svg>

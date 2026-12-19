@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import 'package:studyhelper/features/stats/presentation/widgets/focus_score_card
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/chart_card.dart';
 import 'package:studyhelper/shared/widgets/doodle_card.dart';
+import 'package:studyhelper/shared/widgets/opal_milestone_gems.dart';
 
 class StatsTab extends ConsumerStatefulWidget {
   const StatsTab({super.key, this.onOpenSettings});
@@ -93,20 +95,40 @@ class _StatsTabState extends ConsumerState<StatsTab>
                     );
                   }
 
+                  final overnight = ref
+                      .watch(overnightConfigProvider)
+                      .valueOrNull;
+                  final focus = ref.watch(focusSessionProvider).valueOrNull;
+                  final antiDoom = ref
+                      .watch(antiDoomConfigProvider)
+                      .valueOrNull;
+                  final nightStreak = overnight?.nightStreak ?? 0;
+
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       FocusScoreCard(
                         summary: FocusScoreSummary.compute(
                           snapshot: snapshot,
-                          overnight: ref
-                              .watch(overnightConfigProvider)
-                              .valueOrNull,
-                          focus: ref.watch(focusSessionProvider).valueOrNull,
-                          antiDoom: ref
-                              .watch(antiDoomConfigProvider)
-                              .valueOrNull,
+                          overnight: overnight,
+                          focus: focus,
+                          antiDoom: antiDoom,
                         ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      _TimeSavedCard(snapshot: snapshot, colors: colors),
+                      const SizedBox(height: AppSpacing.lg),
+                      _WeeklyFocusReportCard(
+                        snapshot: snapshot,
+                        overnight: overnight,
+                        focus: focus,
+                        antiDoom: antiDoom,
+                        colors: colors,
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      _FocusMilestonesCard(
+                        nightStreak: nightStreak,
+                        colors: colors,
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       ChartCard(
@@ -272,6 +294,456 @@ class _StatsTabState extends ConsumerState<StatsTab>
       ],
     );
   }
+}
+
+class _TimeSavedCard extends StatelessWidget {
+  const _TimeSavedCard({required this.snapshot, required this.colors});
+
+  final UsageStatsSnapshot snapshot;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final points = snapshot.weeklyPoints;
+    final thisWeekMins = points.isNotEmpty
+        ? points.fold<int>(0, (sum, p) => sum + p.totalMinutes)
+        : (snapshot.todayTotalSeconds / 60).round();
+
+    final priorDays = points.length > 1
+        ? points.take(points.length - 1).map((p) => p.totalMinutes).toList()
+        : const <int>[];
+    final usualDailyAvg = priorDays.isEmpty
+        ? null
+        : priorDays.reduce((a, b) => a + b) / priorDays.length;
+    final usualTotalMins = usualDailyAvg == null
+        ? null
+        : (usualDailyAvg * points.length).round();
+
+    final deltaMins = usualTotalMins == null
+        ? null
+        : usualTotalMins - thisWeekMins;
+    final savedTime = deltaMins != null && deltaMins >= 0;
+    final ringAccent = deltaMins == null
+        ? colors.accentCobalt
+        : (savedTime ? colors.accentMint : colors.accentCoral);
+    final ringProgress = (usualTotalMins == null || usualTotalMins <= 0)
+        ? 0.0
+        : (thisWeekMins / usualTotalMins).clamp(0.0, 1.0);
+    final statusHeadline = deltaMins == null
+        ? 'BUILDING BASELINE'
+        : (deltaMins == 0
+              ? 'ON PAR WITH USUAL'
+              : (savedTime
+                    ? '${_formatCompactMinutes(deltaMins)} LESS THAN USUAL'
+                    : '${_formatCompactMinutes(deltaMins.abs())} MORE THAN USUAL'));
+
+    return DoodleCard(
+      borderRadius: AppRadii.hero,
+      glowColor: ringAccent,
+      glowAlignment: const Alignment(-0.7, -0.75),
+      glowRadius: 1.25,
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Row(
+        children: [
+          Semantics(
+            label: usualTotalMins == null
+                ? 'This week ${_formatCompactMinutes(thisWeekMins)}'
+                : 'Time Saved ring. Usually ${_formatCompactMinutes(usualTotalMins)}, this week ${_formatCompactMinutes(thisWeekMins)}',
+            child: SizedBox(
+              width: 112,
+              height: 112,
+              child: CustomPaint(
+                painter: _TimeSavedRingPainter(
+                  progress: ringProgress,
+                  trackColor: colors.borderSubtle,
+                  accentColor: ringAccent,
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${(ringProgress * 100).round()}%',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: colors.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      Text(
+                        usualTotalMins == null ? 'tracked' : 'of usual',
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: colors.textSecondary,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Time Saved',
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: ringAccent.withValues(alpha: isDark ? 0.16 : 0.12),
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                  ),
+                  child: Text(
+                    statusHeadline,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.4,
+                      color: ringAccent,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _ComparisonMetricRow(
+                  label: 'Usually',
+                  value: usualTotalMins == null
+                      ? '—'
+                      : _formatCompactMinutes(usualTotalMins),
+                  color: colors.textSecondary,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                _ComparisonMetricRow(
+                  label: 'This week',
+                  value: _formatCompactMinutes(thisWeekMins),
+                  color: colors.textPrimary,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ComparisonMetricRow extends StatelessWidget {
+  const _ComparisonMetricRow({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.appColors.textSecondary),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: color,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TimeSavedRingPainter extends CustomPainter {
+  const _TimeSavedRingPainter({
+    required this.progress,
+    required this.trackColor,
+    required this.accentColor,
+  });
+
+  final double progress;
+  final Color trackColor;
+  final Color accentColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) - 12) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = trackColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10,
+    );
+
+    final clamped = progress.clamp(0.0, 1.0);
+    if (clamped > 0.005) {
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        2 * math.pi * clamped,
+        false,
+        Paint()
+          ..color = accentColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TimeSavedRingPainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.accentColor != accentColor;
+}
+
+class _WeeklyFocusReportCard extends StatelessWidget {
+  const _WeeklyFocusReportCard({
+    required this.snapshot,
+    required this.overnight,
+    required this.focus,
+    required this.antiDoom,
+    required this.colors,
+  });
+
+  final UsageStatsSnapshot snapshot;
+  final OvernightConfig? overnight;
+  final FocusSessionState? focus;
+  final AntiDoomConfig? antiDoom;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final priorDays = snapshot.weeklyPoints.length > 1
+        ? snapshot.weeklyPoints
+              .take(snapshot.weeklyPoints.length - 1)
+              .map((p) => p.totalMinutes)
+              .toList()
+        : const <int>[];
+    final avgMins = priorDays.isEmpty
+        ? null
+        : (priorDays.reduce((a, b) => a + b) / priorDays.length).round();
+    final activeRules = [
+      overnight?.enabled ?? false,
+      focus?.active ?? false,
+      antiDoom?.enabled ?? false,
+    ].where((enabled) => enabled).length;
+    final streak = overnight?.nightStreak ?? 0;
+
+    return DoodleCard(
+      glowColor: OpalPalette.violet(isDark),
+      glowAlignment: const Alignment(0.85, -0.85),
+      glowRadius: 1.3,
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.summarize_outlined,
+                size: 18,
+                color: OpalPalette.violet(isDark),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  'Weekly Focus Report',
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                '${snapshot.weeklyPoints.length}d window',
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: colors.textSecondary),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: _ReportMetricTile(
+                  label: 'Daily Avg',
+                  value: avgMins == null ? '—' : _formatCompactMinutes(avgMins),
+                  colors: colors,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _ReportMetricTile(
+                  label: 'Active Rules',
+                  value: '$activeRules / 3',
+                  colors: colors,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _ReportMetricTile(
+                  label: 'Streak',
+                  value: '${streak}d',
+                  colors: colors,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportMetricTile extends StatelessWidget {
+  const _ReportMetricTile({
+    required this.label,
+    required this.value,
+    required this.colors,
+  });
+
+  final String label;
+  final String value;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: colors.bgSurfaceAlt,
+        borderRadius: BorderRadius.circular(AppRadii.tile),
+        border: Border.all(color: colors.borderSubtle, width: 1.0),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: colors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall
+                ?.copyWith(color: colors.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FocusMilestonesCard extends StatelessWidget {
+  const _FocusMilestonesCard({required this.nightStreak, required this.colors});
+
+  final int nightStreak;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return DoodleCard(
+      glowColor: colors.accentAmber,
+      glowAlignment: const Alignment(0.8, -0.8),
+      glowRadius: 1.25,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Focus Milestones',
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                '🔥 $nightStreak day streak',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: colors.textSecondary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          OpalMilestoneGems(
+            currentStreakDays: nightStreak,
+            onGemTap: (gem) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    gem.unlocked
+                        ? '${gem.title} (${gem.label}) unlocked — keep your streak going!'
+                        : '${gem.title} unlocks at a ${gem.label} overnight streak.',
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatCompactMinutes(int mins) {
+  final safe = mins < 0 ? 0 : mins;
+  final h = safe ~/ 60;
+  final m = safe % 60;
+  if (h == 0) return '${m}m';
+  if (m == 0) return '${h}h';
+  return '${h}h ${m}m';
 }
 
 class _GrantUsageAccessCard extends StatelessWidget {

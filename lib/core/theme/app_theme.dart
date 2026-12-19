@@ -51,6 +51,22 @@ abstract final class AppSpacing {
   static const double xxxl = 32.0;
 }
 
+/// Extra Opal mineral hues and recessed LCD bezel colors shared by Opal widgets.
+abstract final class OpalPalette {
+  static Color violet(bool isDark) =>
+      isDark ? const Color(0xFFA78BFA) : const Color(0xFF5B3FD6);
+
+  static Color cyan(bool isDark) =>
+      isDark ? const Color(0xFF38BDF8) : const Color(0xFF0369A1);
+
+  static const Color bezelTop = Color(0xFF080A0F);
+  static const Color bezelMid = Color(0xFF10141D);
+  static const Color bezelBottom = Color(0xFF0A0C12);
+  static const Color bezelBorder = Color(0xFF282E3D);
+  static const Color bezelDigit = Color(0xFFF3F6FF);
+  static const Color bezelMuted = Color(0xFF8B93A7);
+}
+
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -90,14 +106,14 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color borderSubtle;
   final Color borderStrong;
 
-  // Highlighter card fills (Warm Paper in Light, Chalkboard Tints in Dark)
+  // Atmospheric card fills (Opal Paper tints in Light, Obsidian tints in Dark)
   final Color cardButter;
   final Color cardSage;
   final Color cardSky;
   final Color cardPeach;
   final Color cardPeriwinkle;
 
-  // High-contrast ink/chalk accents (WCAG AA >= 4.5:1 with onAccent)
+  // High-contrast Opal accents (WCAG AA >= 4.5:1 with onAccent)
   final Color accentCobalt;
   final Color accentTeal;
   final Color accentCoral;
@@ -115,64 +131,64 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color navActiveBg;
   final Color navActiveFg;
 
-  /// Light Mode: "Warm Sketchbook Paper" (#FAF7F0 canvas, #1C1B18 pen ink).
+  /// Light Mode: "Warm Opal Paper" (#F7F7FA canvas, #111318 ink).
   static const light = AppColors(
-    bgCanvas: Color(0xFFFAF7F0),
+    bgCanvas: Color(0xFFF7F7FA),
     bgSurface: Color(0xFFFFFFFF),
-    bgSurfaceAlt: Color(0xFFF2ECE1),
-    textPrimary: Color(0xFF1C1B18),
-    textSecondary: Color(0xFF57534E),
-    borderSubtle: Color(0xFFDFD8C8),
-    borderStrong: Color(0xFF292524),
-    cardButter: Color(0xFFFFF1B8),
-    cardSage: Color(0xFFD4F0DE),
-    cardSky: Color(0xFFD2ECFA),
-    cardPeach: Color(0xFFFFE0D4),
-    cardPeriwinkle: Color(0xFFE0E3FC),
-    accentCobalt: Color(0xFF2B4CE0),
+    bgSurfaceAlt: Color(0xFFEFF1F6),
+    textPrimary: Color(0xFF111318),
+    textSecondary: Color(0xFF555B68),
+    borderSubtle: Color(0xFFE2E5EE),
+    borderStrong: Color(0xFF353B4A),
+    cardButter: Color(0xFFFCF4D9),
+    cardSage: Color(0xFFE1F3EC),
+    cardSky: Color(0xFFE2EEFA),
+    cardPeach: Color(0xFFFCE9E3),
+    cardPeriwinkle: Color(0xFFECE9FA),
+    accentCobalt: Color(0xFF2F4CE0),
     accentTeal: Color(0xFF0F766E),
     accentCoral: Color(0xFFC2412D),
     accentAmber: Color(0xFF9A5B04),
-    accentMint: Color(0xFF15803D),
+    accentMint: Color(0xFF147A4B),
     onAccent: Color(0xFFFFFFFF),
-    circleButtonBg: Color(0xFF1C1B18),
-    circleButtonFg: Color(0xFFFAF7F0),
+    circleButtonBg: Color(0xFF111318),
+    circleButtonFg: Color(0xFFF7F7FA),
     navBg: Color(0xFFFFFFFF),
-    navBorder: Color(0xFF292524),
-    navInactiveBg: Color(0xFFF2ECE1),
-    navInactiveFg: Color(0xFF1C1B18),
-    navActiveBg: Color(0xFF2B4CE0),
+    navBorder: Color(0xFFD6DBE6),
+    navInactiveBg: Color(0xFFEFF1F6),
+    navInactiveFg: Color(0xFF111318),
+    navActiveBg: Color(0xFF2F4CE0),
     navActiveFg: Color(0xFFFFFFFF),
   );
 
-  /// Dark Mode: "Midnight Sketchpad" (#14161A slate chalkboard, #F5F2EB chalk).
+  /// Dark Mode: "Opal Obsidian" (#06070A canvas, #12141A surface, #F5F5F7 text).
   static const dark = AppColors(
-    bgCanvas: Color(0xFF14161A),
-    bgSurface: Color(0xFF1D2026),
-    bgSurfaceAlt: Color(0xFF262A33),
-    textPrimary: Color(0xFFF5F2EB),
-    textSecondary: Color(0xFFB3B0A6),
-    borderSubtle: Color(0xFF333844),
-    borderStrong: Color(0xFF525A6D),
-    cardButter: Color(0xFF2B2516),
-    cardSage: Color(0xFF172921),
-    cardSky: Color(0xFF172536),
-    cardPeach: Color(0xFF2E1E1B),
-    cardPeriwinkle: Color(0xFF212036),
-    accentCobalt: Color(0xFF8AA6FF),
-    accentTeal: Color(0xFF5EEAD4),
-    accentCoral: Color(0xFFFCA58E),
-    accentAmber: Color(0xFFFDE047),
-    accentMint: Color(0xFF86EFAC),
-    onAccent: Color(0xFF111318),
-    circleButtonBg: Color(0xFFF5F2EB),
-    circleButtonFg: Color(0xFF14161A),
-    navBg: Color(0xFF1D2026),
-    navBorder: Color(0xFF525A6D),
-    navInactiveBg: Color(0xFF262A33),
-    navInactiveFg: Color(0xFFB3B0A6),
-    navActiveBg: Color(0xFF8AA6FF),
-    navActiveFg: Color(0xFF111318),
+    bgCanvas: Color(0xFF06070A),
+    bgSurface: Color(0xFF12141A),
+    bgSurfaceAlt: Color(0xFF1A1D25),
+    textPrimary: Color(0xFFF5F5F7),
+    textSecondary: Color(0xFF9BA1AE),
+    borderSubtle: Color(0xFF252A36),
+    borderStrong: Color(0xFF3B4254),
+    cardButter: Color(0xFF1E1B11),
+    cardSage: Color(0xFF101E19),
+    cardSky: Color(0xFF101A28),
+    cardPeach: Color(0xFF211514),
+    cardPeriwinkle: Color(0xFF171628),
+    accentCobalt: Color(0xFF7B9BFF),
+    accentTeal: Color(0xFF4EEAD4),
+    accentCoral: Color(0xFFFF9B85),
+    accentAmber: Color(0xFFFCD34D),
+    accentMint: Color(0xFF6EE7B7),
+    onAccent: Color(0xFF06070A),
+    circleButtonBg: Color(0xFFF5F5F7),
+    circleButtonFg: Color(0xFF06070A),
+    navBg: Color(0xFF12141A),
+    navBorder: Color(0xFF252A36),
+    navInactiveBg: Color(0xFF1A1D25),
+    navInactiveFg: Color(0xFF9BA1AE),
+    navActiveBg: Color(0xFF7B9BFF),
+    navActiveFg: Color(0xFF06070A),
   );
 
   @override
@@ -327,7 +343,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.card),
-          side: BorderSide(color: colors.borderStrong, width: 1.5),
+          side: BorderSide(color: colors.borderStrong, width: 1.0),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -348,7 +364,7 @@ abstract final class AppTheme {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.tile),
-          side: BorderSide(color: colors.borderStrong, width: 1.5),
+          side: BorderSide(color: colors.borderStrong, width: 1.0),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -364,7 +380,7 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: colors.textPrimary,
-          side: BorderSide(color: colors.borderStrong, width: 1.5),
+          side: BorderSide(color: colors.borderStrong, width: 1.0),
           minimumSize: const Size(0, 46),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -393,23 +409,23 @@ abstract final class AppTheme {
         fillColor: colors.bgSurfaceAlt,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.tile),
-          borderSide: BorderSide(color: colors.borderSubtle, width: 1.5),
+          borderSide: BorderSide(color: colors.borderSubtle, width: 1.0),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.tile),
-          borderSide: BorderSide(color: colors.borderSubtle, width: 1.5),
+          borderSide: BorderSide(color: colors.borderSubtle, width: 1.0),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.tile),
-          borderSide: BorderSide(color: colors.accentCobalt, width: 1.5),
+          borderSide: BorderSide(color: colors.accentCobalt, width: 1.25),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.tile),
-          borderSide: BorderSide(color: colors.accentCoral, width: 1.5),
+          borderSide: BorderSide(color: colors.accentCoral, width: 1.0),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.tile),
-          borderSide: BorderSide(color: colors.accentCoral, width: 1.5),
+          borderSide: BorderSide(color: colors.accentCoral, width: 1.25),
         ),
       ),
       extensions: [colors],

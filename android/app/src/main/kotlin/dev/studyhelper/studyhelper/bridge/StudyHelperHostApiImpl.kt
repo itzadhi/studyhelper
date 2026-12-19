@@ -214,14 +214,19 @@ class StudyHelperHostApiImpl(
             durationMinutes = state.durationMinutes.toLong(),
             remainingSeconds = remaining,
             locked = state.locked,
+            difficulty = store.getFocusDifficulty(),
         )
     }
 
-    override fun startFocusSession(durationMinutes: Long, locked: Boolean) {
+    override fun startFocusSession(
+        durationMinutes: Long,
+        locked: Boolean,
+        difficulty: FocusDifficulty,
+    ) {
         requireInvincibleWindowOpen(
             allowOutside = InvincibleWindowStateMachine.ALLOW_BLOCK_NOW_OUTSIDE_WINDOW,
         )
-        store.startFocusSession(durationMinutes.toInt(), locked)
+        store.startFocusSession(durationMinutes.toInt(), locked, difficulty)
         EngineForegroundService.sync(activity)
         BlackholeVpnService.sync(activity)
     }
@@ -235,6 +240,22 @@ class StudyHelperHostApiImpl(
         store.stopFocusSession()
         EngineForegroundService.sync(activity)
         BlackholeVpnService.sync(activity)
+    }
+
+    override fun getWaitingRoomConfig(): WaitingRoomConfig {
+        return store.getWaitingRoomConfig()
+    }
+
+    override fun setWaitingRoomConfig(config: WaitingRoomConfig) {
+        val st = evaluateInvincibleWindow()
+        val current = store.getWaitingRoomConfig()
+        val loosensBreathing = current.mindfulBreathingEnabled && !config.mindfulBreathingEnabled
+        val loosensBrainGame = current.brainGameEnabled && !config.brainGameEnabled
+        val loosensPause = config.pauseSeconds < current.pauseSeconds
+        if (st.config.enabled && !st.isOpen && (loosensBreathing || loosensBrainGame || loosensPause)) {
+            throw FlutterError("LOCKED_UNTIL", "Opens at ${st.opensAtLabel}", st.opensAtLabel)
+        }
+        store.setWaitingRoomConfig(config)
     }
 
     override fun getOvernightConfig(): OvernightConfig {

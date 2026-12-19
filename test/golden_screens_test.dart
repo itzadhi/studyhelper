@@ -140,13 +140,28 @@ class _GoldenFakeApi extends StudyHelperHostApi {
     durationMinutes: 25,
     remainingSeconds: 0,
     locked: false,
+    difficulty: FocusDifficulty.easy,
   );
 
   @override
-  Future<void> startFocusSession(int durationMinutes, bool locked) async {}
+  Future<void> startFocusSession(
+    int durationMinutes,
+    bool locked,
+    FocusDifficulty difficulty,
+  ) async {}
 
   @override
   Future<void> stopFocusSession() async {}
+
+  @override
+  Future<WaitingRoomConfig> getWaitingRoomConfig() async => WaitingRoomConfig(
+    mindfulBreathingEnabled: true,
+    brainGameEnabled: false,
+    pauseSeconds: 12,
+  );
+
+  @override
+  Future<void> setWaitingRoomConfig(WaitingRoomConfig config) async {}
 
   @override
   Future<OvernightConfig> getOvernightConfig() async => OvernightConfig(
@@ -435,7 +450,7 @@ void main() {
 
       await tester.pumpWidget(_wrapScreen(const HomeScreen(), mode));
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.bar_chart_rounded));
+      await tester.tap(find.byIcon(Icons.insights_rounded));
       await tester.pumpAndSettle();
 
       await expectLater(

@@ -10,7 +10,6 @@ class GlassContainer extends StatelessWidget {
     this.tintColor,
     this.borderColor,
     this.borderWidth = 1.0,
-    this.blurSigma = 0.0,
     this.padding,
   });
 
@@ -19,7 +18,6 @@ class GlassContainer extends StatelessWidget {
   final Color? tintColor;
   final Color? borderColor;
   final double borderWidth;
-  final double blurSigma;
   final EdgeInsetsGeometry? padding;
 
   @override

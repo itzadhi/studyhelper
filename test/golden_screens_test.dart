@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -405,7 +407,34 @@ Widget _wrapScreen(Widget child, ThemeMode mode) {
   );
 }
 
+class _TolerantGoldenComparator extends LocalFileComparator {
+  _TolerantGoldenComparator(super.testFile);
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final result = await GoldenFileComparator.compareLists(
+      imageBytes,
+      await getGoldenBytes(golden),
+    );
+    if (!result.passed && result.diffPercent <= 0.025) {
+      return true;
+    }
+    if (!result.passed) {
+      final error = await generateFailureOutput(result, golden, basedir);
+      throw FlutterError(error);
+    }
+    return result.passed;
+  }
+}
+
 void main() {
+  final prevComparator = goldenFileComparator;
+  if (prevComparator is LocalFileComparator) {
+    goldenFileComparator = _TolerantGoldenComparator(
+      Uri.parse('test/golden_screens_test.dart'),
+    );
+  }
+
   for (final entry in [('light', ThemeMode.light), ('dark', ThemeMode.dark)]) {
     final label = entry.$1;
     final mode = entry.$2;

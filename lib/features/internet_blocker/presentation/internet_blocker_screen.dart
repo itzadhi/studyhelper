@@ -271,9 +271,13 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                         final app = filteredApps[i];
                         final isFirst = i == 0;
                         final isLast = i == filteredApps.length - 1;
+                        final isDark =
+                            Theme.of(context).brightness == Brightness.dark;
                         return DecoratedBox(
                           decoration: BoxDecoration(
-                            color: colors.bgSurface,
+                            color: colors.bgSurface.withValues(
+                              alpha: isDark ? 0.68 : 1.0,
+                            ),
                             border: Border(
                               left: BorderSide(color: colors.borderSubtle),
                               right: BorderSide(color: colors.borderSubtle),
@@ -512,9 +516,10 @@ class _SharedUidBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final joined = warnings.map((w) => w.packages.join(', ')).join(' • ');
     return Material(
-      color: colors.bgSurface,
+      color: colors.bgSurface.withValues(alpha: isDark ? 0.68 : 1.0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
         side: BorderSide(color: colors.borderSubtle),
@@ -551,6 +556,7 @@ class _HardeningChecklistCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final h = hardening;
     final items = [
       ('Local VPN permission granted', h?.hasConsent ?? false),
@@ -562,7 +568,7 @@ class _HardeningChecklistCard extends StatelessWidget {
     ];
 
     return Material(
-      color: colors.bgSurface,
+      color: colors.bgSurface.withValues(alpha: isDark ? 0.68 : 1.0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
         side: BorderSide(color: colors.borderSubtle),
@@ -621,8 +627,9 @@ class _TriggersCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
-      color: colors.bgSurface,
+      color: colors.bgSurface.withValues(alpha: isDark ? 0.68 : 1.0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
         side: BorderSide(color: colors.borderSubtle),

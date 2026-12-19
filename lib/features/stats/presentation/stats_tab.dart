@@ -143,6 +143,8 @@ class _StatsTabState extends ConsumerState<StatsTab>
                                       ) /
                                       60)
                                   .round();
+                          final isDark =
+                              Theme.of(context).brightness == Brightness.dark;
                           return Padding(
                             padding: const EdgeInsets.only(
                               bottom: AppSpacing.lg,
@@ -150,7 +152,9 @@ class _StatsTabState extends ConsumerState<StatsTab>
                             child: Container(
                               padding: const EdgeInsets.all(AppSpacing.lg),
                               decoration: BoxDecoration(
-                                color: colors.bgSurface,
+                                color: colors.bgSurface.withValues(
+                                  alpha: isDark ? 0.68 : 1.0,
+                                ),
                                 borderRadius: BorderRadius.circular(
                                   AppRadii.card,
                                 ),
@@ -288,10 +292,11 @@ class _GrantUsageAccessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xxl),
       decoration: BoxDecoration(
-        color: colors.bgSurface,
+        color: colors.bgSurface.withValues(alpha: isDark ? 0.68 : 1.0),
         borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(color: colors.borderSubtle),
       ),
@@ -335,6 +340,7 @@ class _WeeklyBarCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final maxMinutes = points
         .map((p) => p.totalMinutes)
         .fold<int>(60, (a, b) => a > b ? a : b);
@@ -342,7 +348,7 @@ class _WeeklyBarCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: colors.bgSurface,
+        color: colors.bgSurface.withValues(alpha: isDark ? 0.68 : 1.0),
         borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(color: colors.borderSubtle),
       ),
@@ -448,6 +454,7 @@ class _TimelineSessionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final start = DateTime.fromMillisecondsSinceEpoch(session.startMillis);
     final end = DateTime.fromMillisecondsSinceEpoch(session.endMillis);
     final durationSec = ((session.endMillis - session.startMillis) ~/ 1000)
@@ -459,7 +466,7 @@ class _TimelineSessionTile extends StatelessWidget {
         vertical: AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        color: colors.bgSurface,
+        color: colors.bgSurface.withValues(alpha: isDark ? 0.68 : 1.0),
         borderRadius: BorderRadius.circular(AppRadii.card),
         border: Border.all(
           color: session.isMonitored
@@ -525,8 +532,9 @@ class _AppUsageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
-      color: colors.bgSurface,
+      color: colors.bgSurface.withValues(alpha: isDark ? 0.68 : 1.0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
         side: BorderSide(

@@ -31,6 +31,18 @@ class FocusScoreSummary {
     required FocusSessionState? focus,
     required AntiDoomConfig? antiDoom,
   }) {
+    if (!snapshot.hasUsageAccess) {
+      return const FocusScoreSummary(
+        overallScore: 0,
+        overnightScore: 0,
+        focusScore: 0,
+        detoxScore: 0,
+        todayMinutes: 0,
+        sevenDayAvgMinutes: null,
+        distractingMinutes: 0,
+      );
+    }
+
     final todayMins = (snapshot.todayTotalSeconds / 60).round();
     final monitoredSecs = snapshot.appUsages
         .where((a) => a.isMonitored)
@@ -64,7 +76,6 @@ class FocusScoreSummary {
         ? snapshot.weeklyPoints
               .take(snapshot.weeklyPoints.length - 1)
               .map((p) => p.totalMinutes)
-              .where((m) => m > 0)
               .toList()
         : const <int>[];
     final avgMins = priorDays.isEmpty
@@ -204,7 +215,9 @@ class FocusScoreCard extends StatelessWidget {
               _AvgComparisonRow(
                 title: l10n.screenTimeLabel,
                 valueLabel: _fmtMins(summary.todayMinutes),
-                avgLabel: l10n.avgLabel,
+                avgLabel: summary.sevenDayAvgMinutes == null
+                    ? l10n.avgLabel
+                    : '${l10n.avgLabel} ${_fmtMins(summary.sevenDayAvgMinutes!)}',
                 ratio: summary.sevenDayAvgMinutes == null
                     ? 0.5
                     : (summary.todayMinutes /
@@ -224,6 +237,7 @@ class FocusScoreCard extends StatelessWidget {
                 title: l10n.distractingAppsLabel,
                 valueLabel: _fmtMins(summary.distractingMinutes),
                 avgLabel: l10n.avgLabel,
+                showAvgTick: false,
                 ratio: summary.todayMinutes == 0
                     ? 0.08
                     : (summary.distractingMinutes /
@@ -353,6 +367,7 @@ class _AvgComparisonRow extends StatelessWidget {
     required this.ratio,
     required this.deltaLabel,
     required this.deltaColor,
+    this.showAvgTick = true,
   });
 
   final String title;
@@ -361,6 +376,7 @@ class _AvgComparisonRow extends StatelessWidget {
   final double ratio;
   final String deltaLabel;
   final Color deltaColor;
+  final bool showAvgTick;
 
   @override
   Widget build(BuildContext context) {
@@ -411,17 +427,20 @@ class _AvgComparisonRow extends StatelessWidget {
                 valueColor: AlwaysStoppedAnimation<Color>(deltaColor),
               ),
             ),
-            Container(width: 2, height: 10, color: colors.textPrimary),
+            if (showAvgTick)
+              Container(width: 2, height: 10, color: colors.textPrimary),
           ],
         ),
-        const SizedBox(height: 2),
-        Center(
-          child: Text(
-            avgLabel,
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: colors.textSecondary, fontSize: 10),
+        if (showAvgTick) ...[
+          const SizedBox(height: 2),
+          Center(
+            child: Text(
+              avgLabel,
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: colors.textSecondary, fontSize: 10),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

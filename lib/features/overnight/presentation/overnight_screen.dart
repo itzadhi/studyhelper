@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/core/utils/time_format.dart';
 import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
-import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
-import 'package:studyhelper/shared/widgets/mascot_header.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
+import 'package:studyhelper/shared/widgets/doodle_header.dart';
+import 'package:studyhelper/shared/widgets/doodle_motif_background.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 
 class OvernightScreen extends ConsumerStatefulWidget {
   const OvernightScreen({super.key});
@@ -34,23 +35,27 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
 
     final isEnabled = cfg?.enabled ?? false;
     final streak = cfg?.nightStreak ?? 0;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: MascotHeader(
-              headerColor: colors.cardLavender,
-              mascotAccent: Theme.of(context).brightness == Brightness.dark
-                  ? colors.accentLavender
-                  : colors.accentSky,
-              mascotVariant: MascotVariant.dragonSleeping,
-              topBar: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Container(
+              color: colors.bgSurface,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                MediaQuery.paddingOf(context).top + AppSpacing.sm,
+                AppSpacing.xl,
+                0,
+              ),
+              child: Row(
                 children: [
                   Material(
-                    color: colors.bgCanvas.withValues(alpha: 0.18),
-                    shape: const CircleBorder(),
+                    color: colors.bgSurfaceAlt,
+                    shape: CircleBorder(
+                      side: BorderSide(color: colors.borderStrong, width: 1.2),
+                    ),
                     child: IconButton(
                       tooltip: 'Back',
                       onPressed: () => context.pop(),
@@ -60,35 +65,19 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
                       ),
                     ),
                   ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: colors.bgCanvas.withValues(alpha: 0.18),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: LumiMascot(
-                        size: 30,
-                        accentColor: colors.accentSky,
-                      ),
-                    ),
-                  ),
                 ],
               ),
-              eyebrow: 'Protect your sleep',
-              heading: Text.rich(
-                TextSpan(
-                  style: Theme.of(context).textTheme.headlineMedium,
-                  children: const [
-                    TextSpan(text: 'Overnight '),
-                    TextSpan(
-                      text: 'Block',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    TextSpan(text: '\n& Night Streak'),
-                  ],
-                ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: const DoodleHeader(
+                eyebrow: 'Protect your sleep',
+                titleRegular: 'Overnight ',
+                titleBold: 'Block\n& Night Streak',
+                pose: PipPose.resting,
               ),
             ),
           ),
@@ -101,73 +90,56 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
             ),
             sliver: SliverList.list(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadii.card),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: colors.cardLavender,
-                      borderRadius: BorderRadius.circular(AppRadii.card),
-                    ),
-                    child: Stack(
-                      children: [
-                        DoodleBackground(
-                          kind: DoodleKind.cloud,
-                          size: 94,
-                          left: -12,
-                          bottom: -14,
-                          opacity:
-                              Theme.of(context).brightness == Brightness.dark
-                              ? 0.35
-                              : 0.38,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            94,
-                            AppSpacing.xl,
-                            AppSpacing.xl,
-                            AppSpacing.xl,
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Current Streak',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            color: colors.textPrimary
-                                                .withValues(alpha: 0.8),
-                                          ),
+                DoodleCard(
+                  fillColor: colors.cardPeriwinkle,
+                  borderColor: colors.borderStrong,
+                  motif: DoodleMotif.mug,
+                  motifSize: 94,
+                  motifLeft: -12,
+                  motifBottom: -14,
+                  motifOpacity: isDark ? 0.35 : 0.38,
+                  padding: const EdgeInsets.fromLTRB(
+                    94,
+                    AppSpacing.xl,
+                    AppSpacing.xl,
+                    AppSpacing.xl,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Current Streak',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: colors.textPrimary.withValues(
+                                      alpha: 0.8,
                                     ),
-                                    const SizedBox(height: AppSpacing.xs),
-                                    Text(
-                                      '$streak Night Streak',
-                                      style: TextStyle(
-                                        fontSize: 28,
-                                        fontWeight: FontWeight.w800,
-                                        color: colors.textPrimary,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Icon(
-                                Icons.nights_stay_rounded,
-                                size: 38,
+                                  ),
+                            ),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              '$streak Night Streak',
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w800,
                                 color: colors.textPrimary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      Icon(
+                        Icons.nights_stay_rounded,
+                        size: 38,
+                        color: colors.textPrimary,
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -238,7 +210,7 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
                     }
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: colors.accentLavender,
+                    backgroundColor: colors.accentCobalt,
                     foregroundColor: colors.onAccent,
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.lg,
@@ -309,34 +281,26 @@ class _TimePickerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: colors.bgSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(color: colors.borderSubtle),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                timeText,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
+    return DoodleCard(
+      fillColor: colors.bgSurface,
+      borderColor: colors.borderSubtle,
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            timeText,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: colors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

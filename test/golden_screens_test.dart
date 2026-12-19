@@ -113,9 +113,6 @@ class _GoldenFakeApi extends StudyHelperHostApi {
     usageMinutes: 5,
     blockMinutes: 5,
     cooldownRemainingSeconds: 0,
-    reelLimitEnabled: false,
-    maxReels: 10,
-    currentReelCount: 0,
   );
 
   @override
@@ -123,8 +120,6 @@ class _GoldenFakeApi extends StudyHelperHostApi {
     bool enabled,
     int usageMinutes,
     int blockMinutes,
-    bool reelLimitEnabled,
-    int maxReels,
   ) async {}
 
   @override
@@ -132,18 +127,6 @@ class _GoldenFakeApi extends StudyHelperHostApi {
 
   @override
   Future<void> setLocale(String localeCode) async {}
-
-  @override
-  Future<bool> getNsfwBlockEnabled() async => true;
-
-  @override
-  Future<void> setNsfwBlockEnabled(bool enabled) async {}
-
-  @override
-  Future<List<String>> getCustomNsfwPatterns() async => const [];
-
-  @override
-  Future<void> setCustomNsfwPatterns(List<String> patterns) async {}
 
   @override
   Future<AppThemeMode> getThemeMode() async => AppThemeMode.dark;
@@ -375,18 +358,10 @@ class _GoldenFakeApi extends StudyHelperHostApi {
     versionName: '1.0.0',
     versionCode: 1,
     lastSeenVersionCode: 1,
-    onlineCheckSupported: false,
-    autoCheckEnabled: false,
   );
 
   @override
   Future<void> markChangelogSeen(int versionCode) async {}
-
-  @override
-  Future<void> setAutoUpdateCheck(bool enabled) async {}
-
-  @override
-  Future<RemoteReleaseInfo?> checkForUpdatesNow() async => null;
 }
 
 Widget _wrapScreen(Widget child, ThemeMode mode) {

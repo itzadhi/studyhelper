@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+  <!-- Pip Shield (Dark) -->
+  <path d="M24 152 C60 150, 122 150, 156 152" stroke="#F5F2EB" stroke-width="3" stroke-linecap="round"/>
+  <path d="M56 84 L82 94 C82 118, 72 134, 56 144 C40 134, 30 118, 30 94 Z" fill="#172921" stroke="#F5F2EB" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M56 91 L74 98 C74 115, 67 127, 56 135 C45 127, 38 115, 38 98 Z" fill="#1D2026" stroke="#86EFAC" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M47 113 L54 120 L67 105" stroke="#86EFAC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <path d="M98 151 C98 141, 108 136, 124 136 C140 136, 150 141, 150 151 Z" fill="#212036" stroke="#F5F2EB" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M124 136 L138 102 L116 74" stroke="#F5F2EB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="138" cy="102" r="5" fill="#FDE047" stroke="#F5F2EB" stroke-width="3"/>
+  <path d="M132 106 C112 108, 96 106, 82 102" stroke="#F5F2EB" stroke-width="3" stroke-linecap="round"/>
+
+  <path d="M84 74 C88 52, 110 44, 124 56 L130 74 C114 84, 94 82, 84 74 Z" fill="#8AA6FF" stroke="#F5F2EB" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="118" cy="58" r="5.5" fill="#1D2026" stroke="#F5F2EB" stroke-width="2.5"/>
+  <ellipse cx="101" cy="77" rx="14" ry="5" transform="rotate(-12 101 77)" fill="#FDE047" stroke="#F5F2EB" stroke-width="2.5"/>
+  <circle cx="100" cy="61" r="2.2" fill="#111318"/>
+  <circle cx="110" cy="60" r="2.2" fill="#111318"/>
+  <path d="M101 67 C104 70, 108 69, 110 66" stroke="#111318" stroke-width="2" stroke-linecap="round"/>
+
+  <path d="M56 50 L58 58 L66 60 L58 62 L56 70 L54 62 L46 60 L54 58 Z" fill="#FDE047" stroke="#F5F2EB" stroke-width="2" stroke-linejoin="round"/>
+</svg>

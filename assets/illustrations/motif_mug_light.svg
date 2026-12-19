@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Motif Mug (Light) -->
+  <path d="M30 48 L78 48 L74 86 C73 92, 68 96, 62 96 L46 96 C40 96, 35 92, 34 86 Z" stroke="#1C1B18" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M77 56 C89 56, 94 64, 92 73 C90 81, 83 84, 75 82" stroke="#1C1B18" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M44 36 C40 30, 48 24, 44 18 M58 36 C54 30, 62 24, 58 18" stroke="#1C1B18" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M26 96 L84 96" stroke="#1C1B18" stroke-width="3" stroke-linecap="round"/>
+</svg>

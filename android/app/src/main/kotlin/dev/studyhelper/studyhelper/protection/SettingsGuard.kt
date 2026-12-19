@@ -1,134 +1,70 @@
 package dev.studyhelper.studyhelper.protection
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 
 data class GuardMatchersConfig(
-    val appNames: List<String>,
     val settingsPackages: Set<String>,
     val installerPackages: Set<String>,
-    val classMatchers: List<String>,
-    val actionKeywords: List<String>,
-    val devOptionsKeywords: List<String> = emptyList(),
+    val sensitiveClassMatchers: List<String>,
+    val installerClassMatchers: List<String>,
+    val vpnClassMatchers: List<String>,
+    val devOptionsClassMatchers: List<String>,
 ) {
     companion object {
         fun fromJson(jsonText: String): GuardMatchersConfig {
             val obj = JSONObject(jsonText)
-            val appNames = obj.getJSONArray("appNames").toStringList()
-            val settingsPkgs = obj.getJSONArray("settingsPackages").toStringList().toSet()
-            val installerPkgs = obj.getJSONArray("installerPackages").toStringList().toSet()
-            val classMatchers = obj.getJSONArray("classMatchers").toStringList()
-
-            val keywordsObj = obj.getJSONObject("actionKeywords")
-            val keywords = ArrayList<String>()
-            val keys = keywordsObj.keys()
-            while (keys.hasNext()) {
-                val lang = keys.next()
-                keywords.addAll(keywordsObj.getJSONArray(lang).toStringList())
-            }
-            val devOptionsKeywords = if (obj.has("devOptionsKeywords")) {
-                obj.getJSONArray("devOptionsKeywords").toStringList()
-            } else {
-                emptyList()
-            }
             return GuardMatchersConfig(
-                appNames = appNames,
-                settingsPackages = settingsPkgs,
-                installerPackages = installerPkgs,
-                classMatchers = classMatchers,
-                actionKeywords = keywords,
-                devOptionsKeywords = devOptionsKeywords,
+                settingsPackages = obj.optJSONArray("settingsPackages").toStringList().toSet(),
+                installerPackages = obj.optJSONArray("installerPackages").toStringList().toSet(),
+                sensitiveClassMatchers = obj.optJSONArray("sensitiveClassMatchers").toStringList(),
+                installerClassMatchers = obj.optJSONArray("installerClassMatchers").toStringList(),
+                vpnClassMatchers = obj.optJSONArray("vpnClassMatchers").toStringList(),
+                devOptionsClassMatchers = obj.optJSONArray("devOptionsClassMatchers").toStringList(),
             )
         }
 
-        private fun org.json.JSONArray.toStringList(): List<String> {
+        private fun JSONArray?.toStringList(): List<String> {
+            if (this == null) return emptyList()
             return List(length()) { idx -> getString(idx) }
         }
     }
 }
 
 /**
- * Pure event matcher for the Settings Guard.
+ * Pure `(packageName, className)` event matcher for the Settings Guard.
  *
- * Privacy invariant: evaluates only a local Boolean (`shouldBlock`) from the
- * event's packageName, className, and top-level event text—never logs or stores
- * any screen text.
+ * Privacy invariant: evaluates strictly from foreground packageName and className.
+ * Never reads, inspects, logs, or stores screen text, node trees, or keystrokes.
  */
 class SettingsGuard(private val config: GuardMatchersConfig) {
 
-    fun shouldBlock(
-        packageName: String?,
-        className: String?,
-        eventTexts: List<String>,
-    ): Boolean {
-        if (packageName.isNullOrBlank()) return false
-        val isSettings = config.settingsPackages.contains(packageName)
-        val isInstaller = config.installerPackages.contains(packageName)
-        if (!isSettings && !isInstaller) return false
-
-        val cls = className ?: ""
-        val classMatched = config.classMatchers.any { cls.contains(it, ignoreCase = true) }
-
-        // Only block pages that are specifically about OUR app/service.
-        val combined = eventTexts.joinToString(" ")
-        val mentionsOurApp = config.appNames.any {
-            combined.contains(it, ignoreCase = true)
+    fun shouldBlock(packageName: String?, className: String?): Boolean {
+        if (packageName.isNullOrBlank() || className.isNullOrBlank()) return false
+        if (config.settingsPackages.contains(packageName)) {
+            return config.sensitiveClassMatchers.any { className.contains(it, ignoreCase = true) }
         }
-
-        if (!mentionsOurApp) return false
-        if (isInstaller) return true
-        return classMatched || config.actionKeywords.any {
-            combined.contains(it, ignoreCase = true)
+        if (config.installerPackages.contains(packageName)) {
+            return config.installerClassMatchers.any { className.contains(it, ignoreCase = true) }
         }
+        return false
     }
 
-    /**
-     * Guards Android's VPN disconnect/forget dialog & VPN settings while our
-     * Blackhole VPN is running and Protection is active, even when the system
-     * dialog omits the app name from top-level accessibility event text.
-     */
-    fun shouldBlockVpnSettings(
-        packageName: String?,
-        className: String?,
-        eventTexts: List<String>,
-    ): Boolean {
-        if (packageName.isNullOrBlank()) return false
+    fun shouldBlockVpnSettings(packageName: String?, className: String?): Boolean {
+        if (packageName.isNullOrBlank() || className.isNullOrBlank()) return false
         if (!config.settingsPackages.contains(packageName)) return false
-        val cls = className ?: ""
-        val combined = eventTexts.joinToString(" ")
-        val isVpnClass = cls.contains("VpnDialog", ignoreCase = true) ||
-            cls.contains("AppVpnSettings", ignoreCase = true) ||
-            cls.contains("VpnSettings", ignoreCase = true)
-        val hasVpnAction = combined.contains("Disconnect VPN", ignoreCase = true) ||
-            combined.contains("Forget VPN", ignoreCase = true) ||
-            combined.contains("Always-on VPN", ignoreCase = true) ||
-            combined.contains("Block connections without VPN", ignoreCase = true)
-        return isVpnClass || hasVpnAction
+        return config.vpnClassMatchers.any { className.contains(it, ignoreCase = true) }
     }
 
-    /**
-     * Guards Developer options, USB/Wireless debugging, and `StudyHelper Link` App Info
-     * when Enhanced Protection is active (and `BuildConfig.DEV_MODE` is false).
-     */
-    fun shouldBlockDevOptions(
-        packageName: String?,
-        className: String?,
-        eventTexts: List<String>,
-    ): Boolean {
-        if (packageName.isNullOrBlank()) return false
+    fun shouldBlockDevOptions(packageName: String?, className: String?): Boolean {
+        if (packageName.isNullOrBlank() || className.isNullOrBlank()) return false
         if (!config.settingsPackages.contains(packageName) &&
             !config.installerPackages.contains(packageName)
         ) {
             return false
         }
-        val cls = className ?: ""
-        if (cls.contains("DevelopmentSettings", ignoreCase = true) ||
-            cls.contains("WirelessDebugging", ignoreCase = true)
-        ) {
-            return true
-        }
-        val combined = eventTexts.joinToString(" ")
-        return config.devOptionsKeywords.any { combined.contains(it, ignoreCase = true) }
+        return config.devOptionsClassMatchers.any { className.contains(it, ignoreCase = true) }
     }
 
     companion object {
@@ -145,11 +81,49 @@ class SettingsGuard(private val config: GuardMatchersConfig) {
 
         private const val DEFAULT_JSON = """
         {
-          "appNames": ["StudyHelper", "StudyHelper App Guard", "StudyHelper Uninstall Guard"],
-          "settingsPackages": ["com.android.settings", "com.miui.securitycenter", "com.samsung.android.lool"],
-          "installerPackages": ["com.android.packageinstaller", "com.google.android.packageinstaller"],
-          "classMatchers": ["InstalledAppDetails", "AppInfoDashboardActivity", "AccessibilitySettings", "DeviceAdminAdd", "SubSettings"],
-          "actionKeywords": {"en": ["Accessibility", "App info", "Force stop", "Uninstall", "Deactivate"]}
+          "version": 2,
+          "settingsPackages": [
+            "com.android.settings",
+            "com.miui.securitycenter",
+            "com.samsung.android.lool",
+            "com.coloros.safecenter",
+            "com.oplus.safecenter",
+            "com.vivo.permissionmanager",
+            "com.iqoo.secure",
+            "com.oneplus.security"
+          ],
+          "installerPackages": [
+            "com.android.packageinstaller",
+            "com.google.android.packageinstaller",
+            "com.samsung.android.packageinstaller",
+            "com.miui.packageinstaller"
+          ],
+          "sensitiveClassMatchers": [
+            "InstalledAppDetails",
+            "AppInfoDashboardActivity",
+            "ApplicationsDetailsActivity",
+            "AccessibilitySettings",
+            "ToggleAccessibilityServicePreferenceFragment",
+            "DeviceAdminAdd",
+            "DeviceAdminSettings",
+            "UninstallAlertActivity",
+            "UninstallerActivity",
+            "AppManagementActivity"
+          ],
+          "installerClassMatchers": [
+            "UninstallAlertActivity",
+            "UninstallerActivity"
+          ],
+          "vpnClassMatchers": [
+            "VpnSettings",
+            "AppVpnSettings",
+            "VpnDialog",
+            "AppDialogFragment"
+          ],
+          "devOptionsClassMatchers": [
+            "DevelopmentSettings",
+            "WirelessDebugging"
+          ]
         }
         """
     }

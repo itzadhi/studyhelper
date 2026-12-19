@@ -10,10 +10,11 @@ import 'package:studyhelper/features/app_picker/application/monitored_apps_contr
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
-import 'package:studyhelper/shared/widgets/glass_container.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
+import 'package:studyhelper/shared/widgets/doodle_header.dart';
+import 'package:studyhelper/shared/widgets/doodle_motif_background.dart';
 import 'package:studyhelper/shared/widgets/invincible_lock_banner.dart';
-import 'package:studyhelper/shared/widgets/mascot_header.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 import 'package:studyhelper/shared/widgets/timer_chip.dart';
 import 'package:studyhelper/shared/widgets/usage_ring.dart';
 import 'package:studyhelper/shared/widgets/window_chip.dart';
@@ -38,15 +39,19 @@ class RestrictionGroupsScreen extends ConsumerWidget {
     final scrollView = CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
-          child: MascotHeader(
-            headerColor: colors.cardLavender,
-            mascotAccent: colors.accentLavender,
-            mascotVariant: MascotVariant.dragonPurple,
-            topBar: Row(
+          child: DoodleHeader(
+            pose: PipPose.timer,
+            eyebrow: 'Scheduled Offline Rules',
+            titleRegular: 'Restriction ',
+            titleBold: 'Groups',
+            trailingChip: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               children: [
-                if (!embedded) ...[
+                if (!embedded)
                   Material(
-                    color: colors.bgCanvas.withValues(alpha: 0.2),
+                    color: colors.bgSurfaceAlt,
                     shape: const CircleBorder(),
                     child: IconButton(
                       tooltip: 'Back',
@@ -57,58 +62,26 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Wrap(
-                      alignment: WrapAlignment.end,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.xs,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        const WindowChip(),
-                        FilledButton.icon(
-                          onPressed: isEditable
-                              ? () => _showGroupWizard(context, ref, apps)
-                              : () => _showLockedMsg(
-                                  context,
-                                  invincible?.opensAtLabel,
-                                ),
-                          style: FilledButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                              vertical: AppSpacing.sm,
-                            ),
-                            minimumSize: const Size(0, 40),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          icon: Icon(
-                            isEditable ? Icons.add_rounded : Icons.lock_rounded,
-                            size: 18,
-                          ),
-                          label: Text(isEditable ? 'New' : 'Locked'),
-                        ),
-                      ],
+                const WindowChip(),
+                FilledButton.icon(
+                  onPressed: isEditable
+                      ? () => _showGroupWizard(context, ref, apps)
+                      : () => _showLockedMsg(context, invincible?.opensAtLabel),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
                     ),
+                    minimumSize: const Size(0, 40),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
+                  icon: Icon(
+                    isEditable ? Icons.add_rounded : Icons.lock_rounded,
+                    size: 18,
+                  ),
+                  label: Text(isEditable ? 'New' : 'Locked'),
                 ),
               ],
-            ),
-            eyebrow: 'Scheduled Offline Rules',
-            heading: Text.rich(
-              TextSpan(
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(fontSize: 30),
-                children: const [
-                  TextSpan(text: 'Restriction '),
-                  TextSpan(
-                    text: 'Groups',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
             ),
           ),
         ),
@@ -311,7 +284,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                 height: 6,
                                 decoration: BoxDecoration(
                                   color: s <= step
-                                      ? colors.accentLavender
+                                      ? colors.accentCobalt
                                       : colors.bgSurfaceAlt,
                                   borderRadius: BorderRadius.circular(
                                     AppRadii.pill,
@@ -328,7 +301,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                         Text(
                           stepError!,
                           style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
-                            color: colors.accentBlush,
+                            color: colors.accentCoral,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -566,7 +539,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                             startMinute: startMin,
                                             endMinute: endMin,
                                             ringBg: colors.bgSurfaceAlt,
-                                            ringActive: colors.accentLavender,
+                                            ringActive: colors.accentCobalt,
                                             textColor: colors.textPrimary,
                                           ),
                                         ),
@@ -776,7 +749,7 @@ class _WeekMapCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final enabled = groups.where((g) => g.enabled).toList();
-    return GlassContainer(
+    return DoodleCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -823,7 +796,7 @@ class _WeekMapCard extends StatelessWidget {
                               .where((g) => (g.daysMask & (1 << dayIdx)) != 0)
                               .toList(),
                           trackColor: colors.bgSurfaceAlt,
-                          barColor: colors.accentLavender,
+                          barColor: colors.accentCobalt,
                         ),
                       ),
                     ),
@@ -851,53 +824,31 @@ class _EmptyGroupsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Material(
-      color: colors.cardPeriwinkle,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(
-          color: isDark
-              ? colors.accentPeriwinkle.withValues(alpha: 0.24)
-              : Colors.transparent,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
+    return DoodleCard(
+      fillColor: colors.cardPeriwinkle,
+      borderColor: colors.borderStrong,
+      motif: DoodleMotif.notebook,
+      motifSize: 110,
+      motifRight: -12,
+      motifBottom: -14,
+      motifOpacity: isDark ? 0.26 : 0.22,
+      motifColor: isDark ? colors.accentAmber : colors.textPrimary,
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DoodleBackground(
-            kind: DoodleKind.bunnyMushroom,
-            size: 110,
-            right: -12,
-            bottom: -14,
-            opacity: isDark ? 0.34 : 0.38,
-            color: isDark ? colors.accentPeriwinkle : colors.textPrimary,
+          Text('No groups yet', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Bundle apps like Social or Games and cut their internet automatically on a daily schedule.',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: colors.textPrimary.withValues(alpha: 0.8)),
           ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'No groups yet',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Bundle apps like Social or Games and cut their internet automatically on a daily schedule.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colors.textPrimary.withValues(alpha: 0.8),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                FilledButton.icon(
-                  onPressed: onCreate,
-                  icon: Icon(
-                    isEditable ? Icons.add_rounded : Icons.lock_rounded,
-                  ),
-                  label: Text(isEditable ? 'Create First Group' : 'Locked'),
-                ),
-              ],
-            ),
+          const SizedBox(height: AppSpacing.lg),
+          FilledButton.icon(
+            onPressed: onCreate,
+            icon: Icon(isEditable ? Icons.add_rounded : Icons.lock_rounded),
+            label: Text(isEditable ? 'Create First Group' : 'Locked'),
           ),
         ],
       ),
@@ -928,144 +879,129 @@ class _GroupDoodleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColors = [colors.cardPink, colors.cardPeriwinkle, colors.cardSky];
+    final cardColors = [
+      colors.cardPeach,
+      colors.cardPeriwinkle,
+      colors.cardSky,
+    ];
     final cardAccents = [
-      colors.accentBlush,
-      colors.accentPeriwinkle,
-      colors.accentSky,
+      colors.accentCoral,
+      colors.accentAmber,
+      colors.accentTeal,
     ];
     final doodles = [
-      DoodleKind.flower,
-      DoodleKind.bunnyMushroom,
-      DoodleKind.cloud,
+      DoodleMotif.mug,
+      DoodleMotif.notebook,
+      DoodleMotif.hourglass,
     ];
     final cardBg = cardColors[index % cardColors.length];
     final cardAccent = cardAccents[index % cardAccents.length];
     final doodle = doodles[index % doodles.length];
 
-    return GlassContainer(
-      tintColor: cardBg,
-      borderColor: isDark
-          ? Colors.white.withValues(alpha: 0.16)
-          : colors.borderSubtle,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: isEditable ? onEdit : null,
-          child: Stack(
+    return DoodleCard(
+      fillColor: cardBg,
+      borderColor: colors.borderStrong,
+      motif: doodle,
+      motifSize: 98,
+      motifRight: -12,
+      motifBottom: -14,
+      motifOpacity: isDark ? 0.26 : 0.22,
+      motifColor: isDark ? cardAccent : colors.textPrimary,
+      onTap: isEditable ? onEdit : null,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              DoodleBackground(
-                kind: doodle,
-                size: 98,
-                right: -12,
-                bottom: -14,
-                opacity: isDark ? 0.34 : 0.38,
-                color: isDark ? cardAccent : colors.textPrimary,
+              UsageRing(
+                progress: group.enabled ? 1.0 : 0.0,
+                size: 38,
+                strokeWidth: 4,
+                color: colors.accentCobalt,
               ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        UsageRing(
-                          progress: group.enabled ? 1.0 : 0.0,
-                          size: 38,
-                          strokeWidth: 4,
-                          color: colors.accentLavender,
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Text(
-                            group.name,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                        if (group.dailyLimitMinutes > 0) ...[
-                          Text(
-                            '${group.dailyLimitMinutes}m limit',
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                        ],
-                        if (isEditable)
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            tooltip: 'Delete group',
-                            onPressed: () async {
-                              final confirmed = await showDialog<bool>(
-                                context: context,
-                                builder: (ctx) => AlertDialog(
-                                  title: const Text('Delete group?'),
-                                  content: Text(
-                                    'Remove "${group.name}" and stop blocking its apps under this rule?',
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.pop(ctx, false),
-                                      child: const Text('Cancel'),
-                                    ),
-                                    FilledButton(
-                                      onPressed: () => Navigator.pop(ctx, true),
-                                      child: const Text('Delete'),
-                                    ),
-                                  ],
-                                ),
-                              );
-                              if (confirmed == true) {
-                                onDelete();
-                              }
-                            },
-                          ),
-                        Switch(
-                          value: group.enabled,
-                          onChanged: isEditable ? onToggle : null,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Row(
-                      children: [
-                        for (final pkg in group.packages.take(4))
-                          Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: AppIconBadge(
-                              label: appsByPkg[pkg]?.appName ?? pkg,
-                              iconBytes: appsByPkg[pkg]?.iconBytes,
-                              size: 28,
-                            ),
-                          ),
-                        if (group.packages.length > 4)
-                          TimerChip(label: '+${group.packages.length - 4}'),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Wrap(
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        TimerChip(
-                          label: !group.enabled
-                              ? 'Paused'
-                              : (group.scheduleEnabled
-                                    ? '${RestrictionGroupsScreen._fmtMin(group.startMinute)} – ${RestrictionGroupsScreen._fmtMin(group.endMinute)}'
-                                    : 'Always active'),
-                        ),
-                        if (group.cutInternet)
-                          const TimerChip(label: 'Cuts internet'),
-                      ],
-                    ),
-                  ],
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  group.name,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
+              ),
+              if (group.dailyLimitMinutes > 0) ...[
+                Text(
+                  '${group.dailyLimitMinutes}m limit',
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              if (isEditable)
+                IconButton(
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  tooltip: 'Delete group',
+                  onPressed: () async {
+                    final confirmed = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Delete group?'),
+                        content: Text(
+                          'Remove "${group.name}" and stop blocking its apps under this rule?',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Cancel'),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('Delete'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirmed == true) {
+                      onDelete();
+                    }
+                  },
+                ),
+              Switch(
+                value: group.enabled,
+                onChanged: isEditable ? onToggle : null,
               ),
             ],
           ),
-        ),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              for (final pkg in group.packages.take(4))
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: AppIconBadge(
+                    label: appsByPkg[pkg]?.appName ?? pkg,
+                    iconBytes: appsByPkg[pkg]?.iconBytes,
+                    size: 28,
+                  ),
+                ),
+              if (group.packages.length > 4)
+                TimerChip(label: '+${group.packages.length - 4}'),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              TimerChip(
+                label: !group.enabled
+                    ? 'Paused'
+                    : (group.scheduleEnabled
+                          ? '${RestrictionGroupsScreen._fmtMin(group.startMinute)} – ${RestrictionGroupsScreen._fmtMin(group.endMinute)}'
+                          : 'Always active'),
+              ),
+              if (group.cutInternet) const TimerChip(label: 'Cuts internet'),
+            ],
+          ),
+        ],
       ),
     );
   }

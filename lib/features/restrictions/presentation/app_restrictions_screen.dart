@@ -10,8 +10,9 @@ import 'package:studyhelper/features/onboarding/application/onboarding_controlle
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
 import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
 import 'package:studyhelper/shared/widgets/invincible_lock_banner.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 import 'package:studyhelper/shared/widgets/restriction_row.dart';
 import 'package:studyhelper/shared/widgets/usage_ring.dart';
 import 'package:studyhelper/shared/widgets/window_chip.dart';
@@ -79,56 +80,49 @@ class AppRestrictionsScreen extends ConsumerWidget {
             ),
             children: [
               const InvincibleLockBanner(),
-              Material(
-                color: colors.cardSky,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadii.card),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Row(
-                    children: [
-                      UsageRing(
-                        progress: timerProgress,
-                        size: 58,
-                        strokeWidth: 5,
-                        color: colors.accentLavender,
-                        child: AppIconBadge(
-                          label: rule.appName,
-                          iconBytes: appInfo?.iconBytes,
-                          size: 44,
-                        ),
+              DoodleCard(
+                fillColor: colors.cardSky,
+                borderColor: colors.borderStrong,
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Row(
+                  children: [
+                    UsageRing(
+                      progress: timerProgress,
+                      size: 58,
+                      strokeWidth: 5,
+                      color: colors.accentCobalt,
+                      child: AppIconBadge(
+                        label: rule.appName,
+                        iconBytes: appInfo?.iconBytes,
+                        size: 44,
                       ),
-                      const SizedBox(width: AppSpacing.lg),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              rule.appName,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              rule.dailyTimerMinutes > 0
-                                  ? '${usedMin}m used today / ${rule.dailyTimerMinutes}m limit'
-                                  : '${usedMin}m used today · No limit',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(
-                                    color: colors.textPrimary.withValues(
-                                      alpha: 0.8,
-                                    ),
+                    ),
+                    const SizedBox(width: AppSpacing.lg),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            rule.appName,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            rule.dailyTimerMinutes > 0
+                                ? '${usedMin}m used today / ${rule.dailyTimerMinutes}m limit'
+                                : '${usedMin}m used today · No limit',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: colors.textPrimary.withValues(
+                                    alpha: 0.8,
                                   ),
-                            ),
-                          ],
-                        ),
+                                ),
+                          ),
+                        ],
                       ),
-                      const MascotSvg(
-                        variant: MascotVariant.dragonPurple,
-                        size: 46,
-                      ),
-                    ],
-                  ),
+                    ),
+                    const PipDoodle(pose: PipPose.shield, size: 46),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),

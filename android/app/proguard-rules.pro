@@ -5,6 +5,7 @@
 -keep class androidx.work.impl.WorkDatabase_Impl {
     *;
 }
+-keep class dev.studyhelper.studyhelper.data.** { *; }
 -keep class dev.studyhelper.studyhelper.protection.EngineHealthWorker {
     public <init>(...);
 }

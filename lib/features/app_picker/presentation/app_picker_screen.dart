@@ -36,7 +36,7 @@ class _AppPickerScreenState extends ConsumerState<AppPickerScreen> {
                   vertical: AppSpacing.xs,
                 ),
                 decoration: BoxDecoration(
-                  color: colors.accentLavender.withValues(
+                  color: colors.accentCobalt.withValues(
                     alpha: Theme.of(context).brightness == Brightness.dark
                         ? 0.18
                         : 0.45,
@@ -49,7 +49,7 @@ class _AppPickerScreenState extends ConsumerState<AppPickerScreen> {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Theme.of(context).brightness == Brightness.dark
-                        ? colors.accentLavender
+                        ? colors.accentCobalt
                         : colors.textPrimary,
                   ),
                 ),
@@ -146,7 +146,7 @@ class _AppPickerScreenState extends ConsumerState<AppPickerScreen> {
                         borderRadius: BorderRadius.circular(AppRadii.card),
                         side: BorderSide(
                           color: app.isMonitored
-                              ? colors.accentLavender.withValues(alpha: 0.45)
+                              ? colors.accentCobalt.withValues(alpha: 0.45)
                               : colors.borderSubtle,
                         ),
                       ),
@@ -188,7 +188,7 @@ class _AppPickerScreenState extends ConsumerState<AppPickerScreen> {
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Text(
                     'Failed to load apps: $err',
-                    style: TextStyle(color: colors.accentBlush),
+                    style: TextStyle(color: colors.accentCoral),
                   ),
                 ),
               ),

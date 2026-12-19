@@ -21,6 +21,10 @@ class RulerTickSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final disableAnim = MediaQuery.disableAnimationsOf(context);
+    final safeCount = count < 2 ? 2 : count;
+    final clampedIndex = selectedIndex.clamp(0, safeCount - 1);
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
@@ -29,8 +33,8 @@ class RulerTickSlider extends StatelessWidget {
 
         void handleOffset(double dx) {
           final ratio = ((dx - horizontalPad) / usable).clamp(0.0, 1.0);
-          final idx = (ratio * (count - 1)).round().clamp(0, count - 1);
-          if (idx != selectedIndex) {
+          final idx = (ratio * (safeCount - 1)).round().clamp(0, safeCount - 1);
+          if (idx != clampedIndex) {
             onChanged(idx);
           }
         }
@@ -51,26 +55,28 @@ class RulerTickSlider extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      for (var i = 0; i < count; i++)
+                      for (var i = 0; i < safeCount; i++)
                         Container(
                           width: 1.5,
-                          height: i == selectedIndex ? 0 : 14,
+                          height: i == clampedIndex ? 0 : 14,
                           color: tickColor,
                         ),
                     ],
                   ),
                 ),
                 AnimatedPositioned(
-                  duration: const Duration(milliseconds: 120),
+                  duration: disableAnim
+                      ? Duration.zero
+                      : const Duration(milliseconds: 120),
                   left:
                       horizontalPad +
-                      (usable * selectedIndex / (count - 1)) -
+                      (usable * clampedIndex / (safeCount - 1)) -
                       17,
                   child: Container(
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
-                      color: thumbColor.withValues(alpha: 0.25),
+                      color: thumbColor.withValues(alpha: 0.24),
                       shape: BoxShape.circle,
                     ),
                     child: Center(

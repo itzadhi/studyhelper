@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.data.EngineStore
 import dev.studyhelper.studyhelper.protection.EngineHealthWorker
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
 import dev.studyhelper.studyhelper.service.EngineForegroundService
@@ -29,9 +29,9 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_USER_UNLOCKED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 Log.i(TAG, "Boot/unlock/replace received: re-arming StudyHelper engine & VPN")
-                val db = EngineDatabaseHelper(context)
-                db.setCooldownUntil(0L, null)
-                db.stopFocusSession()
+                val store = EngineStore.getInstance(context)
+                store.setCooldownUntil(0L, null)
+                store.stopFocusSession()
                 repo.loadAndCheckpoint()
                 EngineForegroundService.sync(context)
                 BlackholeVpnService.sync(context)

@@ -5,7 +5,7 @@ import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/changelog/domain/changelog_models.dart';
 import 'package:studyhelper/features/changelog/presentation/safe_markdown_text.dart';
 import 'package:studyhelper/shared/widgets/category_doodle_icon.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 
 class WhatsNewSheet extends ConsumerWidget {
   const WhatsNewSheet({
@@ -38,7 +38,7 @@ class WhatsNewSheet extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const MascotSvg(variant: MascotVariant.dragonPurple, size: 46),
+                const PipDoodle(pose: PipPose.celebrating, size: 46),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
@@ -104,7 +104,7 @@ class WhatsNewSheet extends ConsumerWidget {
                 Expanded(
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: colors.accentLavender,
+                      backgroundColor: colors.accentCobalt,
                       foregroundColor: colors.onAccent,
                     ),
                     onPressed: () {

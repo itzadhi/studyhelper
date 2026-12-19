@@ -1,7 +1,8 @@
+import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 
 double _relativeLuminance(Color c) {
@@ -26,179 +27,124 @@ double _contrastRatio(Color fg, Color bg) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-Color _composite(Color fg, Color bg) {
-  final a = fg.a;
-  return Color.from(
-    alpha: 1.0,
-    red: fg.r * a + bg.r * (1 - a),
-    green: fg.g * a + bg.g * (1 - a),
-    blue: fg.b * a + bg.b * (1 - a),
+void _expectPalettePassesWcagAa(String modeName, AppColors c) {
+  final surfaces = <String, Color>{
+    'bgCanvas': c.bgCanvas,
+    'bgSurface': c.bgSurface,
+    'bgSurfaceAlt': c.bgSurfaceAlt,
+  };
+  for (final entry in surfaces.entries) {
+    expect(
+      _contrastRatio(c.textPrimary, entry.value),
+      greaterThanOrEqualTo(4.5),
+      reason: '$modeName textPrimary vs ${entry.key}',
+    );
+    expect(
+      _contrastRatio(c.textSecondary, entry.value),
+      greaterThanOrEqualTo(4.5),
+      reason: '$modeName textSecondary vs ${entry.key}',
+    );
+  }
+
+  final cards = <String, Color>{
+    'cardButter': c.cardButter,
+    'cardSage': c.cardSage,
+    'cardSky': c.cardSky,
+    'cardPeach': c.cardPeach,
+    'cardPeriwinkle': c.cardPeriwinkle,
+  };
+  for (final entry in cards.entries) {
+    expect(
+      _contrastRatio(c.textPrimary, entry.value),
+      greaterThanOrEqualTo(4.5),
+      reason: '$modeName textPrimary vs ${entry.key}',
+    );
+    expect(
+      _contrastRatio(c.textSecondary, entry.value),
+      greaterThanOrEqualTo(4.5),
+      reason: '$modeName textSecondary vs ${entry.key}',
+    );
+  }
+
+  final accents = <String, Color>{
+    'accentCobalt': c.accentCobalt,
+    'accentTeal': c.accentTeal,
+    'accentCoral': c.accentCoral,
+    'accentAmber': c.accentAmber,
+    'accentMint': c.accentMint,
+  };
+  for (final entry in accents.entries) {
+    expect(
+      _contrastRatio(c.onAccent, entry.value),
+      greaterThanOrEqualTo(4.5),
+      reason: '$modeName onAccent vs ${entry.key}',
+    );
+  }
+
+  // PillNav contrast
+  expect(
+    _contrastRatio(c.navActiveBg, c.navBg),
+    greaterThanOrEqualTo(3.0),
+    reason: '$modeName navActiveBg vs navBg',
+  );
+  expect(
+    _contrastRatio(c.navActiveFg, c.navActiveBg),
+    greaterThanOrEqualTo(4.5),
+    reason: '$modeName navActiveFg vs navActiveBg',
+  );
+  expect(
+    _contrastRatio(c.navInactiveFg, c.navInactiveBg),
+    greaterThanOrEqualTo(4.5),
+    reason: '$modeName navInactiveFg vs navInactiveBg',
+  );
+
+  // Circle button contrast
+  expect(
+    _contrastRatio(c.circleButtonFg, c.circleButtonBg),
+    greaterThanOrEqualTo(4.5),
+    reason: '$modeName circleButtonFg vs circleButtonBg',
   );
 }
 
 void main() {
-  test('Dark theme token pairs pass WCAG AA (4.5:1 body, 3:1 large)', () {
-    const c = AppColors.dark;
-    expect(
-      _contrastRatio(c.textPrimary, c.bgCanvas),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textPrimary, c.bgSurface),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textPrimary, c.bgSurfaceAlt),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.bgCanvas),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.bgSurface),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.bgSurfaceAlt),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.cardLavender),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.cardSky),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.cardPink),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.cardPeriwinkle),
-      greaterThanOrEqualTo(4.5),
-    );
-    for (final entry in <String, Color>{
-      'accentLavender': c.accentLavender,
-      'accentSky': c.accentSky,
-      'accentBlush': c.accentBlush,
-      'accentPeriwinkle': c.accentPeriwinkle,
-      'accentMint': c.accentMint,
-    }.entries) {
-      expect(
-        _contrastRatio(c.onAccent, entry.value),
-        greaterThanOrEqualTo(4.5),
-        reason: 'dark onAccent vs ${entry.key}',
-      );
-    }
-    expect(_contrastRatio(c.navActiveBg, c.navBg), greaterThanOrEqualTo(3.0));
-    expect(
-      _contrastRatio(c.onAccent, c.navActiveBg),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.circleButtonFg, c.circleButtonBg),
-      greaterThanOrEqualTo(4.5),
-    );
-
-    // Tinted dark cards with light pastel text/icons
-    expect(
-      _contrastRatio(c.accentLavender, c.cardLavender),
-      greaterThanOrEqualTo(3.0),
-    );
-    expect(
-      _contrastRatio(c.accentBlush, c.cardPink),
-      greaterThanOrEqualTo(3.0),
-    );
-    expect(
-      _contrastRatio(c.accentPeriwinkle, c.cardPeriwinkle),
-      greaterThanOrEqualTo(3.0),
-    );
-    expect(_contrastRatio(c.textPrimary, c.cardSky), greaterThanOrEqualTo(4.5));
-
-    // Dark 0.80 glass composited over worst-case dark_bg.jpg (#F7BB65) behind 0.55 black scrim
-    final scrimmedBg = _composite(
-      Colors.black.withValues(alpha: 0.55),
-      const Color(0xFFF7BB65),
-    );
-    final glassBg = _composite(c.bgSurface.withValues(alpha: 0.80), scrimmedBg);
-    expect(_contrastRatio(c.textPrimary, glassBg), greaterThanOrEqualTo(4.5));
-    expect(_contrastRatio(c.textSecondary, glassBg), greaterThanOrEqualTo(4.5));
+  test('Dark theme token pairs pass WCAG AA (4.5:1 body, 3:1 UI)', () {
+    _expectPalettePassesWcagAa('dark', AppColors.dark);
   });
 
-  test('Light theme token pairs pass WCAG AA (4.5:1 body, 3:1 large)', () {
-    const c = AppColors.light;
-    expect(
-      _contrastRatio(c.textPrimary, c.bgCanvas),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textPrimary, c.bgSurface),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.bgCanvas),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.bgSurface),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.bgSurfaceAlt),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.cardLavender),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.cardSky),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.cardPink),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textSecondary, c.cardPeriwinkle),
-      greaterThanOrEqualTo(4.5),
-    );
-    for (final entry in <String, Color>{
-      'accentLavender': c.accentLavender,
-      'accentSky': c.accentSky,
-      'accentBlush': c.accentBlush,
-      'accentPeriwinkle': c.accentPeriwinkle,
-      'accentMint': c.accentMint,
-    }.entries) {
-      expect(
-        _contrastRatio(c.onAccent, entry.value),
-        greaterThanOrEqualTo(4.5),
-        reason: 'light onAccent vs ${entry.key}',
-      );
+  test('Light theme token pairs pass WCAG AA (4.5:1 body, 3:1 UI)', () {
+    _expectPalettePassesWcagAa('light', AppColors.light);
+  });
+
+  test('StudyHelperApp has zero DecorationImage, dark_bg.jpg, mascot_dragon, or LumiMascot references', () {
+    final libDir = Directory('lib');
+    expect(libDir.existsSync(), isTrue);
+
+    const bannedTokens = <String>[
+      'DecorationImage',
+      'dark_bg.jpg',
+      'mascot_dragon',
+      'LumiMascot',
+    ];
+    final lineComment = RegExp(r'^\s*//.*$', multiLine: true);
+    final blockComment = RegExp(r'/\*[\s\S]*?\*/');
+
+    final dartFiles = libDir
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'));
+
+    for (final file in dartFiles) {
+      final raw = file.readAsStringSync();
+      final codeOnly = raw
+          .replaceAll(blockComment, '')
+          .replaceAll(lineComment, '');
+      for (final token in bannedTokens) {
+        expect(
+          codeOnly.contains(token),
+          isFalse,
+          reason: '${file.path} still references $token',
+        );
+      }
     }
-    expect(_contrastRatio(c.navActiveBg, c.navBg), greaterThanOrEqualTo(3.0));
-    expect(
-      _contrastRatio(c.onAccent, c.navActiveBg),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textPrimary, c.cardLavender),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(_contrastRatio(c.textPrimary, c.cardSky), greaterThanOrEqualTo(4.5));
-    expect(
-      _contrastRatio(c.textPrimary, c.cardPink),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.textPrimary, c.cardPeriwinkle),
-      greaterThanOrEqualTo(4.5),
-    );
-    expect(
-      _contrastRatio(c.circleButtonFg, c.circleButtonBg),
-      greaterThanOrEqualTo(4.5),
-    );
   });
 }

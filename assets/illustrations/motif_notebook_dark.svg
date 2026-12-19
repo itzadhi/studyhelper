@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Motif Notebook (Dark) -->
+  <rect x="24" y="18" width="70" height="84" rx="10" stroke="#F5F2EB" stroke-width="3.5"/>
+  <path d="M38 18 L38 102" stroke="#F5F2EB" stroke-width="2.5"/>
+  <path d="M18 34 L28 34 M18 52 L28 52 M18 70 L28 70 M18 88 L28 88" stroke="#F5F2EB" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M48 38 L80 38 M48 52 L76 52 M48 66 L72 66 M48 80 L64 80" stroke="#F5F2EB" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M68 18 L68 32 L73 28 L78 32 L78 18" stroke="#F5F2EB" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

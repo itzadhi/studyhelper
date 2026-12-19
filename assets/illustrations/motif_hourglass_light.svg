@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Motif Hourglass (Light) -->
+  <path d="M32 22 L88 22 M32 98 L88 98" stroke="#1C1B18" stroke-width="4" stroke-linecap="round"/>
+  <path d="M40 24 C40 44, 54 52, 60 60 C66 52, 80 44, 80 24 Z" stroke="#1C1B18" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M40 96 C40 76, 54 68, 60 60 C66 68, 80 76, 80 96 Z" stroke="#1C1B18" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M48 90 C54 84, 66 84, 72 90" stroke="#1C1B18" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="60" cy="70" r="2.2" fill="#1C1B18"/>
+  <circle cx="60" cy="78" r="2.2" fill="#1C1B18"/>
+</svg>

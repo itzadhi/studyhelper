@@ -1,7 +1,6 @@
 package dev.studyhelper.studyhelper.vpn
 
 import android.Manifest
-import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -25,9 +24,13 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import dev.studyhelper.studyhelper.MainActivity
+import dev.studyhelper.studyhelper.R
 import dev.studyhelper.studyhelper.apps.WhitelistManager
-import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.data.EngineStore
+import dev.studyhelper.studyhelper.l10n.LocaleHelper
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
+import dev.studyhelper.studyhelper.usage.UsageLimitEvaluator
+import dev.studyhelper.studyhelper.usage.UsageTracker
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -40,7 +43,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * - Routes ONLY blocked packages via [VpnService.Builder.addAllowedApplication].
  * - Captures both IPv4 (`0.0.0.0/0`) and IPv6 (`::/0`) + dummy DNS so there is no IPv6 leak.
- * - Never opens any network socket and needs no network permission in the offline build;
+ * - Never opens any network socket and needs no network permission;
  *   it blocks internet locally by routing blocked apps into a blackhole TUN interface.
  * - Reads packets on a single blocking thread, sends fast-fail TCP RST / ICMP Unreachable
  *   responses to save battery, discards payloads immediately, and records ONLY per-app
@@ -72,15 +75,15 @@ class BlackholeVpnService : VpnService() {
         }
         selfStopping = false
 
-        val db = EngineDatabaseHelper(this)
-        if (!db.isVpnRulesIntegrityValid()) {
+        val store = EngineStore.getInstance(this)
+        if (!store.isVpnRulesIntegrityValid()) {
             ProtectionRepository(this).appendLog(
                 "tamper",
                 "VPN rule integrity check failed; re-evaluating stored rules.",
             )
         }
 
-        val blocked = computeCurrentBlockedSet(this, db)
+        val blocked = computeCurrentBlockedSet(this, store)
         if (blocked.isEmpty()) {
             Log.i(TAG, "No apps currently blocked from internet; stopping Blackhole VPN.")
             stopVpnCleanly()
@@ -90,7 +93,6 @@ class BlackholeVpnService : VpnService() {
         if (prepare(this) != null) {
             Log.w(TAG, "VPN consent not granted yet; cannot start Blackhole VPN.")
             maybeNotifyTamperIfProtected(
-                db,
                 "Internet Blocker needs VPN permission to re-enable.",
             )
             stopVpnCleanly()
@@ -119,18 +121,17 @@ class BlackholeVpnService : VpnService() {
             return START_STICKY
         }
 
-        restartTunnel(blocked, db)
-        scheduleNextGroupTransition(db)
+        restartTunnel(blocked, store)
+        scheduleNextGroupTransition(store)
         return START_STICKY
     }
 
     override fun onRevoke() {
         Log.w(TAG, "Blackhole VPN revoked by system/user or replaced by another VPN")
-        val db = EngineDatabaseHelper(this)
-        val blocked = computeCurrentBlockedSet(this, db)
+        val store = EngineStore.getInstance(this)
+        val blocked = computeCurrentBlockedSet(this, store)
         if (blocked.isNotEmpty()) {
             maybeNotifyTamperIfProtected(
-                db,
                 "Internet Blocker VPN was disconnected or replaced. Open StudyHelper to reconnect.",
             )
         }
@@ -146,8 +147,7 @@ class BlackholeVpnService : VpnService() {
         super.onDestroy()
     }
 
-    private fun restartTunnel(blocked: Set<String>, db: EngineDatabaseHelper) {
-        val previousBlocked = currentBlockedPackages
+    private fun restartTunnel(blocked: Set<String>, store: EngineStore) {
         val oldTun = tunInterface
         val oldThread = readerThread
 
@@ -190,7 +190,6 @@ class BlackholeVpnService : VpnService() {
 
         if (tun == null) {
             maybeNotifyTamperIfProtected(
-                db,
                 "Failed to establish Internet Blocker VPN. Tap to restore.",
             )
             stopVpnCleanly()
@@ -208,7 +207,7 @@ class BlackholeVpnService : VpnService() {
 
         val newRunning = AtomicBoolean(true)
         val newThread = Thread(
-            { runBlackholeLoop(tun, blocked, db, newRunning) },
+            { runBlackholeLoop(tun, blocked, store, newRunning) },
             "vpn-blackhole-reader",
         ).apply {
             priority = Thread.MIN_PRIORITY
@@ -217,21 +216,11 @@ class BlackholeVpnService : VpnService() {
         readerThread = newThread
         running.set(true)
 
-        // Close previous tunnel after the new one is active.
         try {
             oldTun?.close()
         } catch (_: Exception) {
         }
         oldThread?.interrupt()
-
-        // Drop cached background sockets for newly blocked apps.
-        val newlyBlocked = blocked - previousBlocked
-        if (newlyBlocked.isNotEmpty()) {
-            val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-            for (pkg in newlyBlocked) {
-                runCatching { am?.killBackgroundProcesses(pkg) }
-            }
-        }
 
         Log.i(TAG, "Blackhole VPN active for ${blocked.size} app(s) (IPv4 + IPv6)")
     }
@@ -239,7 +228,7 @@ class BlackholeVpnService : VpnService() {
     private fun runBlackholeLoop(
         tun: ParcelFileDescriptor,
         blocked: Set<String>,
-        db: EngineDatabaseHelper,
+        store: EngineStore,
         loopRunning: AtomicBoolean = running,
     ) {
         val input = FileInputStream(tun.fileDescriptor)
@@ -269,7 +258,7 @@ class BlackholeVpnService : VpnService() {
                     val deltaSec = ((now - lastFlushElapsedMs) / 1000L).coerceAtLeast(1L)
                     val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US)
                         .format(Calendar.getInstance().time)
-                    db.recordVpnBlockedAttempts(dayKey, blocked, pendingAttempts, deltaSec)
+                    store.recordVpnBlockedAttempts(dayKey, blocked, pendingAttempts, deltaSec)
                     pendingAttempts = 0L
                     lastFlushElapsedMs = now
                 }
@@ -284,7 +273,7 @@ class BlackholeVpnService : VpnService() {
                 val dayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US)
                     .format(Calendar.getInstance().time)
                 runCatching {
-                    db.recordVpnBlockedAttempts(dayKey, blocked, pendingAttempts, 1L)
+                    store.recordVpnBlockedAttempts(dayKey, blocked, pendingAttempts, 1L)
                 }
             }
         }
@@ -325,11 +314,10 @@ class BlackholeVpnService : VpnService() {
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onLost(network: Network) {
                 if (selfStopping) return
-                val db = EngineDatabaseHelper(this@BlackholeVpnService)
-                val blocked = computeCurrentBlockedSet(this@BlackholeVpnService, db)
+                val store = EngineStore.getInstance(this@BlackholeVpnService)
+                val blocked = computeCurrentBlockedSet(this@BlackholeVpnService, store)
                 if (blocked.isNotEmpty()) {
                     maybeNotifyTamperIfProtected(
-                        db,
                         "Internet Blocker VPN connection lost. Attempting to restore.",
                     )
                     if (prepare(this@BlackholeVpnService) == null) {
@@ -350,7 +338,7 @@ class BlackholeVpnService : VpnService() {
         networkCallback = null
     }
 
-    private fun maybeNotifyTamperIfProtected(db: EngineDatabaseHelper, message: String) {
+    private fun maybeNotifyTamperIfProtected(message: String) {
         val repo = ProtectionRepository(this)
         val (protection, _) = repo.loadAndCheckpoint()
         if (!protection.guardsActive()) return
@@ -360,15 +348,16 @@ class BlackholeVpnService : VpnService() {
 
     private fun ensureChannels() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val lctx = LocaleHelper.localizedContext(this)
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (nm.getNotificationChannel(CHANNEL_STATUS) == null) {
             nm.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_STATUS,
-                    "StudyHelper Internet Blocker",
+                    lctx.getString(R.string.notif_channel_vpn_name),
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
-                    description = "Shows while local per-app internet blocking is active."
+                    description = lctx.getString(R.string.notif_channel_vpn_desc)
                     setShowBadge(false)
                 },
             )
@@ -377,16 +366,17 @@ class BlackholeVpnService : VpnService() {
             nm.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ALERT,
-                    "StudyHelper VPN Alerts",
+                    lctx.getString(R.string.notif_channel_tamper_name),
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
-                    description = "Alerts if the local VPN blocker is disconnected while protected."
+                    description = lctx.getString(R.string.notif_channel_tamper_desc)
                 },
             )
         }
     }
 
     private fun buildStatusNotification(blockedCount: Int): Notification {
+        val lctx = LocaleHelper.localizedContext(this)
         val openIntent = PendingIntent.getActivity(
             this,
             10,
@@ -395,8 +385,8 @@ class BlackholeVpnService : VpnService() {
         )
         return NotificationCompat.Builder(this, CHANNEL_STATUS)
             .setSmallIcon(android.R.drawable.ic_lock_lock)
-            .setContentTitle("Internet Blocker active")
-            .setContentText("Blocking internet for $blockedCount app(s) locally on-device.")
+            .setContentTitle(lctx.getString(R.string.notif_channel_vpn_name))
+            .setContentText(lctx.getString(R.string.notif_vpn_active, blockedCount))
             .setContentIntent(openIntent)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -487,16 +477,16 @@ class BlackholeVpnService : VpnService() {
 
         fun computeCurrentBlockedSet(
             context: Context,
-            db: EngineDatabaseHelper = EngineDatabaseHelper(context),
+            store: EngineStore = EngineStore.getInstance(context),
         ): Set<String> {
             val now = SystemClock.elapsedRealtime()
-            val config = db.getVpnRuleConfig()
-            val monitored = db.getMonitoredPackages()
+            val config = store.getVpnRuleConfig()
+            val monitored = store.getMonitoredPackages()
             val whitelist = WhitelistManager(context).getAllowedSnapshot()
-            val antiDoom = db.getAntiDoomState()
+            val antiDoom = store.getAntiDoomState()
             val usageLimitActive = antiDoom.enabled && antiDoom.cooldownRemainingSeconds(now) > 0L
-            val overnightActive = db.getOvernightState().isCurrentlyBlocking()
-            val focusActive = db.getFocusState().isActive(now)
+            val overnightActive = store.getOvernightState().isCurrentlyBlocking()
+            val focusActive = store.getFocusState().isActive(now)
             val cal = Calendar.getInstance()
             val minuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
             val resolved = VpnRuleResolver.resolveBlockedPackages(
@@ -511,16 +501,18 @@ class BlackholeVpnService : VpnService() {
             ).toMutableSet()
 
             if (config.blockOnUsageLimit) {
-                val persisted = db.getAllTodayUsageMs()
+                val persisted = store.getAllTodayUsageMs()
                 val eventsMs = runCatching {
-                    dev.studyhelper.studyhelper.usage.UsageTracker(context).computeTodayPerPackageMs()
+                    UsageTracker(context).computeTodayPerPackageMs()
                 }.getOrDefault(emptyMap())
                 val usedByPkg = HashMap<String, Long>()
                 for (p in (persisted.keys + eventsMs.keys)) {
-                    usedByPkg[p] = dev.studyhelper.studyhelper.usage.UsageLimitEvaluator
-                        .reconcileUsedMs(persisted[p] ?: 0L, eventsMs[p] ?: 0L)
+                    usedByPkg[p] = UsageLimitEvaluator.reconcileUsedMs(
+                        persisted[p] ?: 0L,
+                        eventsMs[p] ?: 0L,
+                    )
                 }
-                for (rule in db.getAllPerAppRules()) {
+                for (rule in store.getAllPerAppRules()) {
                     if (rule.dailyTimerMinutes > 0 &&
                         (usedByPkg[rule.packageName] ?: 0L) >= rule.dailyTimerMinutes * 60_000L
                     ) {
@@ -544,8 +536,8 @@ class BlackholeVpnService : VpnService() {
 
         fun sync(context: Context) {
             val appCtx = context.applicationContext
-            val db = EngineDatabaseHelper(appCtx)
-            val blocked = computeCurrentBlockedSet(appCtx, db)
+            val store = EngineStore.getInstance(appCtx)
+            val blocked = computeCurrentBlockedSet(appCtx, store)
             if (blocked.isEmpty()) {
                 if (isServiceRunning) {
                     val stopIntent = Intent(appCtx, BlackholeVpnService::class.java).apply {
@@ -582,6 +574,7 @@ class BlackholeVpnService : VpnService() {
             }
             val byUid = HashMap<String, MutableList<String>>()
             for (info in installed) {
+                @Suppress("DEPRECATION")
                 val uid = info.sharedUserId ?: continue
                 if (uid.isBlank()) continue
                 byUid.getOrPut(uid) { ArrayList() }.add(info.packageName)
@@ -591,6 +584,7 @@ class BlackholeVpnService : VpnService() {
             for (pkg in packages) {
                 val uid = runCatching {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        @Suppress("DEPRECATION")
                         pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0)).sharedUserId
                     } else {
                         @Suppress("DEPRECATION")
@@ -616,8 +610,8 @@ class BlackholeVpnService : VpnService() {
         }
     }
 
-    private fun scheduleNextGroupTransition(db: EngineDatabaseHelper) {
-        val cfg = db.getVpnRuleConfig()
+    private fun scheduleNextGroupTransition(store: EngineStore) {
+        val cfg = store.getVpnRuleConfig()
         val schedules = cfg.groups.filter { it.enabled && it.scheduleEnabled && it.packages.isNotEmpty() }
         if (schedules.isEmpty()) return
         val cal = Calendar.getInstance()

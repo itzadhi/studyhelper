@@ -30,9 +30,9 @@ class MainActivity : FlutterActivity() {
                 Configuration.UI_MODE_NIGHT_YES
         }
 
-        // Prevent white flash on cold start and configure edge-to-edge system bars.
+        // Midnight Sketchpad (#14161A) or Warm Sketchbook Paper (#FAF7F0) before first frame.
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        val bgColor = if (isDark) Color.parseColor("#0A0A0D") else Color.parseColor("#EFEFF4")
+        val bgColor = if (isDark) Color.parseColor("#14161A") else Color.parseColor("#FAF7F0")
         window.setBackgroundDrawable(ColorDrawable(bgColor))
         if (Build.VERSION.SDK_INT < 35) {
             @Suppress("DEPRECATION")

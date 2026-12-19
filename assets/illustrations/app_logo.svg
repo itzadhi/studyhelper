@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
+  <!-- StudyHelper App Logo: Warm Sketchbook + Bookmark + Glowing Doodle Spark & Timer Arc -->
+  <rect x="12" y="12" width="168" height="168" rx="40" fill="#FAF7F0" stroke="#2B4CE0" stroke-width="6"/>
+  <rect x="24" y="24" width="144" height="144" rx="30" stroke="#DFD8C8" stroke-width="2.5"/>
+
+  <!-- Timer arc above open sketchbook -->
+  <path d="M52 72 A 48 48 0 0 1 140 72" stroke="#0F766E" stroke-width="5" stroke-dasharray="9 8" stroke-linecap="round"/>
+
+  <!-- Open rounded sketchbook silhouette -->
+  <path d="M40 138 L40 84 C40 78, 45 74, 51 76 L96 88 L141 76 C147 74, 152 78, 152 84 L152 138 C128 130, 108 134, 96 144 C84 134, 64 130, 40 138 Z" fill="#FFFFFF" stroke="#1C1B18" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Spine crease -->
+  <path d="M96 88 L96 144" stroke="#1C1B18" stroke-width="4" stroke-linecap="round"/>
+  <!-- Notebook ruled sketch lines -->
+  <path d="M54 96 L82 103 M54 111 L80 118 M110 103 L138 96 M112 118 L138 111" stroke="#57534E" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Coral Bookmark ribbon rising into the spark -->
+  <path d="M110 84 L110 120 L118 112 L126 120 L126 80" fill="#C2412D" stroke="#1C1B18" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- Glowing doodle spark rising from the bookmark -->
+  <path d="M118 34 C121 50, 126 55, 142 58 C126 61, 121 66, 118 82 C115 66, 110 61, 94 58 C110 55, 115 50, 118 34 Z" fill="#FFF1B8" stroke="#1C1B18" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="72" cy="54" r="4" fill="#2B4CE0"/>
+</svg>

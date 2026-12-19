@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
+import 'package:studyhelper/core/utils/time_format.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
-import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
 
 class WindowChip extends ConsumerWidget {
   const WindowChip({super.key, this.onTap});
@@ -22,7 +22,7 @@ class WindowChip extends ConsumerWidget {
     final progress = isOpen
         ? (st.remainingSeconds / 600.0).clamp(0.0, 1.0)
         : 0.0;
-    final opensAt = formatMinuteOfDay(context, st.windowStartMinute);
+    final opensAt = formatTime12h(st.windowStartMinute);
     final label = isOpen
         ? 'Window open, $mins:$secs left'
         : 'Window opens $opensAt';
@@ -31,11 +31,12 @@ class WindowChip extends ConsumerWidget {
       button: true,
       label: label,
       child: Material(
-        color: colors.bgSurface.withValues(alpha: 0.85),
+        color: colors.bgSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.pill),
           side: BorderSide(
-            color: isOpen ? colors.accentSky : colors.borderSubtle,
+            color: isOpen ? colors.accentTeal : colors.borderStrong,
+            width: 1.5,
           ),
         ),
         child: InkWell(
@@ -49,7 +50,7 @@ class WindowChip extends ConsumerWidget {
                 Icon(
                   isOpen ? Icons.shield_outlined : Icons.lock_clock_rounded,
                   size: 14,
-                  color: isOpen ? colors.accentSky : colors.accentBlush,
+                  color: isOpen ? colors.accentTeal : colors.accentCoral,
                 ),
                 if (isOpen) ...[
                   const SizedBox(width: 4),
@@ -59,7 +60,7 @@ class WindowChip extends ConsumerWidget {
                     child: CircularProgressIndicator(
                       value: progress,
                       strokeWidth: 2,
-                      color: colors.accentSky,
+                      color: colors.accentTeal,
                       backgroundColor: colors.bgSurfaceAlt,
                     ),
                   ),

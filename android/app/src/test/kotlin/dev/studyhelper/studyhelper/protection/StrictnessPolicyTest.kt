@@ -18,22 +18,18 @@ class StrictnessPolicyTest {
 
     @Test
     fun `active period allows narrowing and rejects widening or clearing`() {
-        // None -> 09:00..17:00 = TIGHTEN
         assertEquals(
             StrictnessDelta.TIGHTEN,
             StrictnessPolicy.classifyActivePeriod(-1, -1, 9 * 60, 17 * 60),
         )
-        // 09:00..17:00 -> 10:00..16:00 = TIGHTEN (subset of allowed minutes)
         assertEquals(
             StrictnessDelta.TIGHTEN,
             StrictnessPolicy.classifyActivePeriod(9 * 60, 17 * 60, 10 * 60, 16 * 60),
         )
-        // 10:00..16:00 -> 08:00..16:00 = LOOSEN
         assertEquals(
             StrictnessDelta.LOOSEN,
             StrictnessPolicy.classifyActivePeriod(10 * 60, 16 * 60, 8 * 60, 16 * 60),
         )
-        // 09:00..17:00 -> None = LOOSEN
         assertEquals(
             StrictnessDelta.LOOSEN,
             StrictnessPolicy.classifyActivePeriod(9 * 60, 17 * 60, -1, -1),
@@ -42,7 +38,6 @@ class StrictnessPolicyTest {
 
     @Test
     fun `blocked schedule allows extending hours or days and rejects shortening`() {
-        // 22:00..07:00 -> 21:00..07:00 = TIGHTEN
         assertEquals(
             StrictnessDelta.TIGHTEN,
             StrictnessPolicy.classifyBlockedSchedule(
@@ -50,13 +45,40 @@ class StrictnessPolicyTest {
                 true, 21 * 60, 7 * 60, 0b1111111,
             ),
         )
-        // Removing a day = LOOSEN
         assertEquals(
             StrictnessDelta.LOOSEN,
             StrictnessPolicy.classifyBlockedSchedule(
                 true, 22 * 60, 7 * 60, 0b1111111,
                 true, 22 * 60, 7 * 60, 0b1111100,
             ),
+        )
+    }
+
+    @Test
+    fun `anti-doom classification rejects disabling, raising usage limit, or shortening block`() {
+        assertEquals(
+            StrictnessDelta.TIGHTEN,
+            StrictnessPolicy.classifyAntiDoom(false, 15, 5, true, 15, 5),
+        )
+        assertEquals(
+            StrictnessDelta.TIGHTEN,
+            StrictnessPolicy.classifyAntiDoom(true, 15, 5, true, 10, 10),
+        )
+        assertEquals(
+            StrictnessDelta.SAME,
+            StrictnessPolicy.classifyAntiDoom(true, 15, 5, true, 15, 5),
+        )
+        assertEquals(
+            StrictnessDelta.LOOSEN,
+            StrictnessPolicy.classifyAntiDoom(true, 15, 5, false, 15, 5),
+        )
+        assertEquals(
+            StrictnessDelta.LOOSEN,
+            StrictnessPolicy.classifyAntiDoom(true, 15, 5, true, 20, 5),
+        )
+        assertEquals(
+            StrictnessDelta.LOOSEN,
+            StrictnessPolicy.classifyAntiDoom(true, 15, 5, true, 15, 3),
         )
     }
 

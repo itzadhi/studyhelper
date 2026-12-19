@@ -8,7 +8,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
-import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.data.EngineStore
 import dev.studyhelper.studyhelper.vpn.BlackholeVpnService
 import java.util.Calendar
 import java.util.concurrent.ConcurrentHashMap
@@ -28,12 +28,12 @@ data class UsageDiagnosticEntry(
 /**
  * Stateful Android coordinator for per-app & group usage limits.
  *
- * Tracks live interactive foreground sessions, persists increments to SQLite,
+ * Tracks live interactive foreground sessions, persists increments to Room,
  * reconciles with UsageEvents, and schedules exact AlarmManager enforcement.
  */
 class UsageLimitEngine(
     private val context: Context,
-    private val dbHelper: EngineDatabaseHelper,
+    private val store: EngineStore,
 ) {
     private val usageTracker = UsageTracker(context)
     private val activeStartByPkg = ConcurrentHashMap<String, Long>()
@@ -41,12 +41,13 @@ class UsageLimitEngine(
     private var lastEventsQueryElapsedMs: Long = 0L
 
     private val diagnosticsByPkg = ConcurrentHashMap<String, UsageDiagnosticEntry>()
+
     @Volatile
     var lastEventsSummary: String = "none"
         private set
 
     init {
-        dbHelper.recoverOpenUsageSessions()
+        store.recoverOpenUsageSessions()
     }
 
     fun isInteractive(): Boolean {
@@ -56,37 +57,35 @@ class UsageLimitEngine(
 
     fun onForegroundChanged(visiblePkgs: Set<String>, nowElapsedMs: Long) {
         val interactive = isInteractive()
-        val dayKey = dbHelper.todayDayKey()
+        val dayKey = store.todayDayKey()
 
-        // Flush & close packages that are no longer visible.
         val toClose = activeStartByPkg.keys.filter { !visiblePkgs.contains(it) || !interactive }
         for (pkg in toClose) {
             val startedAt = activeStartByPkg.remove(pkg) ?: continue
             if (interactive && nowElapsedMs > startedAt) {
                 val delta = (nowElapsedMs - startedAt).coerceAtMost(MAX_FLUSH_SLICE_MS)
-                dbHelper.addDailyUsageMs(pkg, delta, nowElapsedMs, dayKey)
+                store.addDailyUsageMs(pkg, delta, nowElapsedMs, dayKey)
             }
         }
 
         if (!interactive) return
 
-        // Start tracking newly visible packages (each visible package counted once).
         for (pkg in visiblePkgs) {
             if (!activeStartByPkg.containsKey(pkg)) {
                 activeStartByPkg[pkg] = nowElapsedMs
-                dbHelper.markOpenSessionHeartbeat(pkg, nowElapsedMs, nowElapsedMs, dayKey)
+                store.markOpenSessionHeartbeat(pkg, nowElapsedMs, nowElapsedMs, dayKey)
             }
         }
-        lastEventsSummary = "fg=${visiblePkgs.joinToString(",")} @${nowElapsedMs}"
+        lastEventsSummary = "fg=${visiblePkgs.joinToString(",")} @$nowElapsedMs"
     }
 
     fun onScreenOff(nowElapsedMs: Long) {
-        val dayKey = dbHelper.todayDayKey()
+        val dayKey = store.todayDayKey()
         for ((pkg, startedAt) in activeStartByPkg.entries.toList()) {
             activeStartByPkg.remove(pkg)
             if (nowElapsedMs > startedAt) {
                 val delta = (nowElapsedMs - startedAt).coerceAtMost(MAX_FLUSH_SLICE_MS)
-                dbHelper.addDailyUsageMs(pkg, delta, nowElapsedMs, dayKey)
+                store.addDailyUsageMs(pkg, delta, nowElapsedMs, dayKey)
             }
         }
         cancelExactEnforcement()
@@ -98,20 +97,20 @@ class UsageLimitEngine(
             onScreenOff(nowElapsedMs)
             return
         }
-        val dayKey = dbHelper.todayDayKey()
+        val dayKey = store.todayDayKey()
         for ((pkg, startedAt) in activeStartByPkg.entries.toList()) {
             if (nowElapsedMs > startedAt) {
                 val delta = (nowElapsedMs - startedAt).coerceAtMost(MAX_FLUSH_SLICE_MS)
-                dbHelper.addDailyUsageMs(pkg, delta, nowElapsedMs, dayKey)
+                store.addDailyUsageMs(pkg, delta, nowElapsedMs, dayKey)
                 activeStartByPkg[pkg] = nowElapsedMs
-                dbHelper.markOpenSessionHeartbeat(pkg, nowElapsedMs, nowElapsedMs, dayKey)
+                store.markOpenSessionHeartbeat(pkg, nowElapsedMs, nowElapsedMs, dayKey)
             }
         }
     }
 
     fun getEffectiveUsedMsMap(nowElapsedMs: Long, forceEventsRefresh: Boolean = false): Map<String, Long> {
-        val dayKey = dbHelper.todayDayKey()
-        val persisted = dbHelper.getAllTodayUsageMs(dayKey)
+        val dayKey = store.todayDayKey()
+        val persisted = store.getAllTodayUsageMs(dayKey)
         if (forceEventsRefresh || nowElapsedMs - lastEventsQueryElapsedMs >= EVENTS_CACHE_TTL_MS) {
             cachedEventsMs = runCatching { usageTracker.computeTodayPerPackageMs() }.getOrDefault(emptyMap())
             lastEventsQueryElapsedMs = nowElapsedMs
@@ -147,8 +146,8 @@ class UsageLimitEngine(
         launchCount: Int,
         forceEventsRefresh: Boolean = false,
     ): LimitDecision {
-        val perApp = dbHelper.getPerAppRule(pkg)
-        val vpnCfg = dbHelper.getVpnRuleConfig()
+        val perApp = store.getPerAppRule(pkg)
+        val vpnCfg = store.getVpnRuleConfig()
         val matchingGroups = vpnCfg.groups.filter { it.enabled && it.packages.contains(pkg) }
         val usedMap = getEffectiveUsedMsMap(nowElapsedMs, forceEventsRefresh)
 
@@ -171,9 +170,9 @@ class UsageLimitEngine(
         val effectiveLimitMs = listOf(appLimitMs, groupLimitMs).filter { it > 0L }.minOrNull() ?: 0L
 
         val dataSource = when {
-            activeStartByPkg.containsKey(pkg) -> "live_fg+sqlite+UsageEvents"
-            (cachedEventsMs[pkg] ?: 0L) > (dbHelper.getDailyUsageMs(pkg) ) -> "UsageEvents"
-            else -> "sqlite+UsageEvents"
+            activeStartByPkg.containsKey(pkg) -> "live_fg+room+UsageEvents"
+            (cachedEventsMs[pkg] ?: 0L) > store.getDailyUsageMs(pkg) -> "UsageEvents"
+            else -> "room+UsageEvents"
         }
 
         diagnosticsByPkg[pkg] = UsageDiagnosticEntry(

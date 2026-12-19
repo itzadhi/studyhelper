@@ -25,15 +25,4 @@ class AppVersionController extends AsyncNotifier<AppVersionInfo> {
     await ref.read(hostApiProvider).markChangelogSeen(versionCode);
     state = AsyncData(await ref.read(hostApiProvider).getAppVersionInfo());
   }
-
-  Future<void> setAutoCheck(bool enabled) async {
-    await ref.read(hostApiProvider).setAutoUpdateCheck(enabled);
-    state = AsyncData(await ref.read(hostApiProvider).getAppVersionInfo());
-  }
-
-  Future<RemoteReleaseInfo?> checkNow() async {
-    final res = await ref.read(hostApiProvider).checkForUpdatesNow();
-    state = AsyncData(await ref.read(hostApiProvider).getAppVersionInfo());
-    return res;
-  }
 }

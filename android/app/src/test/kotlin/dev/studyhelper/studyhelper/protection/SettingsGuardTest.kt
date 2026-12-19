@@ -19,77 +19,156 @@ class SettingsGuardTest {
     }
 
     @Test
-    fun `blocks AOSP App Info and Accessibility pages for StudyHelper`() {
+    fun `blocks AOSP App Info, Accessibility, and Device Admin pages by className`() {
         val guard = loadGuard()
         assertTrue(
             guard.shouldBlock(
                 "com.android.settings",
                 "com.android.settings.applications.InstalledAppDetails",
-                listOf("StudyHelper", "Force stop", "Uninstall"),
             ),
         )
         assertTrue(
             guard.shouldBlock(
                 "com.android.settings",
-                "com.android.settings.SubSettings",
-                listOf("StudyHelper App Guard", "Use StudyHelper"),
+                "com.android.settings.applications.appinfo.AppInfoDashboardActivity",
+            ),
+        )
+        assertTrue(
+            guard.shouldBlock(
+                "com.android.settings",
+                "com.android.settings.accessibility.AccessibilitySettings",
+            ),
+        )
+        assertTrue(
+            guard.shouldBlock(
+                "com.android.settings",
+                "com.android.settings.accessibility.ToggleAccessibilityServicePreferenceFragment",
+            ),
+        )
+        assertTrue(
+            guard.shouldBlock(
+                "com.android.settings",
+                "com.android.settings.applications.specialaccess.deviceadmin.DeviceAdminAdd",
+            ),
+        )
+        assertTrue(
+            guard.shouldBlock(
+                "com.android.settings",
+                "com.android.settings.DeviceAdminSettings",
             ),
         )
     }
 
     @Test
-    fun `blocks Xiaomi MIUI and Tamil uninstall dialogs targeting StudyHelper`() {
+    fun `blocks OEM security and uninstall dialogs but allows normal APK installs`() {
         val guard = loadGuard()
         assertTrue(
             guard.shouldBlock(
                 "com.miui.securitycenter",
                 "com.miui.appmanager.ApplicationsDetailsActivity",
-                listOf("StudyHelper", "Uninstall"),
+            ),
+        )
+        assertTrue(
+            guard.shouldBlock(
+                "com.oplus.safecenter",
+                "com.oplus.appmanager.AppManagementActivity",
             ),
         )
         assertTrue(
             guard.shouldBlock(
                 "com.google.android.packageinstaller",
                 "com.android.packageinstaller.UninstallAlertActivity",
-                listOf("ஸ்டடிஹெல்பர்", "நிறுவல் நீக்கு"),
+            ),
+        )
+        assertTrue(
+            guard.shouldBlock(
+                "com.android.packageinstaller",
+                "com.android.packageinstaller.UninstallerActivity",
+            ),
+        )
+        // Normal third-party APK installer is never blocked.
+        assertFalse(
+            guard.shouldBlock(
+                "com.google.android.packageinstaller",
+                "com.android.packageinstaller.PackageInstallerActivity",
             ),
         )
     }
 
     @Test
-    fun `never blocks general Settings or other apps`() {
+    fun `never blocks WifiSettings, DisplaySettings, generic SubSettings, or non-settings packages`() {
         val guard = loadGuard()
         assertFalse(
             guard.shouldBlock(
                 "com.android.settings",
                 "com.android.settings.wifi.WifiSettings",
-                listOf("Wi-Fi", "Network & internet"),
             ),
         )
         assertFalse(
             guard.shouldBlock(
                 "com.android.settings",
-                "com.android.settings.applications.InstalledAppDetails",
-                listOf("YouTube", "Force stop"),
+                "com.android.settings.DisplaySettings",
             ),
         )
+        assertFalse(
+            guard.shouldBlock(
+                "com.android.settings",
+                "com.android.settings.SubSettings",
+            ),
+        )
+        assertFalse(
+            guard.shouldBlock(
+                "com.whatsapp",
+                "com.android.settings.applications.InstalledAppDetails",
+            ),
+        )
+        assertFalse(guard.shouldBlock(null, "InstalledAppDetails"))
+        assertFalse(guard.shouldBlock("com.android.settings", null))
     }
 
     @Test
-    fun `blocks StudyHelper VPN dialog but leaves other VPN apps usable`() {
+    fun `blocks VPN settings and developer options purely by className`() {
         val guard = loadGuard()
         assertTrue(
-            guard.shouldBlock(
+            guard.shouldBlockVpnSettings(
+                "com.android.settings",
+                "com.android.settings.vpn2.VpnSettings",
+            ),
+        )
+        assertTrue(
+            guard.shouldBlockVpnSettings(
+                "com.android.settings",
+                "com.android.settings.vpn2.AppVpnSettings",
+            ),
+        )
+        assertTrue(
+            guard.shouldBlockVpnSettings(
                 "com.android.settings",
                 "com.android.settings.vpn2.AppDialogFragment",
-                listOf("StudyHelper", "Disconnect", "Always-on VPN", "Forget VPN"),
             ),
         )
         assertFalse(
-            guard.shouldBlock(
+            guard.shouldBlockVpnSettings(
                 "com.android.settings",
-                "com.android.settings.vpn2.AppDialogFragment",
-                listOf("Proton VPN", "Disconnect", "Always-on VPN", "Forget VPN"),
+                "com.android.settings.wifi.WifiSettings",
+            ),
+        )
+        assertTrue(
+            guard.shouldBlockDevOptions(
+                "com.android.settings",
+                "com.android.settings.development.DevelopmentSettings",
+            ),
+        )
+        assertTrue(
+            guard.shouldBlockDevOptions(
+                "com.android.settings",
+                "com.android.settings.development.WirelessDebugging",
+            ),
+        )
+        assertFalse(
+            guard.shouldBlockDevOptions(
+                "com.android.settings",
+                "com.android.settings.SubSettings",
             ),
         )
     }

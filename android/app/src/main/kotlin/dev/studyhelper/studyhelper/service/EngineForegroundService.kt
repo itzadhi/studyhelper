@@ -23,7 +23,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import dev.studyhelper.studyhelper.MainActivity
 import dev.studyhelper.studyhelper.R
-import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.data.EngineStore
 import dev.studyhelper.studyhelper.l10n.LocaleHelper
 import dev.studyhelper.studyhelper.protection.EngineHealthWorker
 import dev.studyhelper.studyhelper.protection.ProtectionRepository
@@ -46,14 +46,14 @@ class EngineForegroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val db = EngineDatabaseHelper(this)
+        val store = EngineStore.getInstance(this)
         val repo = ProtectionRepository(this)
         val (protection, _) = repo.loadAndCheckpoint()
-        val antiDoom = db.getAntiDoomState()
-        val focus = db.getFocusState()
-        val overnight = db.getOvernightState()
-        val vpnActive = BlackholeVpnService.computeCurrentBlockedSet(this, db).isNotEmpty()
-        val hasPerAppRules = db.getAllPerAppRules().any {
+        val antiDoom = store.getAntiDoomState()
+        val focus = store.getFocusState()
+        val overnight = store.getOvernightState()
+        val vpnActive = BlackholeVpnService.computeCurrentBlockedSet(this, store).isNotEmpty()
+        val hasPerAppRules = store.getAllPerAppRules().any {
             it.dailyTimerMinutes > 0 || it.launchLimit > 0 || it.hasActivePeriod() || it.internetBlocked
         }
         if (vpnActive) {
@@ -116,7 +116,6 @@ class EngineForegroundService : Service() {
         val (rec, _) = repo.loadAndCheckpoint()
         if (!rec.guardsActive() || isAccessibilityEnabled()) return
 
-        // Power setup: if WRITE_SECURE_SETTINGS was granted via adb, re-enable immediately.
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_SECURE_SETTINGS)
             == PackageManager.PERMISSION_GRANTED
         ) {
@@ -162,6 +161,7 @@ class EngineForegroundService : Service() {
     }
 
     private fun postTamperNotification() {
+        val lctx = LocaleHelper.localizedContext(this)
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -174,8 +174,8 @@ class EngineForegroundService : Service() {
         )
         val notif = NotificationCompat.Builder(this, TAMPER_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle("StudyHelper protection was turned off")
-            .setContentText("Tap to re-enable Accessibility protection.")
+            .setContentTitle(lctx.getString(R.string.notif_tamper_title))
+            .setContentText(lctx.getString(R.string.notif_tamper_body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setAutoCancel(true)
@@ -187,24 +187,25 @@ class EngineForegroundService : Service() {
 
     private fun ensureChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val lctx = LocaleHelper.localizedContext(this)
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
-                    "StudyHelper Focus Engine",
+                    lctx.getString(R.string.notif_channel_engine_name),
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
-                    description = "Shows when app monitoring or protection is active."
+                    description = lctx.getString(R.string.notif_channel_engine_desc)
                     setShowBadge(false)
                 },
             )
             nm.createNotificationChannel(
                 NotificationChannel(
                     TAMPER_CHANNEL_ID,
-                    "Protection Alerts",
+                    lctx.getString(R.string.notif_channel_tamper_name),
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
-                    description = "Alerts if StudyHelper Accessibility protection is disabled."
+                    description = lctx.getString(R.string.notif_channel_tamper_desc)
                 },
             )
         }
@@ -235,13 +236,13 @@ class EngineForegroundService : Service() {
         private const val TAMPER_NOTIFICATION_ID = 4202
 
         fun sync(context: Context) {
-            val db = EngineDatabaseHelper(context)
+            val store = EngineStore.getInstance(context)
             val (protection, _) = ProtectionRepository(context).loadAndCheckpoint()
-            val antiDoom = db.getAntiDoomState()
-            val focus = db.getFocusState()
-            val overnight = db.getOvernightState()
-            val vpnActive = BlackholeVpnService.computeCurrentBlockedSet(context, db).isNotEmpty()
-            val hasPerAppRules = db.getAllPerAppRules().any {
+            val antiDoom = store.getAntiDoomState()
+            val focus = store.getFocusState()
+            val overnight = store.getOvernightState()
+            val vpnActive = BlackholeVpnService.computeCurrentBlockedSet(context, store).isNotEmpty()
+            val hasPerAppRules = store.getAllPerAppRules().any {
                 it.dailyTimerMinutes > 0 || it.launchLimit > 0 || it.hasActivePeriod() || it.internetBlocked
             }
             val intent = Intent(context, EngineForegroundService::class.java)

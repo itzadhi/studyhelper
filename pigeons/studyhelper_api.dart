@@ -117,18 +117,12 @@ class AntiDoomConfig {
     required this.usageMinutes,
     required this.blockMinutes,
     required this.cooldownRemainingSeconds,
-    required this.reelLimitEnabled,
-    required this.maxReels,
-    required this.currentReelCount,
   });
 
   final bool enabled;
   final int usageMinutes;
   final int blockMinutes;
   final int cooldownRemainingSeconds;
-  final bool reelLimitEnabled;
-  final int maxReels;
-  final int currentReelCount;
 }
 
 class FocusSessionState {
@@ -269,38 +263,16 @@ class PendingRemovalItem {
   final bool matured;
 }
 
-class RemoteReleaseInfo {
-  const RemoteReleaseInfo({
-    required this.tagName,
-    required this.publishedAt,
-    required this.body,
-    required this.htmlUrl,
-    required this.checkedAtMs,
-  });
-
-  final String tagName;
-  final String publishedAt;
-  final String body;
-  final String htmlUrl;
-  final int checkedAtMs;
-}
-
 class AppVersionInfo {
   const AppVersionInfo({
     required this.versionName,
     required this.versionCode,
     required this.lastSeenVersionCode,
-    required this.onlineCheckSupported,
-    required this.autoCheckEnabled,
-    this.cachedRemoteRelease,
   });
 
   final String versionName;
   final int versionCode;
   final int lastSeenVersionCode;
-  final bool onlineCheckSupported;
-  final bool autoCheckEnabled;
-  final RemoteReleaseInfo? cachedRemoteRelease;
 }
 
 class VpnSharedUidWarning {
@@ -449,17 +421,10 @@ abstract class StudyHelperHostApi {
     bool enabled,
     int usageMinutes,
     int blockMinutes,
-    bool reelLimitEnabled,
-    int maxReels,
   );
 
   String getLocale();
   void setLocale(String localeCode);
-
-  bool getNsfwBlockEnabled();
-  void setNsfwBlockEnabled(bool enabled);
-  List<String> getCustomNsfwPatterns();
-  void setCustomNsfwPatterns(List<String> patterns);
 
   AppThemeMode getThemeMode();
   void setThemeMode(AppThemeMode mode);
@@ -529,8 +494,4 @@ abstract class StudyHelperHostApi {
 
   AppVersionInfo getAppVersionInfo();
   void markChangelogSeen(int versionCode);
-  void setAutoUpdateCheck(bool enabled);
-
-  @async
-  RemoteReleaseInfo? checkForUpdatesNow();
 }

@@ -49,7 +49,7 @@ class SafeMarkdownText extends ConsumerWidget {
                     text,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontFamily: 'monospace',
-                      color: colors.accentLavender,
+                      color: colors.accentCobalt,
                     ),
                   ),
                 ),
@@ -57,7 +57,7 @@ class SafeMarkdownText extends ConsumerWidget {
               SafeMdLink(:final label, :final url) => TextSpan(
                 text: label,
                 style: TextStyle(
-                  color: colors.accentSky,
+                  color: colors.accentTeal,
                   decoration: TextDecoration.underline,
                 ),
                 recognizer: TapGestureRecognizer()

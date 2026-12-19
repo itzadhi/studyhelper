@@ -12,14 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check offline AndroidManifest.xml files for INTERNET permission
+      - name: Check AndroidManifest.xml files for INTERNET permission
         run: |
-          if find android/app/src/main android/app/src/offline -name 'AndroidManifest.xml' 2>/dev/null | xargs grep -Hn "android.permission.INTERNET"; then
+          if find android/app/src/main -name 'AndroidManifest.xml' 2>/dev/null | xargs grep -Hn "android.permission.INTERNET"; then
             echo "ERROR: android.permission.INTERNET is forbidden in StudyHelper offline builds!"
             echo "Note: BlackholeVpnService blocks per-app internet locally without INTERNET permission."
             exit 1
           fi
-          echo "OK: No INTERNET permission declared in offline AndroidManifest.xml files."
+          echo "OK: No INTERNET permission declared in AndroidManifest.xml."
 
   flutter-ci:
     name: Analyze, Test & Build APK
@@ -41,22 +41,22 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
-      - run: flutter build apk --release --flavor offline --split-per-abi
-      - name: Verify offline APKs declare zero INTERNET permission
+      - run: flutter build apk --release --split-per-abi
+      - name: Verify all APKs declare zero INTERNET permission
         run: |
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | head -n 1)
-          ls build/app/outputs/flutter-apk/*-offline-release.apk
-          for apk in build/app/outputs/flutter-apk/*-offline-release.apk; do
+          ls build/app/outputs/flutter-apk/*.apk
+          for apk in build/app/outputs/flutter-apk/*.apk; do
             if "$AAPT" dump permissions "$apk" | grep -q "android.permission.INTERNET"; then
               echo "ERROR: $apk declares android.permission.INTERNET!"
               exit 1
             fi
           done
-          echo "OK: All offline APKs have zero INTERNET permission."
+          echo "OK: All built APKs have zero INTERNET permission."
       - name: Run Android Kotlin unit tests
         run: |
           cd android
-          ./gradlew testOfflineDebugUnitTest testGithubDebugUnitTest
+          ./gradlew testDebugUnitTest
       - name: Upload Release APKs
         uses: actions/upload-artifact@v4
         with:

@@ -2,7 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/shared/widgets/circle_arrow_button.dart';
-import 'package:studyhelper/shared/widgets/glass_container.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
 
 class ChartCard extends StatelessWidget {
   const ChartCard({
@@ -24,7 +24,7 @@ class ChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final lineColor = colors.accentSky;
+    final lineColor = colors.accentCobalt;
 
     final spots = <FlSpot>[
       for (var i = 0; i < hourlyMinutes.length; i++)
@@ -34,7 +34,9 @@ class ChartCard extends StatelessWidget {
       spots.addAll(const [FlSpot(0, 0), FlSpot(23, 0)]);
     }
 
-    return GlassContainer(
+    return DoodleCard(
+      fillColor: colors.bgSurface,
+      borderColor: colors.borderStrong,
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,7 +180,7 @@ class ChartCard extends StatelessWidget {
                     isCurved: true,
                     preventCurveOverShooting: true,
                     color: lineColor,
-                    barWidth: 2.2,
+                    barWidth: 2.4,
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
@@ -186,7 +188,7 @@ class ChartCard extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          lineColor.withValues(alpha: isDark ? 0.35 : 0.45),
+                          lineColor.withValues(alpha: isDark ? 0.28 : 0.24),
                           lineColor.withValues(alpha: 0.0),
                         ],
                       ),

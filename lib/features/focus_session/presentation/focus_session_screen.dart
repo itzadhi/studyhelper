@@ -4,9 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/focus_session/application/focus_session_controller.dart';
 import 'package:studyhelper/shared/widgets/custom_minutes_dialog.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
-import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
-import 'package:studyhelper/shared/widgets/mascot_header.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
+import 'package:studyhelper/shared/widgets/doodle_header.dart';
+import 'package:studyhelper/shared/widgets/doodle_motif_background.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 import 'package:studyhelper/shared/widgets/stat_card.dart';
 import 'package:studyhelper/shared/widgets/tick_slider.dart';
 
@@ -35,16 +36,21 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: MascotHeader(
-              headerColor: colors.cardPeriwinkle,
-              mascotAccent: colors.accentPeriwinkle,
-              mascotVariant: MascotVariant.dragonBook,
-              topBar: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Container(
+              color: colors.bgSurface,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                MediaQuery.paddingOf(context).top + AppSpacing.sm,
+                AppSpacing.xl,
+                0,
+              ),
+              child: Row(
                 children: [
                   Material(
-                    color: colors.bgCanvas.withValues(alpha: 0.18),
-                    shape: const CircleBorder(),
+                    color: colors.bgSurfaceAlt,
+                    shape: CircleBorder(
+                      side: BorderSide(color: colors.borderStrong, width: 1.2),
+                    ),
                     child: IconButton(
                       tooltip: 'Back',
                       onPressed: () => context.pop(),
@@ -54,35 +60,19 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                       ),
                     ),
                   ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: colors.bgCanvas.withValues(alpha: 0.18),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: LumiMascot(
-                        size: 30,
-                        accentColor: colors.accentLavender,
-                      ),
-                    ),
-                  ),
                 ],
               ),
-              eyebrow: 'Deep focus session',
-              heading: Text.rich(
-                TextSpan(
-                  style: Theme.of(context).textTheme.headlineMedium,
-                  children: const [
-                    TextSpan(text: 'Block '),
-                    TextSpan(
-                      text: 'All Apps',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    TextSpan(text: '\nRight Now'),
-                  ],
-                ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: const DoodleHeader(
+                eyebrow: 'Deep focus session',
+                titleRegular: 'Block ',
+                titleBold: 'All Apps\nRight Now',
+                pose: PipPose.reading,
               ),
             ),
           ),
@@ -96,56 +86,40 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
             sliver: SliverList.list(
               children: [
                 if (isActive && focusState != null) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadii.card),
-                    child: Container(
-                      padding: const EdgeInsets.all(AppSpacing.xxl),
-                      decoration: BoxDecoration(
-                        color: colors.bgSurface,
-                        borderRadius: BorderRadius.circular(AppRadii.card),
-                        border: Border.all(
-                          color: colors.accentPeriwinkle,
-                          width: 2,
-                        ),
-                      ),
-                      child: Stack(
+                  DoodleCard(
+                    fillColor: colors.bgSurface,
+                    borderColor: colors.accentAmber,
+                    borderWidth: 2,
+                    padding: const EdgeInsets.all(AppSpacing.xxl),
+                    motif: DoodleMotif.spark,
+                    motifSize: 86,
+                    motifRight: -12,
+                    motifBottom: -14,
+                    motifOpacity: 0.30,
+                    motifColor: isDark
+                        ? colors.accentAmber
+                        : colors.textPrimary,
+                    child: Center(
+                      child: Column(
                         children: [
-                          DoodleBackground(
-                            kind: DoodleKind.bunnyMushroom,
-                            size: 86,
-                            right: -12,
-                            bottom: -14,
-                            opacity: 0.30,
-                            color: isDark
-                                ? colors.accentPeriwinkle
-                                : colors.textPrimary,
+                          Text(
+                            'FOCUS SESSION RUNNING',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.1,
+                              color: colors.accentAmber,
+                            ),
                           ),
-                          Center(
-                            child: Column(
-                              children: [
-                                Text(
-                                  'FOCUS SESSION RUNNING',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 1.1,
-                                    color: colors.accentPeriwinkle,
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                                Text(
-                                  formatCountdownMmSs(
-                                    focusState.remainingSeconds,
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 44,
-                                    fontWeight: FontWeight.w800,
-                                    color: colors.textPrimary,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            formatCountdownMmSs(focusState.remainingSeconds),
+                            style: TextStyle(
+                              fontSize: 44,
+                              fontWeight: FontWeight.w800,
+                              color: colors.textPrimary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
                               ],
                             ),
                           ),
@@ -158,7 +132,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                   StatCard(
                     label: 'Focus Duration',
                     value: formatMinutesLabel(_selectedMinutes),
-                    accentColor: colors.accentPeriwinkle,
+                    accentColor: colors.accentAmber,
                     selected: true,
                     onTap: () => _pickCustom(context),
                   ),
@@ -196,7 +170,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                   RulerTickSlider(
                     count: _presets.length,
                     selectedIndex: sliderIndex,
-                    thumbColor: colors.accentPeriwinkle,
+                    thumbColor: colors.accentAmber,
                     ringColor: colors.bgSurface,
                     tickColor: colors.textSecondary.withValues(alpha: 0.45),
                     onChanged: (idx) =>
@@ -209,13 +183,9 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  Material(
-                    color: colors.bgSurface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadii.card),
-                      side: BorderSide(color: colors.borderSubtle),
-                    ),
-                    clipBehavior: Clip.antiAlias,
+                  DoodleCard(
+                    fillColor: colors.bgSurface,
+                    borderColor: colors.borderSubtle,
                     child: SwitchListTile(
                       secondary: Icon(
                         Icons.lock_outline_rounded,
@@ -248,7 +218,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                         Icon(
                           Icons.lock_rounded,
                           size: 18,
-                          color: colors.accentLavender,
+                          color: colors.accentCobalt,
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Text(
@@ -286,8 +256,8 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                     },
                     style: FilledButton.styleFrom(
                       backgroundColor: isActive
-                          ? colors.accentBlush
-                          : colors.accentLavender,
+                          ? colors.accentCoral
+                          : colors.accentCobalt,
                       foregroundColor: colors.onAccent,
                       padding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.lg,

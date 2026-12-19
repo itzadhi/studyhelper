@@ -7,16 +7,18 @@ class CircleArrowButton extends StatelessWidget {
     this.onTap,
     this.size = 36,
     this.icon = Icons.north_east_rounded,
+    this.semanticLabel,
   });
 
   final VoidCallback? onTap;
   final double size;
   final IconData icon;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Material(
+    final button = Material(
       color: colors.circleButtonBg,
       shape: const CircleBorder(),
       child: InkWell(
@@ -28,6 +30,12 @@ class CircleArrowButton extends StatelessWidget {
           child: Icon(icon, size: size * 0.48, color: colors.circleButtonFg),
         ),
       ),
+    );
+    if (semanticLabel == null) return button;
+    return Semantics(
+      button: onTap != null,
+      label: semanticLabel,
+      child: button,
     );
   }
 }

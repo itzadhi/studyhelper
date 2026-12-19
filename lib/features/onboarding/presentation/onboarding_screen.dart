@@ -6,7 +6,8 @@ import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
-import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key, this.isSettingsMode = false});
@@ -83,7 +84,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                     ),
                     error: (err, _) => Text(
                       'Could not read permission status: $err',
-                      style: TextStyle(color: colors.accentBlush),
+                      style: TextStyle(color: colors.accentCoral),
                     ),
                   ),
                   if (!widget.isSettingsMode) ...[
@@ -98,13 +99,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                       onSetup: () => context.push('/protection'),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    Container(
+                    DoodleCard(
+                      fillColor: colors.bgSurface,
+                      borderColor: colors.borderSubtle,
                       padding: const EdgeInsets.all(AppSpacing.lg),
-                      decoration: BoxDecoration(
-                        color: colors.bgSurface,
-                        borderRadius: BorderRadius.circular(AppRadii.card),
-                        border: Border.all(color: colors.borderSubtle),
-                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -214,13 +212,11 @@ class _HeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return DoodleCard(
+      fillColor: colors.bgSurface,
+      strongBorder: true,
+      borderRadius: AppRadii.hero,
       padding: const EdgeInsets.all(AppSpacing.xxl),
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
-        borderRadius: BorderRadius.circular(AppRadii.hero),
-        border: Border.all(color: colors.borderSubtle),
-      ),
       child: Row(
         children: [
           Expanded(
@@ -233,7 +229,7 @@ class _HeroBanner extends StatelessWidget {
                     fontSize: 11,
                     letterSpacing: 1.1,
                     fontWeight: FontWeight.w600,
-                    color: colors.accentLavender,
+                    color: colors.accentCobalt,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -250,7 +246,7 @@ class _HeroBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.md),
-          LumiMascot(size: 86, accentColor: colors.accentSky),
+          const PipDoodle(pose: PipPose.waving, size: 86),
         ],
       ),
     );
@@ -264,13 +260,10 @@ class _PrivacyDisclosureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return DoodleCard(
+      fillColor: colors.bgSurfaceAlt,
+      borderColor: colors.borderSubtle,
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colors.bgSurfaceAlt,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(color: colors.borderSubtle),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -405,7 +398,7 @@ class _PermissionTile extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final rawBadgeColor = granted
         ? colors.accentMint
-        : (optional ? colors.accentSky : colors.accentBlush);
+        : (optional ? colors.accentTeal : colors.accentCoral);
     final badgeFg = isDark
         ? rawBadgeColor
         : Color.lerp(rawBadgeColor, colors.textPrimary, 0.62)!;
@@ -416,75 +409,64 @@ class _PermissionTile extends StatelessWidget {
         ? 'Granted'
         : (optional ? 'Optional' : 'Required');
 
-    return Material(
-      color: colors.bgSurface,
-      borderRadius: BorderRadius.circular(AppRadii.card),
-      child: InkWell(
-        onTap: granted ? null : onTap,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadii.card),
-            border: Border.all(
-              color: granted
-                  ? colors.accentMint.withValues(alpha: 0.45)
-                  : colors.borderSubtle,
+    return DoodleCard(
+      fillColor: colors.bgSurface,
+      borderColor: granted
+          ? colors.accentMint.withValues(alpha: 0.45)
+          : colors.borderSubtle,
+      onTap: granted ? null : onTap,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: colors.bgSurfaceAlt,
+              borderRadius: BorderRadius.circular(AppRadii.tile),
             ),
+            child: Icon(icon, color: colors.textPrimary, size: 22),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: colors.bgSurfaceAlt,
-                  borderRadius: BorderRadius.circular(AppRadii.tile),
-                ),
-                child: Icon(icon, color: colors.textPrimary, size: 22),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.xs,
-                          ),
-                          decoration: BoxDecoration(
-                            color: badgeBg,
-                            borderRadius: BorderRadius.circular(AppRadii.pill),
-                          ),
-                          child: Text(
-                            badgeText,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: badgeFg,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(why, style: Theme.of(context).textTheme.bodyMedium),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: badgeBg,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                      ),
+                      child: Text(
+                        badgeText,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: badgeFg,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: AppSpacing.xs),
+                Text(why, style: Theme.of(context).textTheme.bodyMedium),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -516,8 +498,8 @@ class _ContinueSection extends StatelessWidget {
         FilledButton(
           onPressed: coreGranted ? onContinue : null,
           style: FilledButton.styleFrom(
-            backgroundColor: colors.accentLavender,
-            foregroundColor: colors.bgCanvas,
+            backgroundColor: colors.accentCobalt,
+            foregroundColor: colors.onAccent,
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -552,25 +534,16 @@ class _ProtectionModeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    return Container(
+    return DoodleCard(
+      fillColor: colors.cardPeriwinkle.withValues(alpha: 0.35),
+      borderColor: colors.accentCobalt.withValues(alpha: 0.45),
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colors.cardLavender.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(
-          color: colors.accentLavender.withValues(alpha: 0.45),
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.shield_rounded,
-                color: colors.accentLavender,
-                size: 22,
-              ),
+              Icon(Icons.shield_rounded, color: colors.accentCobalt, size: 22),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
@@ -586,7 +559,7 @@ class _ProtectionModeCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: colors.accentLavender,
+                    color: colors.accentCobalt,
                     borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
                   child: Text(
@@ -624,7 +597,7 @@ class _ProtectionModeCard extends StatelessWidget {
             ),
             style: OutlinedButton.styleFrom(
               foregroundColor: colors.textPrimary,
-              side: BorderSide(color: colors.accentLavender),
+              side: BorderSide(color: colors.accentCobalt),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadii.pill),
               ),

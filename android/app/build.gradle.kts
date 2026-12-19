@@ -1,5 +1,7 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("com.google.devtools.ksp")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -33,19 +35,6 @@ android {
         buildConfig = true
     }
 
-    flavorDimensions += "distribution"
-    productFlavors {
-        create("offline") {
-            dimension = "distribution"
-            isDefault = true
-            buildConfigField("boolean", "ENABLE_ONLINE_UPDATE_CHECK", "false")
-        }
-        create("github") {
-            dimension = "distribution"
-            buildConfigField("boolean", "ENABLE_ONLINE_UPDATE_CHECK", "true")
-        }
-    }
-
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
@@ -70,6 +59,9 @@ flutter {
 }
 
 dependencies {
+    implementation("androidx.room:room-runtime:2.8.5")
+    implementation("androidx.room:room-ktx:2.8.5")
+    ksp("androidx.room:room-compiler:2.8.5")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

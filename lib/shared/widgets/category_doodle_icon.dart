@@ -11,14 +11,14 @@ class CategoryDoodleIcon extends StatelessWidget {
   static Color accentFor(BuildContext context, ChangelogCategory cat) {
     final c = context.appColors;
     return switch (cat) {
-      ChangelogCategory.added => c.accentLavender,
-      ChangelogCategory.changed => c.accentSky,
-      ChangelogCategory.fixed => c.accentBlush,
-      ChangelogCategory.security => c.accentPeriwinkle,
-      ChangelogCategory.performance => c.accentSky,
-      ChangelogCategory.removed => c.accentBlush,
+      ChangelogCategory.added => c.accentCobalt,
+      ChangelogCategory.changed => c.accentTeal,
+      ChangelogCategory.fixed => c.accentCoral,
+      ChangelogCategory.security => c.accentMint,
+      ChangelogCategory.performance => c.accentAmber,
+      ChangelogCategory.removed => c.accentCoral,
       ChangelogCategory.deprecated => c.textSecondary,
-      ChangelogCategory.docs => c.accentLavender,
+      ChangelogCategory.docs => c.accentCobalt,
     };
   }
 
@@ -29,9 +29,9 @@ class CategoryDoodleIcon extends StatelessWidget {
       width: size + 10,
       height: size + 10,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        border: Border.all(color: color.withValues(alpha: 0.45), width: 1.5),
       ),
       child: CustomPaint(
         painter: _CategoryDoodlePainter(category: category, color: color),
@@ -62,12 +62,10 @@ class _CategoryDoodlePainter extends CustomPainter {
 
     switch (category) {
       case ChangelogCategory.added:
-        // Sparkle / plus
         canvas.drawLine(Offset(cx, h * 0.25), Offset(cx, h * 0.75), p);
         canvas.drawLine(Offset(w * 0.25, cy), Offset(w * 0.75, cy), p);
         canvas.drawCircle(Offset(w * 0.76, h * 0.24), 1.3, p);
       case ChangelogCategory.changed:
-        // Swap arrows
         canvas.drawLine(
           Offset(w * 0.26, h * 0.38),
           Offset(w * 0.74, h * 0.38),
@@ -89,7 +87,6 @@ class _CategoryDoodlePainter extends CustomPainter {
           p,
         );
       case ChangelogCategory.fixed:
-        // Cute doodle bug
         canvas.drawOval(
           Rect.fromCenter(
             center: Offset(cx, cy + 1),
@@ -111,7 +108,6 @@ class _CategoryDoodlePainter extends CustomPainter {
           p,
         );
       case ChangelogCategory.security:
-        // Shield
         final path = Path()
           ..moveTo(cx, h * 0.2)
           ..lineTo(w * 0.74, h * 0.32)
@@ -120,7 +116,6 @@ class _CategoryDoodlePainter extends CustomPainter {
           ..close();
         canvas.drawPath(path, p);
       case ChangelogCategory.performance:
-        // Lightning bolt
         final path = Path()
           ..moveTo(w * 0.56, h * 0.2)
           ..lineTo(w * 0.34, h * 0.54)
@@ -131,7 +126,6 @@ class _CategoryDoodlePainter extends CustomPainter {
           ..close();
         canvas.drawPath(path, p);
       case ChangelogCategory.removed:
-        // Trash bin
         canvas.drawLine(
           Offset(w * 0.28, h * 0.32),
           Offset(w * 0.72, h * 0.32),
@@ -142,7 +136,6 @@ class _CategoryDoodlePainter extends CustomPainter {
           p,
         );
       case ChangelogCategory.deprecated:
-        // Hourglass
         canvas.drawLine(
           Offset(w * 0.32, h * 0.24),
           Offset(w * 0.68, h * 0.24),
@@ -164,7 +157,6 @@ class _CategoryDoodlePainter extends CustomPainter {
           p,
         );
       case ChangelogCategory.docs:
-        // Page with lines
         canvas.drawRect(Rect.fromLTRB(w * 0.3, h * 0.22, w * 0.7, h * 0.78), p);
         canvas.drawLine(
           Offset(w * 0.38, h * 0.42),

@@ -52,7 +52,6 @@
       "time": { "type": "String" }
     }
   },
-  "nsfwBlockerCard": "NSFW Website Blocker",
   "statusOn": "On",
   "statusOff": "Off",
   "statusSetup": "Setup",
@@ -62,7 +61,6 @@
   "yourTimeDetoxed": "Your Time Detoxed",
   "todayLabel": "today",
   "internetBlocked7Days": "Internet Blocked (7 Days)",
-  "nsfwBlockerTitle": "NSFW Website Blocker",
   "internetBlockerVpnTitle": "Internet Blocker (Local VPN)",
   "contributeGithub": "Contribute on GitHub",
   "suggestFeature": "Suggest a Feature",
@@ -102,5 +100,22 @@
   "screenTimeLabel": "Screen Time",
   "distractingAppsLabel": "Distracting Apps",
   "avgLabel": "AVG",
-  "buildingBaseline": "Building 7-day baseline"
+  "buildingBaseline": "Building 7-day baseline",
+  "sanctuaryTagline": "Your quiet study sanctuary",
+  "pipGreeting": "Pip is keeping watch on your desk",
+  "reflectionSheetTitle": "Quick study note",
+  "reflectionMoodPrompt": "How did that session feel?",
+  "reflectionNoteHint": "Jot down one thought or next step (optional)",
+  "reflectionSaveAction": "Save note",
+  "reflectionSkipAction": "Skip for now",
+  "recentStudyNotesTitle": "Recent Study Notes",
+  "recentStudyNotesEmpty": "Finish a focus sprint or add a quiet check-in note to see your reflections here.",
+  "gentleBoundaryBanner": "Gentle desk boundary · No guilt, just space to focus",
+  "completedTodayLabel": "Completed today",
+  "moodCalm": "Calm",
+  "moodFocused": "Focused",
+  "moodTired": "Tired",
+  "moodReset": "Reset",
+  "goalCompletedPraise": "Nice work! Goal checked off.",
+  "addReflectionButton": "Add study note"
 }

@@ -12,18 +12,17 @@ import 'package:studyhelper/features/focus_session/application/focus_session_con
 import 'package:studyhelper/features/goals/application/daily_goal_controller.dart';
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/features/internet_blocker/presentation/restriction_groups_screen.dart';
-import 'package:studyhelper/features/nsfw/application/nsfw_controller.dart';
 import 'package:studyhelper/features/overnight/application/overnight_controller.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
 import 'package:studyhelper/features/settings/presentation/settings_tab.dart';
 import 'package:studyhelper/features/stats/presentation/stats_tab.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/block_card.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
+import 'package:studyhelper/shared/widgets/doodle_header.dart';
+import 'package:studyhelper/shared/widgets/doodle_motif_background.dart';
 import 'package:studyhelper/shared/widgets/goal_bar.dart';
-import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
-import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/pill_nav.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 import 'package:studyhelper/shared/widgets/window_chip.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -180,7 +179,6 @@ class _DailyCheckInBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final colors = context.appColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final monitoredApps = ref.watch(monitoredAppsProvider);
     final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
     final antiDoomChip = (antiDoom != null && antiDoom.enabled)
@@ -196,91 +194,71 @@ class _DailyCheckInBody extends ConsumerWidget {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
-          child: MascotHeader(
-            headerColor: colors.cardSky,
-            mascotAccent: colors.accentSky,
-            mascotVariant: MascotVariant.dragonBlue,
-            topBar: Row(
+          child: Container(
+            color: colors.bgSurface,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              MediaQuery.paddingOf(context).top + AppSpacing.sm,
+              AppSpacing.xl,
+              0,
+            ),
+            child: Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.12)
-                        : colors.bgCanvas.withValues(alpha: 0.18),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: LumiMascot(
-                      size: 30,
-                      accentColor: colors.accentLavender,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
                     l10n.dailyCheckIn,
-                    textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const WindowChip(),
-                    const SizedBox(width: AppSpacing.xs),
-                    Material(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.12)
-                          : colors.bgCanvas.withValues(alpha: 0.18),
-                      shape: const CircleBorder(),
-                      child: IconButton(
-                        tooltip: l10n.settingsTitle,
-                        onPressed: onOpenSettings,
-                        icon: Icon(
-                          Icons.tune_rounded,
-                          color: colors.textPrimary,
-                          size: 20,
-                        ),
-                      ),
+                const WindowChip(),
+                const SizedBox(width: AppSpacing.xs),
+                Material(
+                  color: colors.bgSurfaceAlt,
+                  shape: CircleBorder(
+                    side: BorderSide(color: colors.borderStrong, width: 1.2),
+                  ),
+                  child: IconButton(
+                    tooltip: l10n.settingsTitle,
+                    onPressed: onOpenSettings,
+                    icon: Icon(
+                      Icons.tune_rounded,
+                      color: colors.textPrimary,
+                      size: 20,
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
-            eyebrow: l10n.greeting,
-            heading: Text.rich(
-              TextSpan(
-                style: Theme.of(context).textTheme.headlineMedium
-                    ?.copyWith(fontSize: 30),
-                children: [
-                  TextSpan(text: l10n.goalPromptLine1),
-                  TextSpan(
-                    text: l10n.goalPromptLine2,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ],
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: DoodleHeader(
+              eyebrow: l10n.greeting,
+              titleRegular: l10n.goalPromptLine1,
+              titleBold: l10n.goalPromptLine2,
+              pose: PipPose.waving,
+              goalBar: Consumer(
+                builder: (context, ref, _) {
+                  final goal = ref.watch(dailyGoalProvider);
+                  final label = goal.goalText == null
+                      ? l10n.chooseGoal
+                      : (goal.completed
+                            ? '✓ ${goal.goalText}'
+                            : goal.goalText!);
+                  return GoalBar(
+                    label: label,
+                    isCompleted: goal.goalText != null && goal.completed,
+                    onTap: () => _showGoalPickerSheet(context, ref),
+                  );
+                },
               ),
-            ),
-            bottomChild: Consumer(
-              builder: (context, ref, _) {
-                final goal = ref.watch(dailyGoalProvider);
-                final label = goal.goalText == null
-                    ? l10n.chooseGoal
-                    : (goal.completed ? '✓ ${goal.goalText}' : goal.goalText!);
-                return GoalBar(
-                  label: label,
-                  tintColor: isDark
-                      ? Colors.white.withValues(alpha: 0.10)
-                      : colors.bgCanvas.withValues(alpha: 0.25),
-                  onTap: () => _showGoalPickerSheet(context, ref),
-                );
-              },
             ),
           ),
         ),
@@ -303,9 +281,9 @@ class _DailyCheckInBody extends ConsumerWidget {
                   Expanded(
                     child: BlockCard(
                       title: l10n.setAntiDoom,
-                      cardColor: colors.cardPink,
-                      accentColor: colors.accentBlush,
-                      doodleKind: DoodleKind.flower,
+                      cardColor: colors.cardPeach,
+                      accentColor: colors.accentCoral,
+                      motif: DoodleMotif.hourglass,
                       chipLabel: antiDoomChip,
                       onTap: () => context.push('/cooldown'),
                     ),
@@ -315,8 +293,8 @@ class _DailyCheckInBody extends ConsumerWidget {
                     child: BlockCard(
                       title: l10n.blockAllApps,
                       cardColor: colors.cardPeriwinkle,
-                      accentColor: colors.accentPeriwinkle,
-                      doodleKind: DoodleKind.bunnyMushroom,
+                      accentColor: colors.accentAmber,
+                      motif: DoodleMotif.spark,
                       chipLabel: focusChip,
                       onTap: () => context.push('/focus'),
                     ),
@@ -331,26 +309,6 @@ class _DailyCheckInBody extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               Consumer(
                 builder: (context, ref, _) {
-                  final nsfw = ref.watch(nsfwConfigProvider).valueOrNull;
-                  final isOn = nsfw?.enabled ?? true;
-                  final customCount = nsfw?.customPatterns.length ?? 0;
-                  return BlockCard(
-                    title: l10n.nsfwBlockerCard,
-                    cardColor: colors.cardSky,
-                    accentColor: colors.accentSky,
-                    doodleKind: DoodleKind.bunnyMushroom,
-                    chipLabel: isOn
-                        ? (customCount > 0
-                              ? '${l10n.statusOn} · $customCount'
-                              : '${l10n.statusOn} · 140+')
-                        : l10n.statusOff,
-                    onTap: () => context.push('/nsfw'),
-                  );
-                },
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Consumer(
-                builder: (context, ref, _) {
                   final vpn = ref.watch(vpnStateProvider).valueOrNull;
                   final chip = vpn == null
                       ? l10n.localVpn
@@ -361,9 +319,9 @@ class _DailyCheckInBody extends ConsumerWidget {
                                   : l10n.statusOff));
                   return BlockCard(
                     title: l10n.internetBlockCard,
-                    cardColor: colors.cardLavender,
-                    accentColor: colors.accentLavender,
-                    doodleKind: DoodleKind.cloud,
+                    cardColor: colors.cardPeriwinkle,
+                    accentColor: colors.accentCobalt,
+                    motif: DoodleMotif.notebook,
                     chipLabel: chip,
                     onTap: () => context.push('/vpn'),
                   );
@@ -459,7 +417,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                               Navigator.pop(ctx);
                             },
                             style: FilledButton.styleFrom(
-                              backgroundColor: colors.accentLavender,
+                              backgroundColor: colors.accentCobalt,
                               foregroundColor: colors.onAccent,
                             ),
                             child: const Text('Save Goal'),

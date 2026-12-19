@@ -7,7 +7,8 @@
     <string name="block_return_home">முகப்புக்குச் செல்</string>
     <string name="block_emergency_unlock">அவசர திறப்பு</string>
     <string name="block_breathe_prompt">4 விநாடி உள்ளிழு  •  4 விநாடி நிறுத்து  •  6 விநாடி வெளியிடு</string>
-    <string name="block_take_a_breath">மூச்சு விடுங்கள்</string>
+    <string name="block_take_a_breath">அமைதியாக மூச்சு விடுங்கள்</string>
+    <string name="block_sanctuary_holding">உங்கள் படிப்பு இடம் இந்த செயலியை உங்களுக்காக நிறுத்தி வைத்துள்ளது.</string>
     <string name="block_badge_blocked">தடுக்கப்பட்டது</string>
     <string name="block_badge_protected">பாதுகாக்கப்பட்டது</string>
     <string name="block_badge_focus">கவன அமர்வு செயலில்</string>

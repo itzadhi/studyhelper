@@ -5,9 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
-import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
-import 'package:studyhelper/shared/widgets/mascot_header.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
+import 'package:studyhelper/shared/widgets/doodle_header.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 import 'package:studyhelper/shared/widgets/timer_chip.dart';
 
 class ProtectionScreen extends ConsumerStatefulWidget {
@@ -29,55 +29,21 @@ class _ProtectionScreenState extends ConsumerState<ProtectionScreen> {
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: MascotHeader(
-              headerColor: colors.cardLavender,
-              mascotAccent: Theme.of(context).brightness == Brightness.dark
-                  ? colors.accentLavender
-                  : colors.accentSky,
-              mascotVariant: MascotVariant.starPurple,
-              topBar: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Material(
-                    color: colors.bgCanvas.withValues(alpha: 0.18),
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                      tooltip: 'Back',
-                      onPressed: () => context.pop(),
-                      icon: Icon(
-                        Icons.arrow_back_rounded,
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: colors.bgCanvas.withValues(alpha: 0.18),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: LumiMascot(
-                        size: 30,
-                        accentColor: colors.accentSky,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            child: DoodleHeader(
+              pose: PipPose.shield,
               eyebrow: 'Friction, not a fortress',
-              heading: Text.rich(
-                TextSpan(
-                  style: Theme.of(context).textTheme.headlineMedium,
-                  children: const [
-                    TextSpan(text: '30-Day '),
-                    TextSpan(
-                      text: 'Protection',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    TextSpan(text: '\n& Cooling-Off'),
-                  ],
+              titleRegular: '30-Day ',
+              titleBold: 'Protection\n& Cooling-Off',
+              trailingChip: Material(
+                color: colors.bgSurfaceAlt,
+                shape: const CircleBorder(),
+                child: IconButton(
+                  tooltip: 'Back',
+                  onPressed: () => context.pop(),
+                  icon: Icon(
+                    Icons.arrow_back_rounded,
+                    color: colors.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -124,7 +90,7 @@ class _ProtectionScreenState extends ConsumerState<ProtectionScreen> {
                   ),
                   error: (e, _) => Text(
                     'Could not load protection status: $e',
-                    style: TextStyle(color: colors.accentBlush),
+                    style: TextStyle(color: colors.accentCoral),
                   ),
                 ),
               ],
@@ -189,7 +155,7 @@ class _ProtectionScreenState extends ConsumerState<ProtectionScreen> {
                 Navigator.pop(ctx, true);
               },
               style: FilledButton.styleFrom(
-                backgroundColor: colors.accentLavender,
+                backgroundColor: colors.accentCobalt,
                 foregroundColor: colors.onAccent,
               ),
               child: const Text('Enable'),
@@ -251,7 +217,7 @@ class _ProtectionScreenState extends ConsumerState<ProtectionScreen> {
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: FilledButton.styleFrom(
-                backgroundColor: colors.accentBlush,
+                backgroundColor: colors.accentCoral,
                 foregroundColor: colors.onAccent,
               ),
               child: const Text('File Request'),
@@ -368,13 +334,13 @@ class _StatusBannerCard extends StatelessWidget {
       ProtectionLevel.protected => (
         'Protection Active',
         'Accessibility & Device Admin guards are locked. A 30-day request is required to turn them off.',
-        colors.cardLavender,
+        colors.cardPeriwinkle,
         'Protected',
       ),
       ProtectionLevel.requested => (
         'Cooling-Off Countdown',
         'Guards remain active. You can cancel this request instantly at any time.',
-        colors.cardPink,
+        colors.cardPeach,
         '${formatDaysHoursMinutes(state.remainingSeconds)} left',
       ),
       ProtectionLevel.unlockWindow => (
@@ -391,13 +357,10 @@ class _StatusBannerCard extends StatelessWidget {
       ),
     };
 
-    return Container(
+    return DoodleCard(
+      fillColor: cardColor,
+      borderColor: colors.borderSubtle,
       padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(color: colors.borderSubtle),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -449,7 +412,7 @@ class _PrimaryActionSection extends StatelessWidget {
       ProtectionLevel.unprotected => FilledButton(
         onPressed: onEnable,
         style: FilledButton.styleFrom(
-          backgroundColor: colors.accentLavender,
+          backgroundColor: colors.accentCobalt,
           foregroundColor: colors.onAccent,
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
           shape: RoundedRectangleBorder(
@@ -488,7 +451,7 @@ class _PrimaryActionSection extends StatelessWidget {
       ProtectionLevel.requested => FilledButton(
         onPressed: onCancelRequest,
         style: FilledButton.styleFrom(
-          backgroundColor: colors.accentLavender,
+          backgroundColor: colors.accentCobalt,
           foregroundColor: colors.onAccent,
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
           shape: RoundedRectangleBorder(
@@ -506,7 +469,7 @@ class _PrimaryActionSection extends StatelessWidget {
           FilledButton(
             onPressed: onCompleteDisable,
             style: FilledButton.styleFrom(
-              backgroundColor: colors.accentBlush,
+              backgroundColor: colors.accentCoral,
               foregroundColor: colors.onAccent,
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
               shape: RoundedRectangleBorder(
@@ -540,13 +503,10 @@ class _PowerSetupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return DoodleCard(
+      fillColor: colors.bgSurface,
+      borderColor: colors.borderSubtle,
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(color: colors.borderSubtle),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -591,7 +551,7 @@ class _PowerSetupCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontFamily: 'monospace',
-                    color: colors.accentSky,
+                    color: colors.accentTeal,
                   ),
                 ),
               ),
@@ -621,13 +581,10 @@ class _LogsSection extends ConsumerWidget {
         if (tamper.isEmpty && clock.isEmpty) {
           return const SizedBox.shrink();
         }
-        return Container(
+        return DoodleCard(
+          fillColor: colors.bgSurface,
+          borderColor: colors.borderSubtle,
           padding: const EdgeInsets.all(AppSpacing.lg),
-          decoration: BoxDecoration(
-            color: colors.bgSurface,
-            borderRadius: BorderRadius.circular(AppRadii.card),
-            border: Border.all(color: colors.borderSubtle),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

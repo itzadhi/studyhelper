@@ -15,23 +15,8 @@ import 'package:studyhelper/features/protection/application/invincible_window_co
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
 import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
 import 'package:studyhelper/features/settings/application/backup_service.dart';
-import 'package:studyhelper/shared/widgets/glass_container.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
 import 'package:studyhelper/shared/widgets/window_chip.dart';
-
-final nsfwBlockProvider = AsyncNotifierProvider<NsfwBlockController, bool>(
-  NsfwBlockController.new,
-);
-
-class NsfwBlockController extends AsyncNotifier<bool> {
-  @override
-  Future<bool> build() => ref.read(hostApiProvider).getNsfwBlockEnabled();
-
-  Future<void> toggle() async {
-    final next = !(state.valueOrNull ?? true);
-    await ref.read(hostApiProvider).setNsfwBlockEnabled(next);
-    state = AsyncData(next);
-  }
-}
 
 class SettingsTab extends ConsumerWidget {
   const SettingsTab({super.key});
@@ -46,7 +31,6 @@ class SettingsTab extends ConsumerWidget {
     final monitoredCount = ref.watch(monitoredAppsProvider).length;
     final protection = ref.watch(protectionStateProvider).valueOrNull;
     final locale = ref.watch(localeProvider);
-    final nsfwEnabled = ref.watch(nsfwBlockProvider).valueOrNull ?? true;
     final vpn = ref.watch(vpnStateProvider).valueOrNull;
     final invincible = ref.watch(invincibleWindowProvider).valueOrNull;
     final versionInfo = ref.watch(appVersionInfoProvider).valueOrNull;
@@ -81,7 +65,7 @@ class SettingsTab extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.md),
-              GlassContainer(
+              DoodleCard(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Row(
                   children: [
@@ -156,14 +140,6 @@ class SettingsTab extends ConsumerWidget {
                     trailingText: l10n.scheduleLabel,
                     colors: colors,
                     onTap: () => context.push('/overnight'),
-                  ),
-                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
-                  _SettingsRow(
-                    icon: Icons.block_rounded,
-                    title: l10n.nsfwBlockerTitle,
-                    trailingText: nsfwEnabled ? l10n.statusOn : l10n.statusOff,
-                    colors: colors,
-                    onTap: () => ref.read(nsfwBlockProvider.notifier).toggle(),
                   ),
                   Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
@@ -386,7 +362,7 @@ class SettingsTab extends ConsumerWidget {
                   trailing: current == option.$1
                       ? Icon(
                           Icons.check_circle_rounded,
-                          color: colors.accentLavender,
+                          color: colors.accentCobalt,
                         )
                       : null,
                   onTap: () {
@@ -447,7 +423,7 @@ class SettingsTab extends ConsumerWidget {
                     }
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: colors.accentLavender,
+                    backgroundColor: colors.accentCobalt,
                     foregroundColor: colors.onAccent,
                   ),
                   child: const Text('Export Local JSON'),
@@ -531,9 +507,7 @@ class _ThemePreviewCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadii.tile),
                   border: Border.all(
-                    color: selected
-                        ? colors.accentLavender
-                        : colors.borderSubtle,
+                    color: selected ? colors.accentCobalt : colors.borderSubtle,
                     width: selected ? 2.2 : 1.0,
                   ),
                 ),
@@ -548,7 +522,7 @@ class _ThemePreviewCard extends StatelessWidget {
                     width: 20,
                     height: 20,
                     decoration: BoxDecoration(
-                      color: colors.accentLavender,
+                      color: colors.accentCobalt,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -712,16 +686,9 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: isDark
-          ? colors.bgSurface.withValues(alpha: 0.80)
-          : colors.bgSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(color: colors.borderSubtle),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return DoodleCard(
+      fillColor: colors.bgSurface,
+      borderColor: colors.borderSubtle,
       child: Column(children: children),
     );
   }

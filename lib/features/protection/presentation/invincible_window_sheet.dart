@@ -119,8 +119,8 @@ class _InvincibleWindowSheetState extends ConsumerState<InvincibleWindowSheet> {
                     height: 44,
                     decoration: BoxDecoration(
                       color: (enabled && !isOpen)
-                          ? colors.cardPink
-                          : colors.cardLavender,
+                          ? colors.cardPeach
+                          : colors.cardPeriwinkle,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -160,7 +160,7 @@ class _InvincibleWindowSheetState extends ConsumerState<InvincibleWindowSheet> {
                       child: CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 3,
-                        color: colors.accentSky,
+                        color: colors.accentTeal,
                         backgroundColor: colors.bgSurfaceAlt,
                       ),
                     ),
@@ -189,9 +189,9 @@ class _InvincibleWindowSheetState extends ConsumerState<InvincibleWindowSheet> {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
-                    color: colors.cardSky.withValues(alpha: 0.35),
+                    color: colors.cardSky,
                     borderRadius: BorderRadius.circular(AppRadii.card),
-                    border: Border.all(color: colors.accentSky),
+                    border: Border.all(color: colors.accentTeal),
                   ),
                   child: Text(
                     'Pending window time: ${formatMinuteOfDay(context, st.pendingStartMinute)} (activates after 24h)',
@@ -207,9 +207,9 @@ class _InvincibleWindowSheetState extends ConsumerState<InvincibleWindowSheet> {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
-                    color: colors.cardPink.withValues(alpha: 0.35),
+                    color: colors.cardPeach,
                     borderRadius: BorderRadius.circular(AppRadii.card),
-                    border: Border.all(color: colors.cardPink),
+                    border: Border.all(color: colors.accentCoral),
                   ),
                   child: Row(
                     children: [

@@ -1,12 +1,12 @@
 package dev.studyhelper.studyhelper.protection
 
-import android.content.ContentValues
 import android.content.Context
-import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import android.text.format.DateFormat
+import dev.studyhelper.studyhelper.data.EngineStore
 
 class ProtectionRepository(context: Context) {
 
-    private val dbHelper = EngineDatabaseHelper(context)
+    private val store = EngineStore.getInstance(context)
     private val clockSource = AndroidClockSource(context)
     private val trustedClock = TrustedClock(clockSource)
     private val stateMachine = ProtectionStateMachine()
@@ -96,72 +96,24 @@ class ProtectionRepository(context: Context) {
     }
 
     fun appendLog(kind: String, message: String) {
-        val values = ContentValues().apply {
-            put("kind", kind)
-            put("message", message)
-            put("created_at_ms", System.currentTimeMillis())
-        }
-        dbHelper.writableDatabase.insert("protection_logs", null, values)
+        store.appendAuditLog(kind, message)
     }
 
     fun getLogs(kind: String, limit: Int = 25): List<String> {
-        val list = ArrayList<String>()
-        dbHelper.readableDatabase.rawQuery(
-            "SELECT message, created_at_ms FROM protection_logs WHERE kind = ? ORDER BY id DESC LIMIT ?",
-            arrayOf(kind, limit.toString()),
-        ).use { c ->
-            while (c.moveToNext()) {
-                val msg = c.getString(0)
-                val ts = android.text.format.DateFormat.format("MMM d, h:mm a", c.getLong(1))
-                list.add("$ts — $msg")
-            }
+        return store.getAuditLogs(kind, limit).map { entry ->
+            val ts = DateFormat.format("MMM d, h:mm a", entry.createdAtMs)
+            "$ts — ${entry.message}"
         }
-        return list
     }
 
     private fun readRaw(): Pair<ProtectionRecord, TrustedClockSnapshot> {
-        dbHelper.readableDatabase.rawQuery(
-            """
-            SELECT status, request_start_trusted_ms, unlock_window_start_trusted_ms,
-                   trusted_elapsed_ms, last_checkpoint_elapsed_ms, last_checkpoint_wall_ms,
-                   last_boot_count, saw_time_change
-            FROM protection_state WHERE id = 1
-            """.trimIndent(),
-            null,
-        ).use { c ->
-            if (c.moveToFirst()) {
-                val rec = ProtectionRecord(
-                    status = ProtectionStatus.ofRaw(c.getInt(0)),
-                    requestStartTrustedMs = c.getLong(1),
-                    unlockWindowStartTrustedMs = c.getLong(2),
-                )
-                val snap = TrustedClockSnapshot(
-                    trustedElapsedMs = c.getLong(3),
-                    lastCheckpointElapsedMs = c.getLong(4),
-                    lastCheckpointWallMs = c.getLong(5),
-                    lastBootCount = c.getInt(6),
-                    sawTimeChangeBroadcast = c.getInt(7) == 1,
-                )
-                return Pair(rec, snap)
-            }
-        }
-        return Pair(
+        return store.getProtectionRaw() ?: Pair(
             ProtectionRecord(ProtectionStatus.UNPROTECTED, 0L, 0L),
             trustedClock.initialize(),
         )
     }
 
     private fun writeRaw(rec: ProtectionRecord, snap: TrustedClockSnapshot) {
-        val values = ContentValues().apply {
-            put("status", rec.status.raw)
-            put("request_start_trusted_ms", rec.requestStartTrustedMs)
-            put("unlock_window_start_trusted_ms", rec.unlockWindowStartTrustedMs)
-            put("trusted_elapsed_ms", snap.trustedElapsedMs)
-            put("last_checkpoint_elapsed_ms", snap.lastCheckpointElapsedMs)
-            put("last_checkpoint_wall_ms", snap.lastCheckpointWallMs)
-            put("last_boot_count", snap.lastBootCount)
-            put("saw_time_change", if (snap.sawTimeChangeBroadcast) 1 else 0)
-        }
-        dbHelper.writableDatabase.update("protection_state", values, "id = 1", null)
+        store.saveProtectionRaw(rec, snap)
     }
 }

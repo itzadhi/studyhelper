@@ -16,7 +16,7 @@ import 'package:studyhelper/features/stats/application/usage_stats_controller.da
 import 'package:studyhelper/features/stats/presentation/widgets/focus_score_card.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/chart_card.dart';
-import 'package:studyhelper/shared/widgets/glass_container.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
 
 class StatsTab extends ConsumerStatefulWidget {
   const StatsTab({super.key, this.onOpenSettings});
@@ -148,7 +148,7 @@ class _StatsTabState extends ConsumerState<StatsTab>
                             padding: const EdgeInsets.only(
                               bottom: AppSpacing.lg,
                             ),
-                            child: GlassContainer(
+                            child: DoodleCard(
                               padding: const EdgeInsets.all(AppSpacing.lg),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +191,7 @@ class _StatsTabState extends ConsumerState<StatsTab>
                                                 .textTheme
                                                 .bodySmall
                                                 ?.copyWith(
-                                                  color: colors.accentLavender,
+                                                  color: colors.accentCobalt,
                                                 ),
                                           ),
                                         ],
@@ -263,7 +263,7 @@ class _StatsTabState extends ConsumerState<StatsTab>
                 ),
                 error: (err, _) => Text(
                   'Failed to load usage stats: $err',
-                  style: TextStyle(color: colors.accentBlush),
+                  style: TextStyle(color: colors.accentCoral),
                 ),
               ),
             ],
@@ -282,11 +282,11 @@ class _GrantUsageAccessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassContainer(
+    return DoodleCard(
       padding: const EdgeInsets.all(AppSpacing.xxl),
       child: Column(
         children: [
-          Icon(Icons.bar_chart_rounded, size: 42, color: colors.accentSky),
+          Icon(Icons.bar_chart_rounded, size: 42, color: colors.accentTeal),
           const SizedBox(height: AppSpacing.md),
           Text(
             'Usage Access Required',
@@ -302,7 +302,7 @@ class _GrantUsageAccessCard extends StatelessWidget {
           FilledButton(
             onPressed: onGrant,
             style: FilledButton.styleFrom(
-              backgroundColor: colors.accentLavender,
+              backgroundColor: colors.accentCobalt,
               foregroundColor: colors.onAccent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadii.pill),
@@ -328,7 +328,7 @@ class _WeeklyBarCard extends StatelessWidget {
         .map((p) => p.totalMinutes)
         .fold<int>(60, (a, b) => a > b ? a : b);
 
-    return GlassContainer(
+    return DoodleCard(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,8 +405,8 @@ class _WeeklyBarCard extends StatelessWidget {
                         BarChartRodData(
                           toY: points[i].totalMinutes.toDouble(),
                           color: i == points.length - 1
-                              ? colors.accentLavender
-                              : colors.accentLavender.withValues(alpha: 0.42),
+                              ? colors.accentCobalt
+                              : colors.accentCobalt.withValues(alpha: 0.42),
                           width: 18,
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(8),
@@ -437,10 +437,10 @@ class _TimelineSessionTile extends StatelessWidget {
     final durationSec = ((session.endMillis - session.startMillis) ~/ 1000)
         .clamp(1, 86400);
 
-    return GlassContainer(
-      borderRadius: BorderRadius.circular(AppRadii.tile),
+    return DoodleCard(
+      borderRadius: AppRadii.tile,
       borderColor: session.isMonitored
-          ? colors.accentLavender.withValues(alpha: 0.55)
+          ? colors.accentCobalt.withValues(alpha: 0.55)
           : colors.borderSubtle,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -505,70 +505,56 @@ class _AppUsageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: colors.bgSurface.withValues(alpha: isDark ? 0.80 : 1.0),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.tile),
-        side: BorderSide(
-          color: app.isMonitored
-              ? colors.accentLavender.withValues(alpha: 0.55)
-              : colors.borderSubtle,
-        ),
+    return DoodleCard(
+      fillColor: colors.bgSurface,
+      borderRadius: AppRadii.tile,
+      borderColor: app.isMonitored
+          ? colors.accentCobalt.withValues(alpha: 0.55)
+          : colors.borderSubtle,
+      onTap: () => context.push(
+        '/app-restrictions/${Uri.encodeComponent(app.packageName)}',
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push(
-          '/app-restrictions/${Uri.encodeComponent(app.packageName)}',
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            children: [
-              AppIconBadge(
-                iconBytes: app.iconBytes,
-                size: 38,
-                label: app.appName,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      app.appName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          AppIconBadge(iconBytes: app.iconBytes, size: 38, label: app.appName),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  app.appName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (app.isMonitored)
+                  Text(
+                    'Monitored',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: colors.accentAmber,
                     ),
-                    if (app.isMonitored)
-                      Text(
-                        'Monitored',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: colors.accentPeriwinkle,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                formatDurationSeconds(app.totalSeconds),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: colors.textPrimary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
+                  ),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            formatDurationSeconds(app.totalSeconds),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: colors.textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ),
     );
   }

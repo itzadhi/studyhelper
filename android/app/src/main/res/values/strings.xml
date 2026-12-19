@@ -7,7 +7,8 @@
     <string name="block_return_home">Return Home</string>
     <string name="block_emergency_unlock">Emergency Unlock</string>
     <string name="block_breathe_prompt">Inhale 4s  •  Hold 4s  •  Exhale 6s</string>
-    <string name="block_take_a_breath">Take a Breath</string>
+    <string name="block_take_a_breath">Take a quiet breath</string>
+    <string name="block_sanctuary_holding">Your study sanctuary is holding this app for you.</string>
     <string name="block_badge_blocked">BLOCKED</string>
     <string name="block_badge_protected">PROTECTED</string>
     <string name="block_badge_focus">FOCUS SESSION ACTIVE</string>

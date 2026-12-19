@@ -39,24 +39,26 @@ jobs:
         with:
           channel: stable
 
-      - name: Build Offline & GitHub APKs
+      - name: Build 100% Offline APKs
         run: |
           flutter pub get
-          flutter build apk --release --flavor offline --split-per-abi
-          flutter build apk --release --flavor github --split-per-abi
+          flutter build apk --release --split-per-abi
 
-      - name: Verify offline APK has zero INTERNET permission
+      - name: Verify all APKs have zero INTERNET permission
         run: |
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | head -n 1)
-          if "$AAPT" dump permissions build/app/outputs/flutter-apk/app-arm64-v8a-offline-release.apk | grep -q "android.permission.INTERNET"; then
-            echo "ERROR: Offline APK must not declare INTERNET permission"
-            exit 1
-          fi
+          ls build/app/outputs/flutter-apk/*.apk
+          for apk in build/app/outputs/flutter-apk/*.apk; do
+            if "$AAPT" dump permissions "$apk" | grep -q "android.permission.INTERNET"; then
+              echo "ERROR: $apk must not declare INTERNET permission"
+              exit 1
+            fi
+          done
+          echo "OK: All release APKs have zero INTERNET permission."
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           body_path: RELEASE_NOTES.md
           files: |
-            build/app/outputs/flutter-apk/app-*-offline-release.apk
-            build/app/outputs/flutter-apk/app-*-github-release.apk
+            build/app/outputs/flutter-apk/*.apk

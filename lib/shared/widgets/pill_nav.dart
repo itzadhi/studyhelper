@@ -1,8 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/l10n/app_strings.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 
+/// Solid capsule 4-tab bottom navigation bar with crisp 1.5dp ink border.
 class PillNav extends StatelessWidget {
   const PillNav({
     super.key,
@@ -23,7 +24,7 @@ class PillNav extends StatelessWidget {
     final disableAnim = MediaQuery.disableAnimationsOf(context);
     final l10n = context.l10n;
     final items = [
-      (icon: Icons.sentiment_satisfied_rounded, label: l10n.navHome),
+      (icon: Icons.home_rounded, label: l10n.navHome),
       (icon: Icons.bar_chart_rounded, label: l10n.navStats),
       (icon: Icons.layers_rounded, label: l10n.navGroups),
       (icon: Icons.settings_rounded, label: l10n.navSettings),
@@ -35,14 +36,12 @@ class PillNav extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.navBg,
         borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(
-          color: isDark ? colors.borderSubtle : colors.navBorder,
-        ),
+        border: Border.all(color: colors.navBorder, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.12),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -103,7 +102,7 @@ class PillNav extends StatelessWidget {
                               items[i].icon,
                               size: 21,
                               color: clampedIndex == i
-                                  ? colors.onAccent
+                                  ? colors.navActiveFg
                                   : colors.navInactiveFg,
                             ),
                           ),

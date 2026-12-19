@@ -9,7 +9,8 @@ import 'package:studyhelper/core/utils/time_format.dart';
 import 'package:studyhelper/features/onboarding/application/onboarding_controller.dart';
 import 'package:studyhelper/features/protection/application/invincible_window_controller.dart';
 import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 
 class InvincibleWindowScreen extends ConsumerStatefulWidget {
   const InvincibleWindowScreen({super.key});
@@ -97,17 +98,13 @@ class _InvincibleWindowScreenState
           children: [
             Semantics(
               label: '24-hour Invincible Window dial. $statusTitle',
-              child: Container(
+              child: DoodleCard(
+                fillColor: colors.bgSurface,
+                borderRadius: AppRadii.hero,
+                borderColor: isOpen && enabled
+                    ? colors.accentTeal
+                    : colors.borderSubtle,
                 padding: const EdgeInsets.all(AppSpacing.xl),
-                decoration: BoxDecoration(
-                  color: colors.bgSurface,
-                  borderRadius: BorderRadius.circular(AppRadii.hero),
-                  border: Border.all(
-                    color: isOpen && enabled
-                        ? colors.accentSky
-                        : colors.borderSubtle,
-                  ),
-                ),
                 child: Column(
                   children: [
                     SizedBox(
@@ -122,17 +119,17 @@ class _InvincibleWindowScreenState
                               windowStartMinute: startMin,
                               nowMinute: nowMin,
                               arcColor: (enabled && !isOpen)
-                                  ? colors.accentBlush
-                                  : colors.accentSky,
+                                  ? colors.accentCoral
+                                  : colors.accentTeal,
                               trackColor: colors.borderSubtle,
                               nowColor: colors.textPrimary,
                               labelColor: colors.textSecondary,
                             ),
                           ),
-                          MascotSvg(
-                            variant: (enabled && !isOpen)
-                                ? MascotVariant.dragonSleeping
-                                : MascotVariant.dragonGuarding,
+                          PipDoodle(
+                            pose: (enabled && !isOpen)
+                                ? PipPose.resting
+                                : PipPose.shield,
                             size: 112,
                           ),
                         ],
@@ -295,7 +292,7 @@ class _InvincibleWindowScreenState
               subtitle:
                   'App timers, launch limits, active periods, restriction groups, '
                   'Anti-Doom limits, Overnight schedule, Internet Block rules, '
-                  'NSFW filter, Protection Mode, and backup restore.',
+                  'Protection Mode, and backup restore.',
               colors: colors,
               children: const [],
             ),
@@ -369,13 +366,10 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return DoodleCard(
+      fillColor: colors.bgSurface,
+      borderColor: colors.borderSubtle,
       padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        border: Border.all(color: colors.borderSubtle),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

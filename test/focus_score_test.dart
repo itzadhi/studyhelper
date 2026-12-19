@@ -112,9 +112,6 @@ void main() {
           usageMinutes: 5,
           blockMinutes: 5,
           cooldownRemainingSeconds: 0,
-          reelLimitEnabled: false,
-          maxReels: 10,
-          currentReelCount: 0,
         ),
       );
 

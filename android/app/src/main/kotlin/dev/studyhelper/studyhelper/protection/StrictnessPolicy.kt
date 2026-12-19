@@ -48,8 +48,8 @@ data class GroupRuleFull(
 
 /**
  * Pure strictness classifier for the one-way ratchet policy.
- * Any `LOOSEN` classification is rejected by `ConfigGate` (except same-session
- * undo or a matured 30-day removal request when `ALLOW_DELAYED_REMOVAL` is true).
+ * Any `LOOSEN` classification is rejected while Invincible Mode is active
+ * (except same-session undo or a matured 30-day removal request).
  */
 object StrictnessPolicy {
 
@@ -110,7 +110,6 @@ object StrictnessPolicy {
         if (oldStart == newStart && oldEnd == newEnd && oldDaysMask == newDaysMask) {
             return StrictnessDelta.SAME
         }
-        // Day mask must be a superset (no day removed)
         if ((oldDaysMask and newDaysMask) != oldDaysMask) return StrictnessDelta.LOOSEN
         val oldBlocked = minuteSet(oldStart, oldEnd)
         val newBlocked = minuteSet(newStart, newEnd)
@@ -197,17 +196,12 @@ object StrictnessPolicy {
         oldEnabled: Boolean,
         oldUsageMin: Int,
         oldBlockMin: Int,
-        oldReelEnabled: Boolean,
-        oldMaxReels: Int,
         newEnabled: Boolean,
         newUsageMin: Int,
         newBlockMin: Int,
-        newReelEnabled: Boolean,
-        newMaxReels: Int,
     ): StrictnessDelta {
         val deltas = mutableListOf(
             classifyBooleanRestriction(oldEnabled, newEnabled),
-            classifyBooleanRestriction(oldReelEnabled, newReelEnabled),
         )
         if (oldEnabled && newEnabled) {
             deltas.add(
@@ -224,15 +218,6 @@ object StrictnessPolicy {
                     else -> StrictnessDelta.SAME
                 },
             )
-            if (oldReelEnabled && newReelEnabled) {
-                deltas.add(
-                    when {
-                        newMaxReels < oldMaxReels -> StrictnessDelta.TIGHTEN
-                        newMaxReels > oldMaxReels -> StrictnessDelta.LOOSEN
-                        else -> StrictnessDelta.SAME
-                    },
-                )
-            }
         }
         return combine(deltas)
     }

@@ -26,7 +26,7 @@ class AppIconBadge extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.bgSurfaceAlt,
           shape: BoxShape.circle,
-          border: Border.all(color: colors.borderSubtle),
+          border: Border.all(color: colors.borderSubtle, width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: iconBytes != null && iconBytes!.isNotEmpty

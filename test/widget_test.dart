@@ -17,9 +17,6 @@ class _FakeHostApi extends StudyHelperHostApi {
     usageMinutes: 5,
     blockMinutes: 5,
     cooldownRemainingSeconds: 0,
-    reelLimitEnabled: false,
-    maxReels: 10,
-    currentReelCount: 0,
   );
 
   @override
@@ -84,17 +81,12 @@ class _FakeHostApi extends StudyHelperHostApi {
     bool enabled,
     int usageMinutes,
     int blockMinutes,
-    bool reelLimitEnabled,
-    int maxReels,
   ) async {
     antiDoomConfig = AntiDoomConfig(
       enabled: enabled,
       usageMinutes: usageMinutes,
       blockMinutes: blockMinutes,
       cooldownRemainingSeconds: 0,
-      reelLimitEnabled: reelLimitEnabled,
-      maxReels: maxReels,
-      currentReelCount: 0,
     );
   }
 
@@ -106,26 +98,6 @@ class _FakeHostApi extends StudyHelperHostApi {
   @override
   Future<void> setLocale(String localeCode) async {
     _locale = localeCode;
-  }
-
-  bool _nsfwEnabled = true;
-
-  @override
-  Future<bool> getNsfwBlockEnabled() async => _nsfwEnabled;
-
-  @override
-  Future<void> setNsfwBlockEnabled(bool enabled) async {
-    _nsfwEnabled = enabled;
-  }
-
-  List<String> _customPatterns = [];
-
-  @override
-  Future<List<String>> getCustomNsfwPatterns() async => _customPatterns;
-
-  @override
-  Future<void> setCustomNsfwPatterns(List<String> patterns) async {
-    _customPatterns = List.from(patterns);
   }
 
   AppThemeMode _themeMode = AppThemeMode.dark;
@@ -513,18 +485,10 @@ class _FakeHostApi extends StudyHelperHostApi {
     versionName: '1.0.0',
     versionCode: 1,
     lastSeenVersionCode: 1,
-    onlineCheckSupported: false,
-    autoCheckEnabled: false,
   );
 
   @override
   Future<void> markChangelogSeen(int versionCode) async {}
-
-  @override
-  Future<void> setAutoUpdateCheck(bool enabled) async {}
-
-  @override
-  Future<RemoteReleaseInfo?> checkForUpdatesNow() async => null;
 }
 
 void main() {
@@ -613,6 +577,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    await tester.pumpAndSettle();
     expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
     await tester.tap(find.byIcon(Icons.light_mode_outlined));
     await tester.pumpAndSettle();

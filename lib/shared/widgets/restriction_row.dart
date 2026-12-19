@@ -14,7 +14,7 @@ class LockedBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.bgSurfaceAlt,
         borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: colors.borderSubtle),
+        border: Border.all(color: colors.borderStrong, width: 1.2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -23,8 +23,11 @@ class LockedBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             'Unlocks $opensAtLabel',
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(fontSize: 11),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 11,
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -44,7 +47,7 @@ class SettingsGroupCard extends StatelessWidget {
       color: colors.bgSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(color: colors.borderSubtle),
+        side: BorderSide(color: colors.borderStrong, width: 1.5),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -96,7 +99,7 @@ class RestrictionRow extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.bgSurfaceAlt,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: colors.borderSubtle),
+                border: Border.all(color: colors.borderSubtle, width: 1.2),
               ),
               child: Icon(icon, size: 20, color: colors.textPrimary),
             ),

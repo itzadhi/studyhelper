@@ -4,6 +4,12 @@ All notable changes to StudyHelper will be documented in this file.
 
 ## [Unreleased]
 
+### Clean-Slate Overhaul — Sketchbook UI, Pip Companion & Room Engine
+- **Design System & Theme:** Replaced `dark_bg.jpg` and `GlassContainer` blur with **Warm Sketchbook Paper** (`#FAF7F0`) and **Midnight Sketchpad** (`#14161A`) solid crisp-ink palettes (`AppColors`), `DoodleCard`, `DoodleHeader`, and `DoodleMotifBackground`.
+- **Pip Companion & Logo:** Replaced all dragon mascot assets with original **Pip** (Desk-Lamp & Ink-Spark) SVG poses (`pip_*.svg`), stationery margin motifs (`motif_*.svg`), `app_logo.svg`, launcher icons, and native `PipLampDoodleView.kt`.
+- **Clean-Slate Backend:** Replaced legacy SQLite helper, `github` update-check flavor, `NsfwBlocker`, and `ReelsDynamicIslandManager` with Room `EngineDatabase` (`EngineDaos`, `Entities`, `EngineStore`) and `RuleIntegrityManager`, keeping 100% offline zero-`INTERNET` compliance.
+- **Verification:** Updated `theme_contrast_test.dart` (WCAG AA + static banned-reference scan), `golden_screens_test.dart`, and `widget_test.dart`.
+
 ### Update 7A — Usage Limit & VPN Fixes, Tamil L10n, Dragon Mascot, Cool Theme & Invincible Hero UI
 - **Usage Limits:** Added `UsageLimitEvaluator.kt`, `UsageLimitEngine.kt`, `ExactLimitReceiver.kt`, and `daily_usage_state` SQLite table (v14) for mid-session exact `AlarmManager` enforcement, 15s interactive-only heartbeats, `ACTION_SCREEN_OFF` flush, crash recovery, split-screen evaluation, and debug `UsageDiagnosticsScreen`.
 - **Blackhole VPN:** Fixed rebuild leak gap (establish new TUN before closing old), reset `selfStopping`, added `killBackgroundProcesses` for newly blocked apps, exact group transition alarms, and exceeded daily-limit sync.

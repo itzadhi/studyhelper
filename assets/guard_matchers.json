@@ -1,11 +1,5 @@
 {
-  "version": 1,
-  "appNames": [
-    "StudyHelper",
-    "StudyHelper App Guard",
-    "StudyHelper Uninstall Guard",
-    "ஸ்டடிஹெல்பர்"
-  ],
+  "version": 2,
   "settingsPackages": [
     "com.android.settings",
     "com.miui.securitycenter",
@@ -22,53 +16,30 @@
     "com.samsung.android.packageinstaller",
     "com.miui.packageinstaller"
   ],
-  "classMatchers": [
+  "sensitiveClassMatchers": [
     "InstalledAppDetails",
     "AppInfoDashboardActivity",
+    "ApplicationsDetailsActivity",
     "AccessibilitySettings",
     "ToggleAccessibilityServicePreferenceFragment",
     "DeviceAdminAdd",
     "DeviceAdminSettings",
     "UninstallAlertActivity",
     "UninstallerActivity",
+    "AppManagementActivity"
+  ],
+  "installerClassMatchers": [
+    "UninstallAlertActivity",
+    "UninstallerActivity"
+  ],
+  "vpnClassMatchers": [
     "VpnSettings",
     "AppVpnSettings",
     "VpnDialog",
-    "SubSettings"
+    "AppDialogFragment"
   ],
-  "actionKeywords": {
-    "en": [
-      "Accessibility",
-      "App info",
-      "Force stop",
-      "Uninstall",
-      "Deactivate",
-      "Device admin",
-      "Turn off",
-      "Use StudyHelper",
-      "Disconnect",
-      "Forget VPN",
-      "Always-on VPN",
-      "Block connections without VPN"
-    ],
-    "ta": [
-      "அணுகல்தன்மை",
-      "நிறுவல் நீக்கு",
-      "நிறுத்து",
-      "முடக்கு",
-      "துண்டி",
-      "VPN-ஐ மற",
-      "எப்போதும் இயங்கும் VPN"
-    ]
-  },
-  "devOptionsKeywords": [
-    "Developer options",
-    "USB debugging",
-    "Wireless debugging",
-    "Revoke USB debugging authorizations",
-    "StudyHelper Link",
-    "டெவலப்பர் விருப்பங்கள்",
-    "USB பிழைத்திருத்தம்",
-    "வயர்லெஸ் பிழைத்திருத்தம்"
+  "devOptionsClassMatchers": [
+    "DevelopmentSettings",
+    "WirelessDebugging"
   ]
 }

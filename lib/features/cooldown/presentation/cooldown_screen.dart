@@ -4,9 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 import 'package:studyhelper/features/cooldown/application/cooldown_controller.dart';
 import 'package:studyhelper/shared/widgets/custom_minutes_dialog.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
-import 'package:studyhelper/shared/widgets/lumi_mascot.dart';
-import 'package:studyhelper/shared/widgets/mascot_header.dart';
+import 'package:studyhelper/shared/widgets/doodle_header.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 import 'package:studyhelper/shared/widgets/stat_card.dart';
 import 'package:studyhelper/shared/widgets/tick_slider.dart';
 
@@ -19,53 +18,48 @@ class CooldownScreen extends ConsumerStatefulWidget {
 
 class _CooldownScreenState extends ConsumerState<CooldownScreen> {
   static const _presets = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60];
-  static const _reelPresets = [3, 5, 10, 15, 20, 25, 30, 40, 50, 75];
 
   int _usageMinutes = 5;
   int _blockMinutes = 5;
-  bool _reelLimitEnabled = false;
-  int _maxReels = 10;
   bool _editingUsage = false;
   bool _initialized = false;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final configAsync = ref.watch(antiDoomConfigProvider);
 
     configAsync.whenData((cfg) {
       if (!_initialized) {
         _usageMinutes = cfg.usageMinutes;
         _blockMinutes = cfg.blockMinutes;
-        _reelLimitEnabled = cfg.reelLimitEnabled;
-        _maxReels = cfg.maxReels;
         _initialized = true;
       }
     });
 
     final isEnabled = configAsync.valueOrNull?.enabled ?? false;
-    final editingReels = _reelLimitEnabled && _editingUsage;
-    final activeValue = editingReels
-        ? _maxReels
-        : (_editingUsage ? _usageMinutes : _blockMinutes);
-    final activePresets = editingReels ? _reelPresets : _presets;
-    final sliderIndex = _nearestIndex(activeValue, activePresets);
+    final activeValue = _editingUsage ? _usageMinutes : _blockMinutes;
+    final sliderIndex = _nearestIndex(activeValue, _presets);
 
     return Scaffold(
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: MascotHeader(
-              headerColor: colors.cardLavender,
-              mascotAccent: isDark ? colors.accentLavender : colors.accentSky,
-              mascotVariant: MascotVariant.starPurple,
-              topBar: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Container(
+              color: colors.bgSurface,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xl,
+                MediaQuery.paddingOf(context).top + AppSpacing.sm,
+                AppSpacing.xl,
+                0,
+              ),
+              child: Row(
                 children: [
                   Material(
-                    color: colors.bgCanvas.withValues(alpha: 0.18),
-                    shape: const CircleBorder(),
+                    color: colors.bgSurfaceAlt,
+                    shape: CircleBorder(
+                      side: BorderSide(color: colors.borderStrong, width: 1.2),
+                    ),
                     child: IconButton(
                       tooltip: 'Back',
                       onPressed: () => context.pop(),
@@ -75,37 +69,19 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                       ),
                     ),
                   ),
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.12)
-                          : colors.bgCanvas.withValues(alpha: 0.18),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: LumiMascot(
-                        size: 30,
-                        accentColor: colors.accentSky,
-                      ),
-                    ),
-                  ),
                 ],
               ),
-              eyebrow: 'Keep your bad habits in check',
-              heading: Text.rich(
-                TextSpan(
-                  style: Theme.of(context).textTheme.headlineMedium,
-                  children: const [
-                    TextSpan(text: 'Control '),
-                    TextSpan(
-                      text: 'Your Scroll,',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    TextSpan(text: '\nNot Algorithms'),
-                  ],
-                ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: const DoodleHeader(
+                eyebrow: 'Keep your bad habits in check',
+                titleRegular: 'Control ',
+                titleBold: 'Your Scroll,\nNot Algorithms',
+                pose: PipPose.timer,
               ),
             ),
           ),
@@ -121,147 +97,10 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: GestureDetector(
-                        onTap: () => setState(() {
-                          _reelLimitEnabled = false;
-                        }),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.md,
-                          ),
-                          decoration: BoxDecoration(
-                            color: !_reelLimitEnabled
-                                ? colors.cardLavender
-                                : colors.bgSurface,
-                            borderRadius: BorderRadius.circular(AppRadii.tile),
-                            border: Border.all(
-                              color: !_reelLimitEnabled
-                                  ? colors.accentLavender
-                                  : colors.borderSubtle,
-                              width: !_reelLimitEnabled ? 1.8 : 1,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.timer_outlined,
-                                size: 20,
-                                color: !_reelLimitEnabled
-                                    ? colors.accentLavender
-                                    : colors.textSecondary,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'By Time Usage',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                  color: colors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => setState(() {
-                          _reelLimitEnabled = true;
-                          _editingUsage = true;
-                        }),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.md,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _reelLimitEnabled
-                                ? colors.cardPink
-                                : colors.bgSurface,
-                            borderRadius: BorderRadius.circular(AppRadii.tile),
-                            border: Border.all(
-                              color: _reelLimitEnabled
-                                  ? colors.accentBlush
-                                  : colors.borderSubtle,
-                              width: _reelLimitEnabled ? 1.8 : 1,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.play_circle_outline_rounded,
-                                size: 20,
-                                color: _reelLimitEnabled
-                                    ? colors.accentBlush
-                                    : colors.textSecondary,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'By Reel Count',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                  color: colors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                if (_reelLimitEnabled) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Center(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.bgSurface,
-                        borderRadius: BorderRadius.circular(AppRadii.pill),
-                        border: Border.all(color: colors.borderSubtle),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: colors.accentLavender,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Dynamic Island preview · Reels 0 / $_maxReels',
-                            style: TextStyle(
-                              color: colors.textPrimary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: AppSpacing.lg),
-                Row(
-                  children: [
-                    Expanded(
                       child: StatCard(
-                        label: _reelLimitEnabled ? 'Reels' : 'Usage',
-                        value: _reelLimitEnabled
-                            ? '$_maxReels reels'
-                            : formatMinutesLabel(_usageMinutes),
-                        accentColor: colors.accentBlush,
+                        label: 'Usage',
+                        value: formatMinutesLabel(_usageMinutes),
+                        accentColor: colors.accentCoral,
                         selected: _editingUsage,
                         onTap: () => setState(() => _editingUsage = true),
                       ),
@@ -271,7 +110,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                       child: StatCard(
                         label: 'Block',
                         value: formatMinutesLabel(_blockMinutes),
-                        accentColor: colors.accentSky,
+                        accentColor: colors.accentTeal,
                         selected: !_editingUsage,
                         onTap: () => setState(() => _editingUsage = false),
                       ),
@@ -283,20 +122,16 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                   onTap: () async {
                     final custom = await showCustomMinutesDialog(
                       context: context,
-                      title: editingReels
-                          ? 'Custom Reels Limit'
-                          : (_editingUsage
-                                ? 'Custom Usage Limit'
-                                : 'Custom Block Duration'),
+                      title: _editingUsage
+                          ? 'Custom Usage Limit'
+                          : 'Custom Block Duration',
                       initialMinutes: activeValue,
                       minMinutes: 1,
-                      maxMinutes: editingReels ? 200 : 1440,
+                      maxMinutes: 1440,
                     );
                     if (custom != null) {
                       setState(() {
-                        if (editingReels) {
-                          _maxReels = custom;
-                        } else if (_editingUsage) {
+                        if (_editingUsage) {
                           _usageMinutes = custom;
                         } else {
                           _blockMinutes = custom;
@@ -308,9 +143,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        editingReels
-                            ? '$_maxReels Reels'
-                            : formatMinutesLabel(activeValue),
+                        formatMinutesLabel(activeValue),
                         style: TextStyle(
                           fontSize: 30,
                           fontWeight: FontWeight.w800,
@@ -329,29 +162,25 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  editingReels
-                      ? 'before Dynamic Island triggers cooldown (tap to edit)'
-                      : (_editingUsage
-                            ? 'of consecutive monitored app use (tap number for custom)'
-                            : 'of cooldown without apps (tap number for custom)'),
+                  _editingUsage
+                      ? 'of consecutive monitored app use (tap number for custom)'
+                      : 'of cooldown without apps (tap number for custom)',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 RulerTickSlider(
-                  count: activePresets.length,
+                  count: _presets.length,
                   selectedIndex: sliderIndex,
                   thumbColor: _editingUsage
-                      ? colors.accentBlush
-                      : colors.accentSky,
+                      ? colors.accentCoral
+                      : colors.accentTeal,
                   ringColor: colors.bgSurface,
                   tickColor: colors.textSecondary.withValues(alpha: 0.45),
                   onChanged: (idx) {
                     setState(() {
-                      final chosen = activePresets[idx];
-                      if (editingReels) {
-                        _maxReels = chosen;
-                      } else if (_editingUsage) {
+                      final chosen = _presets[idx];
+                      if (_editingUsage) {
                         _usageMinutes = chosen;
                       } else {
                         _blockMinutes = chosen;
@@ -361,43 +190,10 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 Text(
-                  _reelLimitEnabled
-                      ? 'After watching $_maxReels reels in monitored apps, you will be blocked for $_blockMinutes min.'
-                      : 'After using your monitored apps $_usageMinutes min consecutively, you will be blocked for $_blockMinutes min.',
+                  'After using your monitored apps $_usageMinutes min consecutively, you will be blocked for $_blockMinutes min.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                if (_reelLimitEnabled) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Center(
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        final custom = await showCustomMinutesDialog(
-                          context: context,
-                          title: 'Custom Reels Limit',
-                          initialMinutes: _maxReels,
-                          minMinutes: 1,
-                          maxMinutes: 200,
-                        );
-                        if (custom != null) {
-                          setState(() {
-                            _maxReels = custom;
-                            _editingUsage = true;
-                          });
-                        }
-                      },
-                      icon: const Icon(Icons.tune_rounded, size: 16),
-                      label: Text('Custom Reels ($_maxReels)'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: colors.textPrimary,
-                        side: BorderSide(color: colors.borderSubtle),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadii.pill),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: AppSpacing.xl),
                 FilledButton(
                   onPressed: () async {
@@ -407,8 +203,6 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                           enabled: true,
                           usageMinutes: _usageMinutes,
                           blockMinutes: _blockMinutes,
-                          reelLimitEnabled: _reelLimitEnabled,
-                          maxReels: _maxReels,
                         );
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -422,7 +216,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                     }
                   },
                   style: FilledButton.styleFrom(
-                    backgroundColor: colors.accentLavender,
+                    backgroundColor: colors.accentCobalt,
                     foregroundColor: colors.onAccent,
                     padding: const EdgeInsets.symmetric(
                       vertical: AppSpacing.lg,

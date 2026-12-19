@@ -1,9 +1,7 @@
 package dev.studyhelper.studyhelper.ui
 
 import android.content.Context
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -24,17 +22,18 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import dev.studyhelper.studyhelper.R
-import dev.studyhelper.studyhelper.data.EngineDatabaseHelper
+import dev.studyhelper.studyhelper.data.EngineStore
 import dev.studyhelper.studyhelper.l10n.LocaleHelper
 
 /**
- * Instant WindowManager overlay (`TYPE_APPLICATION_OVERLAY`) that renders over
- * any foreground app without being blocked by Android 10+ background activity
- * launch restrictions.
+ * Instant WindowManager overlay (`TYPE_APPLICATION_OVERLAY`) styled in the
+ * Midnight Sketchpad doodle palette (`#14161A` canvas, `#1D2026` quote card
+ * with `#525A6D` 2px ink border, `#8AA6FF` pill button, `#F5F2EB` Warm Chalk
+ * text, `#5EEAD4` Mint Chalk breathing prompt, and Pip desk-lamp doodle).
  */
 class BlockOverlayManager(
     private val context: Context,
-    private val dbHelper: EngineDatabaseHelper,
+    private val store: EngineStore,
     private val onGoHome: () -> Unit,
 ) {
     private val windowManager =
@@ -71,11 +70,10 @@ class BlockOverlayManager(
             persistOverlay = persistUntilDismiss
 
             val lctx = LocaleHelper.localizedContext(context)
-            val bgHex = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "#D6060608" else "#F5060608"
             val root = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setBackgroundColor(Color.parseColor(bgHex))
+                setBackgroundColor(Color.parseColor(CANVAS_HEX))
                 setPadding(72, 84, 72, 84)
                 isFocusableInTouchMode = true
                 setOnKeyListener { _, keyCode, keyEvent ->
@@ -89,16 +87,16 @@ class BlockOverlayManager(
                 }
             }
 
-            val doodle = _BlockDoodleView(context).apply {
-                layoutParams = LinearLayout.LayoutParams(220, 220).apply {
-                    bottomMargin = 20
+            val doodle = PipLampDoodleView(context).apply {
+                layoutParams = LinearLayout.LayoutParams(224, 224).apply {
+                    bottomMargin = 24
                 }
             }
 
             val badge = TextView(context).apply {
                 text = badgeLabel
                 textSize = 12f
-                setTextColor(Color.parseColor("#B79BE0"))
+                setTextColor(Color.parseColor(COBALT_HEX))
                 typeface = Typeface.DEFAULT_BOLD
                 letterSpacing = 0.12f
                 gravity = Gravity.CENTER
@@ -106,24 +104,26 @@ class BlockOverlayManager(
 
             val title = TextView(context).apply {
                 text = lctx.getString(R.string.block_take_a_breath)
-                textSize = 32f
-                setTextColor(Color.parseColor("#F2EAE4"))
-                typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+                textSize = 30f
+                setTextColor(Color.parseColor(CHALK_HEX))
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 gravity = Gravity.CENTER
-                setPadding(0, 20, 0, 10)
+                setPadding(0, 18, 0, 10)
             }
 
             val sub = TextView(context).apply {
                 text = subtitle
                 textSize = 15f
-                setTextColor(Color.parseColor("#A89D96"))
+                setTextColor(Color.parseColor(MUTED_HEX))
                 gravity = Gravity.CENTER
-                setPadding(0, 0, 0, 36)
+                setPadding(0, 0, 0, 32)
             }
 
             val timer = TextView(context).apply {
                 text = if (persistUntilDismiss) {
-                    if (badgeLabel.contains("PROTECTION")) {
+                    if (badgeLabel.contains("PROTECTION", ignoreCase = true) ||
+                        badgeLabel == lctx.getString(R.string.guard_protection_badge)
+                    ) {
                         lctx.getString(R.string.block_badge_protected)
                     } else {
                         lctx.getString(R.string.block_badge_blocked)
@@ -131,49 +131,51 @@ class BlockOverlayManager(
                 } else {
                     "00:00"
                 }
-                textSize = if (persistUntilDismiss) 36f else 52f
-                setTextColor(Color.parseColor("#F2EAE4"))
+                textSize = if (persistUntilDismiss) 34f else 52f
+                setTextColor(Color.parseColor(CHALK_HEX))
                 typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER
-                setPadding(0, 12, 0, 28)
+                setPadding(0, 8, 0, 28)
             }
             timerView = timer
 
             val quoteCardBg = GradientDrawable().apply {
-                setColor(Color.parseColor("#1E1917"))
-                cornerRadius = 42f
-                setStroke(2, Color.parseColor("#332B28"))
+                setColor(Color.parseColor(CARD_HEX))
+                cornerRadius = 48f
+                setStroke(2, Color.parseColor(INK_BORDER_HEX))
             }
             val quote = TextView(context).apply {
                 text = QuotesRepository.randomQuote()
                 textSize = 15f
-                setTextColor(Color.parseColor("#F2EAE4"))
+                setTextColor(Color.parseColor(CHALK_HEX))
                 typeface = Typeface.create("sans-serif", Typeface.ITALIC)
                 gravity = Gravity.CENTER
                 background = quoteCardBg
-                setPadding(44, 32, 44, 32)
+                setPadding(48, 34, 48, 34)
             }
             quoteView = quote
 
             val breathPrompt = TextView(context).apply {
                 text = lctx.getString(R.string.block_breathe_prompt)
                 textSize = 14f
-                setTextColor(Color.parseColor("#8FCBE6"))
+                setTextColor(Color.parseColor(MINT_CHALK_HEX))
+                typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER
-                setPadding(0, 28, 0, 52)
+                setPadding(0, 28, 0, 48)
             }
 
             val btnBg = GradientDrawable().apply {
-                setColor(Color.parseColor("#B79BE0"))
+                setColor(Color.parseColor(COBALT_HEX))
                 cornerRadius = 999f
             }
             val homeButton = Button(context).apply {
                 text = lctx.getString(R.string.block_return_home)
                 textSize = 16f
                 isAllCaps = false
-                setTextColor(Color.parseColor("#1A1220"))
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.parseColor(ON_ACCENT_HEX))
                 background = btnBg
-                setPadding(72, 32, 72, 32)
+                setPadding(76, 32, 76, 32)
                 setOnClickListener {
                     pauseBackgroundMedia()
                     onGoHome()
@@ -198,26 +200,15 @@ class BlockOverlayManager(
             }
 
             val flags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or
-                WindowManager.LayoutParams.FLAG_DIM_BEHIND or
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    WindowManager.LayoutParams.FLAG_BLUR_BEHIND
-                } else {
-                    0
-                }
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
 
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
                 layoutType,
                 flags,
-                PixelFormat.TRANSLUCENT,
-            ).apply {
-                dimAmount = 0.78f
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    blurBehindRadius = 56
-                }
-            }
+                PixelFormat.OPAQUE,
+            )
 
             try {
                 pauseBackgroundMedia()
@@ -286,9 +277,9 @@ class BlockOverlayManager(
 
     private fun updateCountdown(): Boolean {
         val now = SystemClock.elapsedRealtime()
-        val focusRemaining = dbHelper.getFocusState().remainingSeconds(now)
-        val cooldownRemaining = dbHelper.getAntiDoomState().cooldownRemainingSeconds(now)
-        val overnightRemaining = dbHelper.getOvernightState().remainingSecondsUntilWake()
+        val focusRemaining = store.getFocusState().remainingSeconds(now)
+        val cooldownRemaining = store.getAntiDoomState().cooldownRemainingSeconds(now)
+        val overnightRemaining = store.getOvernightState().remainingSecondsUntilWake()
         val remaining = maxOf(focusRemaining, cooldownRemaining, overnightRemaining)
         if (remaining <= 0L) return persistOverlay
 
@@ -305,39 +296,13 @@ class BlockOverlayManager(
 
     companion object {
         private const val TAG = "StudyHelperEngine"
-    }
-
-    private class _BlockDoodleView(context: Context) : View(context) {
-        private val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#231C33")
-            style = Paint.Style.FILL
-        }
-        private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#CBB6F8")
-            style = Paint.Style.STROKE
-            strokeWidth = 6f
-            strokeCap = Paint.Cap.ROUND
-            strokeJoin = Paint.Join.ROUND
-        }
-        private val eyePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#F3F3F7")
-            style = Paint.Style.FILL
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            val cx = width / 2f
-            val cy = height / 2f
-            val r = minOf(width, height) * 0.34f
-            canvas.drawCircle(cx, cy, r, bodyPaint)
-            canvas.drawCircle(cx, cy, r, strokePaint)
-            // Calm closed eyes & smile
-            canvas.drawArc(cx - r * 0.45f, cy - r * 0.12f, cx - r * 0.12f, cy + r * 0.12f, 15f, 150f, false, strokePaint)
-            canvas.drawArc(cx + r * 0.12f, cy - r * 0.12f, cx + r * 0.45f, cy + r * 0.12f, 15f, 150f, false, strokePaint)
-            canvas.drawArc(cx - r * 0.22f, cy + r * 0.18f, cx + r * 0.22f, cy + r * 0.42f, 15f, 150f, false, strokePaint)
-            // Sparkles around doodle
-            canvas.drawCircle(cx - r * 1.15f, cy - r * 0.85f, 5f, eyePaint)
-            canvas.drawCircle(cx + r * 1.15f, cy - r * 0.65f, 4f, eyePaint)
-        }
+        private const val CANVAS_HEX = "#14161A"
+        private const val CARD_HEX = "#1D2026"
+        private const val INK_BORDER_HEX = "#525A6D"
+        private const val CHALK_HEX = "#F5F2EB"
+        private const val MUTED_HEX = "#B3B0A6"
+        private const val COBALT_HEX = "#8AA6FF"
+        private const val MINT_CHALK_HEX = "#5EEAD4"
+        private const val ON_ACCENT_HEX = "#111318"
     }
 }

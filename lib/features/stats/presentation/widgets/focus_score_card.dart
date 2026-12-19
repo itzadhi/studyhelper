@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/bridge/studyhelper_api.g.dart';
 import 'package:studyhelper/core/l10n/app_strings.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
-import 'package:studyhelper/shared/widgets/glass_container.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
 
 class FocusScoreSummary {
   const FocusScoreSummary({
@@ -103,7 +103,6 @@ class FocusScoreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final l10n = context.l10n;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final deltaMins = summary.sevenDayAvgMinutes == null
         ? null
         : summary.todayMinutes - summary.sevenDayAvgMinutes!;
@@ -125,7 +124,7 @@ class FocusScoreCard extends StatelessWidget {
                     painter: _SemiGaugePainter(
                       progress: summary.overallScore / 100.0,
                       trackColor: colors.borderSubtle,
-                      activeColor: colors.accentPeriwinkle,
+                      activeColor: colors.accentAmber,
                     ),
                     child: Align(
                       alignment: const Alignment(0, 0.45),
@@ -160,38 +159,35 @@ class FocusScoreCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        // 3 frosted-look pillar pills (intrinsic height for Tamil wrapping)
+        // 3 sketchbook pillar pills (intrinsic height for Tamil wrapping)
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: _FrostedPillarPill(
+                child: _PillarPill(
                   icon: Icons.nights_stay_outlined,
                   label: l10n.overnightPillar,
                   score: summary.overnightScore,
-                  accent: colors.accentSky,
-                  isDark: isDark,
+                  accent: colors.accentTeal,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: _FrostedPillarPill(
+                child: _PillarPill(
                   icon: Icons.hourglass_bottom_rounded,
                   label: l10n.focusPillar,
                   score: summary.focusScore,
-                  accent: colors.accentLavender,
-                  isDark: isDark,
+                  accent: colors.accentCobalt,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: _FrostedPillarPill(
+                child: _PillarPill(
                   icon: Icons.spa_outlined,
                   label: l10n.detoxPillar,
                   score: summary.detoxScore,
                   accent: colors.accentMint,
-                  isDark: isDark,
                 ),
               ),
             ],
@@ -199,7 +195,7 @@ class FocusScoreCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         // Explainer + Screen Time & Distracting Apps comparison bars
-        GlassContainer(
+        DoodleCard(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,7 +229,7 @@ class FocusScoreCard extends StatelessWidget {
                           : '▲ ${_fmtMins(deltaMins)}'),
                 deltaColor: deltaMins == null
                     ? colors.textSecondary
-                    : (deltaMins <= 0 ? colors.accentMint : colors.accentBlush),
+                    : (deltaMins <= 0 ? colors.accentMint : colors.accentCoral),
               ),
               const SizedBox(height: AppSpacing.md),
               _AvgComparisonRow(
@@ -251,7 +247,7 @@ class FocusScoreCard extends StatelessWidget {
                     : '${((summary.distractingMinutes / summary.todayMinutes) * 100).round()}%',
                 deltaColor: summary.distractingMinutes <= 30
                     ? colors.accentMint
-                    : colors.accentBlush,
+                    : colors.accentCoral,
               ),
             ],
           ),
@@ -269,48 +265,30 @@ class FocusScoreCard extends StatelessWidget {
   }
 }
 
-class _FrostedPillarPill extends StatelessWidget {
-  const _FrostedPillarPill({
+class _PillarPill extends StatelessWidget {
+  const _PillarPill({
     required this.icon,
     required this.label,
     required this.score,
     required this.accent,
-    required this.isDark,
   });
 
   final IconData icon;
   final String label;
   final int score;
   final Color accent;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return Semantics(
       label: '$label: $score',
-      child: Container(
+      child: DoodleCard(
+        fillColor: colors.bgSurface,
+        borderColor: colors.borderSubtle,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
           vertical: AppSpacing.sm + 2,
-        ),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadii.card),
-          border: Border.all(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.16)
-                : colors.borderSubtle,
-          ),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [
-                    Colors.white.withValues(alpha: 0.10),
-                    colors.bgSurface.withValues(alpha: 0.92),
-                  ]
-                : [colors.bgSurface, colors.bgSurfaceAlt],
-          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

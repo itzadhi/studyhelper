@@ -347,12 +347,6 @@ abstract class AppLocalizations {
   /// **'Locked outside Invincible Window. Opens at {time}.'**
   String lockedOutsideWindow(String time);
 
-  /// No description provided for @nsfwBlockerCard.
-  ///
-  /// In en, this message translates to:
-  /// **'NSFW Website Blocker'**
-  String get nsfwBlockerCard;
-
   /// No description provided for @statusOn.
   ///
   /// In en, this message translates to:
@@ -406,12 +400,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Internet Blocked (7 Days)'**
   String get internetBlocked7Days;
-
-  /// No description provided for @nsfwBlockerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'NSFW Website Blocker'**
-  String get nsfwBlockerTitle;
 
   /// No description provided for @internetBlockerVpnTitle.
   ///
@@ -562,6 +550,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Building 7-day baseline'**
   String get buildingBaseline;
+
+  /// No description provided for @sanctuaryTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your quiet study sanctuary'**
+  String get sanctuaryTagline;
+
+  /// No description provided for @pipGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Pip is keeping watch on your desk'**
+  String get pipGreeting;
+
+  /// No description provided for @reflectionSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick study note'**
+  String get reflectionSheetTitle;
+
+  /// No description provided for @reflectionMoodPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'How did that session feel?'**
+  String get reflectionMoodPrompt;
+
+  /// No description provided for @reflectionNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Jot down one thought or next step (optional)'**
+  String get reflectionNoteHint;
+
+  /// No description provided for @reflectionSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get reflectionSaveAction;
+
+  /// No description provided for @reflectionSkipAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get reflectionSkipAction;
+
+  /// No description provided for @recentStudyNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Study Notes'**
+  String get recentStudyNotesTitle;
+
+  /// No description provided for @recentStudyNotesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a focus sprint or add a quiet check-in note to see your reflections here.'**
+  String get recentStudyNotesEmpty;
+
+  /// No description provided for @gentleBoundaryBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle desk boundary · No guilt, just space to focus'**
+  String get gentleBoundaryBanner;
+
+  /// No description provided for @completedTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed today'**
+  String get completedTodayLabel;
+
+  /// No description provided for @moodCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get moodCalm;
+
+  /// No description provided for @moodFocused.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused'**
+  String get moodFocused;
+
+  /// No description provided for @moodTired.
+  ///
+  /// In en, this message translates to:
+  /// **'Tired'**
+  String get moodTired;
+
+  /// No description provided for @moodReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get moodReset;
+
+  /// No description provided for @goalCompletedPraise.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice work! Goal checked off.'**
+  String get goalCompletedPraise;
+
+  /// No description provided for @addReflectionButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add study note'**
+  String get addReflectionButton;
 }
 
 class _AppLocalizationsDelegate

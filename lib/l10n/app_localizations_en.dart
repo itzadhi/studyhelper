@@ -140,9 +140,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get nsfwBlockerCard => 'NSFW Website Blocker';
-
-  @override
   String get statusOn => 'On';
 
   @override
@@ -168,9 +165,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get internetBlocked7Days => 'Internet Blocked (7 Days)';
-
-  @override
-  String get nsfwBlockerTitle => 'NSFW Website Blocker';
 
   @override
   String get internetBlockerVpnTitle => 'Internet Blocker (Local VPN)';
@@ -253,4 +247,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buildingBaseline => 'Building 7-day baseline';
+
+  @override
+  String get sanctuaryTagline => 'Your quiet study sanctuary';
+
+  @override
+  String get pipGreeting => 'Pip is keeping watch on your desk';
+
+  @override
+  String get reflectionSheetTitle => 'Quick study note';
+
+  @override
+  String get reflectionMoodPrompt => 'How did that session feel?';
+
+  @override
+  String get reflectionNoteHint =>
+      'Jot down one thought or next step (optional)';
+
+  @override
+  String get reflectionSaveAction => 'Save note';
+
+  @override
+  String get reflectionSkipAction => 'Skip for now';
+
+  @override
+  String get recentStudyNotesTitle => 'Recent Study Notes';
+
+  @override
+  String get recentStudyNotesEmpty =>
+      'Finish a focus sprint or add a quiet check-in note to see your reflections here.';
+
+  @override
+  String get gentleBoundaryBanner =>
+      'Gentle desk boundary · No guilt, just space to focus';
+
+  @override
+  String get completedTodayLabel => 'Completed today';
+
+  @override
+  String get moodCalm => 'Calm';
+
+  @override
+  String get moodFocused => 'Focused';
+
+  @override
+  String get moodTired => 'Tired';
+
+  @override
+  String get moodReset => 'Reset';
+
+  @override
+  String get goalCompletedPraise => 'Nice work! Goal checked off.';
+
+  @override
+  String get addReflectionButton => 'Add study note';
 }

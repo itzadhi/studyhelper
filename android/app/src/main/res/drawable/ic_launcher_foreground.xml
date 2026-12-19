@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered inside 66dp safe zone [21..87] -->
+
+    <!-- Teal timer arc above open sketchbook -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34,47 A22,22 0 0,1 74,47"
+        android:strokeWidth="2.6"
+        android:strokeColor="#0F766E"
+        android:strokeLineCap="round" />
+
+    <!-- Open rounded sketchbook silhouette -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M27,76 L27,51 C27,48 30,46 33,47 L54,52 L75,47 C78,46 81,48 81,51 L81,76 C69,72 60,74 54,79 C48,74 39,72 27,76 Z"
+        android:strokeWidth="2.8"
+        android:strokeColor="#1C1B18"
+        android:strokeLineJoin="round" />
+
+    <!-- Spine crease -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,52 L54,79"
+        android:strokeWidth="2.2"
+        android:strokeColor="#1C1B18"
+        android:strokeLineCap="round" />
+
+    <!-- Sketch lines -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34,57 L47,60 M34,64 L46,67 M61,60 L74,57 M62,67 L74,64"
+        android:strokeWidth="2.0"
+        android:strokeColor="#57534E"
+        android:strokeLineCap="round" />
+
+    <!-- Coral bookmark ribbon -->
+    <path
+        android:fillColor="#C2412D"
+        android:pathData="M60,50 L60,69 L64,65 L68,69 L68,48 Z"
+        android:strokeWidth="2.0"
+        android:strokeColor="#1C1B18"
+        android:strokeLineJoin="round" />
+
+    <!-- Glowing doodle spark rising from bookmark -->
+    <path
+        android:fillColor="#FFF1B8"
+        android:pathData="M64,26 C65.5,33 67.5,35 74.5,36.5 C67.5,38 65.5,40 64,47 C62.5,40 60.5,38 53.5,36.5 C60.5,35 62.5,33 64,26 Z"
+        android:strokeWidth="2.2"
+        android:strokeColor="#1C1B18"
+        android:strokeLineJoin="round" />
+
+    <!-- Cobalt accent dot -->
+    <path
+        android:fillColor="#2B4CE0"
+        android:pathData="M43,35 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+</vector>

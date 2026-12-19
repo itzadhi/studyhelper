@@ -1,32 +1,47 @@
 # StudyHelper Design System (`DESIGN.md`)
 
-## Aesthetic Direction
-- **Layout & Structure:** Reference-matched rounded cards (`28dp`), `32dp` header bottom radius, flat pastel cards in Light mode, floating capsule bottom nav (`PillNav`), and mixed-weight geometric headings.
-- **Dark Theme (Default — Warm Study Photo + Translucent Glass):** Pure OLED black (`#000000`) base with blurred (`sigmaX: 10, sigmaY: 10`) `assets/images/dark_bg.jpg` (`0.55` dark scrim), `#151210` card surfaces (`0.80` glass alpha via `GlassContainer`), `#201B18` surface-high, `#F3F3F7` primary text, `#A4A6B3` secondary text, `#26FFFFFF` subtle border / `#36FFFFFF` strong border, deep tinted cards (`#1F1933` lavender, `#112330` sky, `#2C171E` pink, `#181D36` periwinkle), `#A58EFF` lavender primary accent, `#3DD6F5` cyan, `#FF7A59` ember, `#4BE3A3` mint.
-- **Light Theme (Pastel Calm):** `#EFEFF4` canvas, `#FFFFFF` surface, `#1A1220` ink, `#4E495D` secondary text, `#5E3ED9` lavender accent (`#7A5AF8` `navActiveBg`), `#076A96` sky accent, `#B8325A` blush accent, flat pastel cards (`#D5B9F2` lavender, `#9ED1EA` sky, `#FFC1D1` pink, `#BFC6F2` periwinkle).
+## Brand & Aesthetic Direction
+- **Niche:** Zero-Cloud, Study-Gated Focus & Mindful Friction Companion for students and deep-work sessions.
+- **Visual System:** Tactile, crisp **Sketchbook Paper & Ink** — flat solid surfaces with `1.5dp` ink borders, `24dp` rounded cards (`AppRadii.card`), `28dp` hero header radius (`AppRadii.hero`), floating capsule bottom nav (`PillNav`), and zero background photos, glassmorphism, or blur.
+- **Light Theme ("Warm Sketchbook Paper"):**
+  - Canvas `#FAF7F0`, Surface `#FFFFFF`, Surface Alt `#F2ECE1`
+  - Ink `#1C1B18`, Secondary `#57534E`
+  - Subtle border `#DFD8C8`, Strong border `#292524`
+  - Card tints: Butter `#FFF1B8`, Sage `#D4F0DE`, Sky `#D2ECFA`, Peach `#FFE0D4`, Periwinkle `#E0E3FC`
+  - Accents: Cobalt `#2B4CE0`, Teal `#0F766E`, Coral `#C2412D`, Amber `#9A5B04`, Mint `#15803D`, `onAccent` `#FFFFFF`
+  - Circle button: `#1C1B18` bg / `#FAF7F0` fg
+- **Dark Theme ("Midnight Sketchpad"):**
+  - Canvas `#14161A`, Surface `#1D2026`, Surface Alt `#262A33`
+  - Ink `#F5F2EB`, Secondary `#B3B0A6`
+  - Subtle border `#333844`, Strong border `#525A6D`
+  - Card tints: Butter `#2B2516`, Sage `#172921`, Sky `#172536`, Peach `#2E1E1B`, Periwinkle `#212036`
+  - Accents: Cobalt `#8AA6FF`, Teal `#5EEAD4`, Coral `#FCA58E`, Amber `#FDE047`, Mint `#86EFAC`, `onAccent` `#111318`
+  - Circle button: `#F5F2EB` bg / `#14161A` fg
 - **Theme Persistence:** System / Light / Dark persisted via Android `SharedPreferences` and applied in `MainActivity.onCreate` before the first Flutter frame to prevent cold-start flashes.
+
+## Mascot & Doodle System ("Pip")
+- **Companion:** **Pip**, an original hand-drawn Desk-Lamp & Ink-Spark doodle companion (`assets/illustrations/pip_*.svg`, zero dragon assets).
+- **Poses (`PipPose`):** `waving`, `reading`, `timer`, `shield`, `resting`, `celebrating` (with `_light` and `_dark` variants).
+- **Margin Motifs (`DoodleMotif`):** `notebook`, `hourglass`, `spark`, `mug` (`assets/illustrations/motif_*.svg`), rendered behind card content via `DoodleCard` / `DoodleMotifBackground`.
+- **Native Overlay Art:** `PipLampDoodleView.kt` renders Pip directly on Android `Canvas` in the native `BlockActivity` with zero external image dependencies.
 
 ## Radii & Spacing
 - **Spacing grid:** `4, 8, 12, 16, 20, 24, 32` dp
-- **Card radius:** `28.0` dp (`AppRadii.card`)
-- **Hero header radius:** `32.0` dp (`AppRadii.hero`)
-- **Pill / Chip radius:** `999.0` dp (`AppRadii.pill`)
+- **Card radius:** `24.0` dp (`AppRadii.card`)
+- **Hero header radius:** `28.0` dp (`AppRadii.hero`)
 - **Small tile radius:** `16.0` dp (`AppRadii.tile`)
+- **Pill / Chip radius:** `999.0` dp (`AppRadii.pill`)
 
 ## Reusable Components (`lib/shared/widgets/`)
-1. `CircleArrowButton`: High-contrast circular action button (`#1A1220` in Light, `#F2EAE4` in Dark).
-2. `TimerChip`: Pill countdown/limit chip (`14m 53s` / `5m limit`).
-3. `BlockCard` / `StreakCard`: Tinted pastel/dark-tinted cards with original line-art doodles (`CalmDoodle`, `CloudyDoodle`).
-4. `GoalBar`: Pill-shaped interactive prompt bar (`Choose a goal`) with `CircleArrowButton`.
-5. `PillNav`: Floating 4-tab solid capsule bottom nav (`Home`, `Stats`, `Groups`, `Settings`) without glassmorphism/blur.
-6. `StatCard`: `2dp` pastel-bordered Usage/Block selector card with circular clock badge.
-7. `ChartCard`: `"Your Time Detoxed"` smooth area chart (`fl_chart`) with `0m, 15m, 30m, 60m` ascending right-side axis.
-8. `GlassContainer`: Translucent (`0.80` alpha) card surface in Dark mode, opaque in Light mode, with `ClipRRect` and `1px` `borderSubtle` rim.
-9. `FocusScoreCard`: Semi-circle `0–100` Focus Score arc gauge, 3 frosted-look pillar pills (`Overnight`, `Focus`, `Detox`), explainer, and `Screen Time` / `Distracting Apps` comparison bars.
-10. `MascotHeader`: Full-bleed header with right-anchored `MascotSvg` (`132dp` with `GoalBar` or `116dp` without), fading smoothly into the dark backdrop in Dark mode.
-11. `DoodleBackground`: Theme-aware SVG line-art (`assets/illustrations/*_{light|dark}.svg`) with optional `right` anchoring and `ColorFilter` tinting:
-   - `BlockCard` (`168dp` minHeight): `size: 84dp`, `left: -14dp`, `bottom: -14dp`, opacity `0.34` (light) / `0.30` (dark).
-   - `StreakCard` (`136dp` minHeight): `size: 88dp`, `left: -8dp`, `bottom: -14dp`, opacity `0.38` (light) / `0.36` (dark).
-
-## Protection Screen (`/protection`)
-- Uses `AppColors` (`cardLavender`, `accentLavender`, `bgSurface`, `borderSubtle`, `textPrimary`, `textSecondary`), `AppRadii.card` (`28dp`), `AppRadii.pill`, and `AppSpacing` tokens for both Light and Study Dark themes, with a `Protection Mode` opt-in card on `OnboardingScreen`.
+1. `PipDoodle`: Theme-aware static SVG companion (`PipPose`) wrapped with semantic accessibility labels.
+2. `DoodleHeader`: Full-bleed sketchbook header with eyebrow, mixed-weight title, right-anchored `PipDoodle`, optional `GoalBar`, and optional `trailingChip`.
+3. `DoodleCard`: Solid `1.5dp`-bordered card (`24dp` radius) with optional `DoodleMotifBackground` margin illustration.
+4. `DoodleMotifBackground`: Positioned, theme-aware margin motif (`DoodleMotif`).
+5. `CircleArrowButton`: High-contrast circular action button (`#1C1B18` in Light, `#F5F2EB` in Dark).
+6. `TimerChip`: Pill countdown/limit chip (`14m 53s` / `5m limit`).
+7. `BlockCard` / `StreakCard`: Action cards built on `DoodleCard` with `DoodleMotif` accents and `TimerChip`.
+8. `GoalBar`: Pill-shaped interactive prompt bar (`Choose a goal`) with `CircleArrowButton`.
+9. `PillNav`: Floating 4-tab solid capsule bottom nav (`Home`, `Stats`, `Groups`, `Settings`).
+10. `StatCard`: `2dp` accented Usage/Block selector card with circular clock badge.
+11. `ChartCard`: `"Your Time Detoxed"` smooth area chart (`fl_chart`) with ascending right-side axis.
+12. `FocusScoreCard`: Semi-circle `0–100` Focus Score arc gauge, 3 solid `DoodleCard` pillar pills (`Overnight`, `Focus`, `Detox`), explainer, and `Screen Time` / `Distracting Apps` comparison bars.

@@ -8,10 +8,11 @@ import 'package:studyhelper/features/app_picker/application/monitored_apps_contr
 import 'package:studyhelper/features/internet_blocker/application/internet_blocker_controller.dart';
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/circle_arrow_button.dart';
-import 'package:studyhelper/shared/widgets/doodle_background.dart';
-import 'package:studyhelper/shared/widgets/glass_container.dart';
+import 'package:studyhelper/shared/widgets/doodle_card.dart';
+import 'package:studyhelper/shared/widgets/doodle_header.dart';
+import 'package:studyhelper/shared/widgets/doodle_motif_background.dart';
 import 'package:studyhelper/shared/widgets/invincible_lock_banner.dart';
-import 'package:studyhelper/shared/widgets/mascot_header.dart';
+import 'package:studyhelper/shared/widgets/pip_doodle.dart';
 import 'package:studyhelper/shared/widgets/timer_chip.dart';
 import 'package:studyhelper/shared/widgets/window_chip.dart';
 
@@ -60,14 +61,18 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: MascotHeader(
-              headerColor: colors.cardPeriwinkle,
-              mascotAccent: colors.accentPeriwinkle,
-              mascotVariant: MascotVariant.dragonPurple,
-              topBar: Row(
+            child: DoodleHeader(
+              pose: PipPose.shield,
+              eyebrow: '100% Offline Blackhole VPN',
+              titleRegular: 'Internet ',
+              titleBold: 'Blocker',
+              trailingChip: Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Material(
-                    color: colors.bgCanvas.withValues(alpha: 0.2),
+                    color: colors.bgSurfaceAlt,
                     shape: const CircleBorder(),
                     child: IconButton(
                       tooltip: 'Back',
@@ -78,12 +83,10 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                       ),
                     ),
                   ),
-                  const Spacer(),
                   const WindowChip(),
-                  const SizedBox(width: AppSpacing.xs),
-                  if (kDebugMode) ...[
+                  if (kDebugMode)
                     Material(
-                      color: colors.bgCanvas.withValues(alpha: 0.2),
+                      color: colors.bgSurfaceAlt,
                       shape: const CircleBorder(),
                       child: IconButton(
                         tooltip: 'VPN Diagnostics',
@@ -94,10 +97,8 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.xs),
-                  ],
                   Material(
-                    color: colors.bgCanvas.withValues(alpha: 0.2),
+                    color: colors.bgSurfaceAlt,
                     shape: const CircleBorder(),
                     child: IconButton(
                       tooltip: 'Refresh',
@@ -110,20 +111,6 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                     ),
                   ),
                 ],
-              ),
-              eyebrow: '100% Offline Blackhole VPN',
-              heading: Text.rich(
-                TextSpan(
-                  style: Theme.of(context).textTheme.headlineMedium
-                      ?.copyWith(fontSize: 30),
-                  children: const [
-                    TextSpan(text: 'Internet '),
-                    TextSpan(
-                      text: 'Blocker',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
               ),
             ),
           ),
@@ -269,7 +256,7 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                     ),
                     if (filteredApps.isEmpty)
                       SliverToBoxAdapter(
-                        child: GlassContainer(
+                        child: DoodleCard(
                           padding: const EdgeInsets.all(AppSpacing.xl),
                           child: Row(
                             children: [
@@ -328,8 +315,6 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                           final app = filteredApps[i];
                           final isFirst = i == 0;
                           final isLast = i == filteredApps.length - 1;
-                          final isDark =
-                              Theme.of(context).brightness == Brightness.dark;
                           final borderRadius = BorderRadius.vertical(
                             top: isFirst
                                 ? const Radius.circular(AppRadii.card)
@@ -343,9 +328,7 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                             clipBehavior: Clip.antiAlias,
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: colors.bgSurface.withValues(
-                                  alpha: isDark ? 0.80 : 1.0,
-                                ),
+                                color: colors.bgSurface,
                                 border: Border(
                                   left: BorderSide(color: colors.borderSubtle),
                                   right: BorderSide(color: colors.borderSubtle),
@@ -435,75 +418,59 @@ class _StatusHeroCard extends StatelessWidget {
               ? 'Pause Quick Internet Block'
               : 'Resume Quick Internet Block');
 
-    return Material(
-      color: colors.cardLavender.withValues(alpha: isDark ? 0.80 : 1.0),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(
-          color: isDark
-              ? colors.accentLavender.withValues(alpha: 0.24)
-              : Colors.transparent,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
+    return DoodleCard(
+      fillColor: colors.cardPeriwinkle,
+      borderColor: colors.borderStrong,
+      motif: DoodleMotif.spark,
+      motifSize: 112,
+      motifLeft: -12,
+      motifBottom: -16,
+      motifOpacity: isDark ? 0.26 : 0.22,
+      motifColor: isDark ? colors.accentCobalt : colors.textPrimary,
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DoodleBackground(
-            kind: DoodleKind.cloud,
-            size: 112,
-            left: -12,
-            bottom: -16,
-            opacity: isDark ? 0.34 : 0.36,
-          ),
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    TimerChip(label: statusLabel),
-                    const SizedBox(width: AppSpacing.sm),
-                    Flexible(
-                      child: Text(
-                        '${vpn.todayBlockedAttempts} blocked today',
-                        textAlign: TextAlign.end,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  '${vpn.activeBlockedPackages.length} app(s) offline right now',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? colors.accentLavender : colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'IPv4 + IPv6 blackhole tunnel. Packets are discarded on-device; '
-                  'zero INTERNET permission.',
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TimerChip(label: statusLabel),
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  '${vpn.todayBlockedAttempts} blocked today',
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.textPrimary.withValues(alpha: 0.8),
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: onPrimaryAction,
-                    child: Text(actionLabel),
-                  ),
-                ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Text(
+            '${vpn.activeBlockedPackages.length} app(s) offline right now',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: isDark ? colors.accentCobalt : colors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'IPv4 + IPv6 blackhole tunnel. Packets are discarded on-device; '
+            'zero INTERNET permission.',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: colors.textPrimary.withValues(alpha: 0.8)),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: onPrimaryAction,
+              child: Text(actionLabel),
             ),
           ),
         ],
@@ -527,50 +494,38 @@ class _GroupsEntryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: colors.cardSky,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(
-          color: isDark
-              ? colors.accentSky.withValues(alpha: 0.24)
-              : Colors.transparent,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Restriction Groups & Schedules',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: isDark ? colors.accentSky : colors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      groupCount == 0
-                          ? 'Create timed app bundles (Sleep, Study, Work)'
-                          : '$enabledCount of $groupCount group(s) active',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.textPrimary.withValues(alpha: 0.78),
-                      ),
-                    ),
-                  ],
+    return DoodleCard(
+      fillColor: colors.cardSky,
+      borderColor: colors.borderStrong,
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Restriction Groups & Schedules',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: isDark ? colors.accentTeal : colors.textPrimary,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              const CircleArrowButton(),
-            ],
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  groupCount == 0
+                      ? 'Create timed app bundles (Sleep, Study, Work)'
+                      : '$enabledCount of $groupCount group(s) active',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.textPrimary.withValues(alpha: 0.78),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: AppSpacing.md),
+          const CircleArrowButton(),
+        ],
       ),
     );
   }
@@ -584,29 +539,21 @@ class _SharedUidBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final joined = warnings.map((w) => w.packages.join(', ')).join(' • ');
-    return Material(
-      color: colors.bgSurface.withValues(alpha: isDark ? 0.80 : 1.0),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(color: colors.borderSubtle),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.info_outline_rounded, color: colors.accentSky),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                'Shared Android UID detected: $joined. Android blocks apps sharing a UID together.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+    return DoodleCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, color: colors.accentTeal),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              'Shared Android UID detected: $joined. Android blocks apps sharing a UID together.',
+              style: Theme.of(context).textTheme.bodySmall,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -624,7 +571,6 @@ class _HardeningChecklistCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final h = hardening;
     final items = [
       ('Local VPN permission granted', h?.hasConsent ?? false),
@@ -635,52 +581,45 @@ class _HardeningChecklistCard extends StatelessWidget {
       ('Rule store HMAC integrity valid', h?.rulesIntegrityValid ?? true),
     ];
 
-    return Material(
-      color: colors.bgSurface.withValues(alpha: isDark ? 0.80 : 1.0),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(color: colors.borderSubtle),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Make It Stronger',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            for (final item in items)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Icon(
-                      item.$2
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
-                      size: 18,
-                      color: item.$2 ? colors.accentSky : colors.textSecondary,
+    return DoodleCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Make It Stronger',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (final item in items)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Icon(
+                    item.$2
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    size: 18,
+                    color: item.$2 ? colors.accentTeal : colors.textSecondary,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      item.$1,
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        item.$1,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            const SizedBox(height: AppSpacing.sm),
-            OutlinedButton.icon(
-              onPressed: onOpenVpnSettings,
-              icon: const Icon(Icons.vpn_key_rounded, size: 18),
-              label: const Text('Open Android VPN Settings'),
             ),
-          ],
-        ),
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            onPressed: onOpenVpnSettings,
+            icon: const Icon(Icons.vpn_key_rounded, size: 18),
+            label: const Text('Open Android VPN Settings'),
+          ),
+        ],
       ),
     );
   }
@@ -694,55 +633,44 @@ class _TriggersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: colors.bgSurface.withValues(alpha: isDark ? 0.80 : 1.0),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.card),
-        side: BorderSide(color: colors.borderSubtle),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Automatic Triggers',
-              style: Theme.of(context).textTheme.titleMedium,
+    return DoodleCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Automatic Triggers',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Cut internet on Anti-Doom limit'),
+            subtitle: const Text(
+              'Also block monitored apps online during cooldown',
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Cut internet on Anti-Doom limit'),
-              subtitle: const Text(
-                'Also block monitored apps online during cooldown',
-              ),
-              value: vpn.blockOnUsageLimit,
-              onChanged: (v) =>
-                  onChanged(v, vpn.blockOnOvernight, vpn.blockOnFocus),
+            value: vpn.blockOnUsageLimit,
+            onChanged: (v) =>
+                onChanged(v, vpn.blockOnOvernight, vpn.blockOnFocus),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Cut internet during Overnight Block'),
+            subtitle: const Text('Stop background sync/notifications at night'),
+            value: vpn.blockOnOvernight,
+            onChanged: (v) =>
+                onChanged(vpn.blockOnUsageLimit, v, vpn.blockOnFocus),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Cut internet during Focus Session'),
+            subtitle: const Text(
+              'Keep monitored apps offline during Block All Apps Now',
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Cut internet during Overnight Block'),
-              subtitle: const Text(
-                'Stop background sync/notifications at night',
-              ),
-              value: vpn.blockOnOvernight,
-              onChanged: (v) =>
-                  onChanged(vpn.blockOnUsageLimit, v, vpn.blockOnFocus),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Cut internet during Focus Session'),
-              subtitle: const Text(
-                'Keep monitored apps offline during Block All Apps Now',
-              ),
-              value: vpn.blockOnFocus,
-              onChanged: (v) =>
-                  onChanged(vpn.blockOnUsageLimit, vpn.blockOnOvernight, v),
-            ),
-          ],
-        ),
+            value: vpn.blockOnFocus,
+            onChanged: (v) =>
+                onChanged(vpn.blockOnUsageLimit, vpn.blockOnOvernight, v),
+          ),
+        ],
       ),
     );
   }
@@ -778,7 +706,7 @@ class _AppInternetTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: activeNow ? colors.accentBlush : colors.textSecondary,
+          color: activeNow ? colors.accentCoral : colors.textSecondary,
         ),
       ),
       trailing: Switch(value: blocked, onChanged: onToggle),

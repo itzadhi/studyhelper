@@ -30,7 +30,7 @@ class UsageRing extends StatelessWidget {
             value: progress.clamp(0.0, 1.0),
             strokeWidth: strokeWidth,
             strokeCap: StrokeCap.round,
-            color: color ?? colors.accentLavender,
+            color: color ?? colors.accentCobalt,
             backgroundColor: colors.bgSurfaceAlt,
           ),
           ?child,

@@ -141,9 +141,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get nsfwBlockerCard => 'ஆபாச தளத் தடுப்பான்';
-
-  @override
   String get statusOn => 'இயக்கத்தில்';
 
   @override
@@ -169,9 +166,6 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get internetBlocked7Days => 'இணையத் தடை (7 நாட்கள்)';
-
-  @override
-  String get nsfwBlockerTitle => 'ஆபாச தளத் தடுப்பான்';
 
   @override
   String get internetBlockerVpnTitle => 'இணையத் தடுப்பான் (உள்ளூர் VPN)';
@@ -254,4 +248,58 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get buildingBaseline => '7-நாள் அடிப்படை உருவாகிறது';
+
+  @override
+  String get sanctuaryTagline => 'உங்கள் அமைதியான படிப்பு இடம்';
+
+  @override
+  String get pipGreeting => 'பிப் உங்கள் மேசையில் காவலாக உள்ளது';
+
+  @override
+  String get reflectionSheetTitle => 'சிறு படிப்புக் குறிப்பு';
+
+  @override
+  String get reflectionMoodPrompt => 'இந்த அமர்வு எப்படி இருந்தது?';
+
+  @override
+  String get reflectionNoteHint =>
+      'ஒரு எண்ணம் அல்லது அடுத்த படியை எழுதுங்கள் (விருப்பம்)';
+
+  @override
+  String get reflectionSaveAction => 'குறிப்பைச் சேமி';
+
+  @override
+  String get reflectionSkipAction => 'இப்போது தவிர்';
+
+  @override
+  String get recentStudyNotesTitle => 'சமீபத்திய படிப்புக் குறிப்புகள்';
+
+  @override
+  String get recentStudyNotesEmpty =>
+      'ஒரு கவன அமர்வை முடியுங்கள் அல்லது உங்கள் சிந்தனைகளை இங்கே பார்க்க ஒரு குறிப்பைச் சேர்க்கவும்.';
+
+  @override
+  String get gentleBoundaryBanner =>
+      'மென்மையான எல்லை · குற்ற உணர்வு இன்றி கவனிக்க இடம்';
+
+  @override
+  String get completedTodayLabel => 'இன்று முடிந்தது';
+
+  @override
+  String get moodCalm => 'அமைதி';
+
+  @override
+  String get moodFocused => 'கவனம்';
+
+  @override
+  String get moodTired => 'சோர்வு';
+
+  @override
+  String get moodReset => 'புத்துணர்ச்சி';
+
+  @override
+  String get goalCompletedPraise => 'நன்று! இலக்கு முடிந்தது.';
+
+  @override
+  String get addReflectionButton => 'படிப்புக் குறிப்பு சேர்';
 }

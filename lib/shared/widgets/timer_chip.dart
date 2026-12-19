@@ -14,7 +14,6 @@ class TimerChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -22,15 +21,9 @@ class TimerChip extends StatelessWidget {
         vertical: AppSpacing.xs + 2,
       ),
       decoration: BoxDecoration(
-        color: isDark
-            ? colors.bgCanvas.withValues(alpha: 0.55)
-            : colors.bgSurface.withValues(alpha: 0.72),
+        color: colors.bgSurface,
         borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(
-          color: isDark
-              ? colors.borderSubtle
-              : colors.textPrimary.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: colors.borderStrong, width: 1.2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -41,7 +34,7 @@ class TimerChip extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: colors.textPrimary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),

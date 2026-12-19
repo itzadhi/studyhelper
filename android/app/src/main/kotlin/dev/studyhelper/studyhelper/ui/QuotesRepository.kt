@@ -2,18 +2,22 @@ package dev.studyhelper.studyhelper.ui
 
 import kotlin.random.Random
 
+/**
+ * Anti-shame supportive study quotes for native block screens.
+ * Warm notebook-margin voice — zero guilt or punishing language.
+ */
 object QuotesRepository {
     private val quotes = listOf(
-        "\"Starve your distractions, feed your goals.\"",
-        "\"Five minutes of calm beats an hour of mindless scrolling.\"",
-        "\"You don't need to check everything right now. Protect your peace.\"",
-        "\"Discipline is choosing between what you want now and what you want most.\"",
-        "\"Almost everything will work again if you unplug it for a few minutes—including you.\"",
-        "\"Your attention is your most valuable currency. Spend it deliberately.\"",
-        "\"Small, quiet study sessions compound into extraordinary results.\"",
-        "\"Breathe in focus. Exhale the noise.\"",
-        "\"The feed will still be there tomorrow. Your present moment won't.\"",
-        "\"Control your scroll, not algorithms.\"",
+        "\"One quiet page at a time still builds the whole chapter.\"",
+        "\"Resting your attention for five minutes is not falling behind.\"",
+        "\"Your desk buddy Pip is holding this app so your mind can breathe.\"",
+        "\"Progress doesn't require perfection—just coming back gently.\"",
+        "\"Almost everything works better after a short pause, including focus.\"",
+        "\"You chose this boundary to protect your peace and study energy.\"",
+        "\"Small, calm study sprints add up faster than rushed multitasking.\"",
+        "\"Breathe in clarity. Let the noisy feed wait.\"",
+        "\"The feed will still be there later; your present study block won't.\"",
+        "\"Kind boundaries beat willpower every single time.\"",
     )
 
     fun randomQuote(): String = quotes[Random.nextInt(quotes.size)]

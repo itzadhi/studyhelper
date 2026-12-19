@@ -1,4 +1,0 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Used ONLY by the opt-in GitHub release update check in GitHubUpdateChecker.kt (OFF by default). -->
-    <uses-permission android:name="android.permission.INTERNET" />
-</manifest>

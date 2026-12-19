@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none">
+  <!-- Pip Waving (Dark: Midnight Sketchpad Chalk) -->
+  <path d="M24 152 C56 150, 124 150, 156 152" stroke="#F5F2EB" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28 144 L28 122 C28 119, 31 117, 34 118 L56 123 L78 118 C81 117, 84 119, 84 122 L84 144 C70 140, 60 142, 56 146 C52 142, 42 140, 28 144 Z" fill="#2B2516" stroke="#F5F2EB" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M56 123 L56 146" stroke="#F5F2EB" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M35 127 L49 130 M35 134 L48 136 M63 130 L76 127 M64 136 L76 134" stroke="#B3B0A6" stroke-width="2" stroke-linecap="round"/>
+  <path d="M62 121 L62 135 L66 131 L70 135 L70 119" fill="#FCA58E" stroke="#F5F2EB" stroke-width="2" stroke-linejoin="round"/>
+
+  <path d="M90 151 C90 141, 102 136, 118 136 C134 136, 146 141, 146 151 Z" fill="#172536" stroke="#F5F2EB" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M102 144 C112 142, 124 142, 134 144" stroke="#8AA6FF" stroke-width="2.5" stroke-linecap="round"/>
+
+  <path d="M118 136 L132 104 L112 76" stroke="#F5F2EB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="132" cy="104" r="5" fill="#FDE047" stroke="#F5F2EB" stroke-width="3"/>
+
+  <path d="M126 108 C139 102, 148 92, 150 78" stroke="#F5F2EB" stroke-width="3" stroke-linecap="round"/>
+  <path d="M145 81 L150 75 L155 82" stroke="#8AA6FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M156 72 C160 76, 160 82, 156 86" stroke="#5EEAD4" stroke-width="2.2" stroke-linecap="round"/>
+
+  <path d="M80 78 C83 56, 104 46, 120 56 L128 74 C112 85, 92 86, 80 78 Z" fill="#8AA6FF" stroke="#F5F2EB" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="114" cy="60" r="6" fill="#1D2026" stroke="#F5F2EB" stroke-width="2.5"/>
+  <ellipse cx="97" cy="80" rx="14" ry="5.5" transform="rotate(-14 97 80)" fill="#FDE047" stroke="#F5F2EB" stroke-width="2.5"/>
+  <circle cx="96" cy="64" r="2.3" fill="#111318"/>
+  <circle cx="106" cy="62" r="2.3" fill="#111318"/>
+  <path d="M98 69 C101 72, 105 71, 107 68" stroke="#111318" stroke-width="2" stroke-linecap="round"/>
+
+  <path d="M74 36 C76 46, 78 48, 88 50 C78 52, 76 54, 74 64 C72 54, 70 52, 60 50 C70 48, 72 46, 74 36 Z" fill="#FDE047" stroke="#F5F2EB" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="52" cy="40" r="2.5" fill="#5EEAD4"/>
+  <circle cx="94" cy="34" r="2" fill="#FCA58E"/>
+</svg>

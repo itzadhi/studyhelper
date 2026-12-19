@@ -31,6 +31,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final configAsync = ref.watch(antiDoomConfigProvider);
 
     configAsync.whenData((cfg) {
@@ -57,9 +58,7 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
           SliverToBoxAdapter(
             child: MascotHeader(
               headerColor: colors.cardLavender,
-              mascotAccent: Theme.of(context).brightness == Brightness.dark
-                  ? colors.accentLavender
-                  : colors.accentSky,
+              mascotAccent: isDark ? colors.accentLavender : colors.accentSky,
               mascotVariant: MascotVariant.starPurple,
               topBar: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -80,7 +79,9 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: colors.bgCanvas.withValues(alpha: 0.18),
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.12)
+                          : colors.bgCanvas.withValues(alpha: 0.18),
                       shape: BoxShape.circle,
                     ),
                     child: Center(
@@ -222,11 +223,9 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xD90D0B0A),
+                        color: colors.bgSurface,
                         borderRadius: BorderRadius.circular(AppRadii.pill),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.25),
-                        ),
+                        border: Border.all(color: colors.borderSubtle),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -234,16 +233,16 @@ class _CooldownScreenState extends ConsumerState<CooldownScreen> {
                           Container(
                             width: 8,
                             height: 8,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFCDB4F5),
+                            decoration: BoxDecoration(
+                              color: colors.accentLavender,
                               shape: BoxShape.circle,
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             'Dynamic Island preview · Reels 0 / $_maxReels',
-                            style: const TextStyle(
-                              color: Color(0xFFF2EAE4),
+                            style: TextStyle(
+                              color: colors.textPrimary,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),

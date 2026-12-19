@@ -180,6 +180,7 @@ class _DailyCheckInBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final monitoredApps = ref.watch(monitoredAppsProvider);
     final antiDoom = ref.watch(antiDoomConfigProvider).valueOrNull;
     final antiDoomChip = (antiDoom != null && antiDoom.enabled)
@@ -200,13 +201,14 @@ class _DailyCheckInBody extends ConsumerWidget {
             mascotAccent: colors.accentSky,
             mascotVariant: MascotVariant.dragonBlue,
             topBar: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: colors.bgCanvas.withValues(alpha: 0.18),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.12)
+                        : colors.bgCanvas.withValues(alpha: 0.18),
                     shape: BoxShape.circle,
                   ),
                   child: Center(
@@ -216,16 +218,26 @@ class _DailyCheckInBody extends ConsumerWidget {
                     ),
                   ),
                 ),
-                Text(
-                  l10n.dailyCheckIn,
-                  style: Theme.of(context).textTheme.titleMedium,
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    l10n.dailyCheckIn,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
+                const SizedBox(width: AppSpacing.xs),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const WindowChip(),
+                    const SizedBox(width: AppSpacing.xs),
                     Material(
-                      color: colors.bgCanvas.withValues(alpha: 0.18),
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.12)
+                          : colors.bgCanvas.withValues(alpha: 0.18),
                       shape: const CircleBorder(),
                       child: IconButton(
                         tooltip: l10n.settingsTitle,
@@ -263,7 +275,9 @@ class _DailyCheckInBody extends ConsumerWidget {
                     : (goal.completed ? '✓ ${goal.goalText}' : goal.goalText!);
                 return GoalBar(
                   label: label,
-                  tintColor: colors.bgCanvas.withValues(alpha: 0.25),
+                  tintColor: isDark
+                      ? Colors.white.withValues(alpha: 0.10)
+                      : colors.bgCanvas.withValues(alpha: 0.25),
                   onTap: () => _showGoalPickerSheet(context, ref),
                 );
               },
@@ -324,7 +338,7 @@ class _DailyCheckInBody extends ConsumerWidget {
                     title: l10n.nsfwBlockerCard,
                     cardColor: colors.cardSky,
                     accentColor: colors.accentSky,
-                    doodleKind: DoodleKind.flower,
+                    doodleKind: DoodleKind.bunnyMushroom,
                     chipLabel: isOn
                         ? (customCount > 0
                               ? '${l10n.statusOn} · $customCount'
@@ -367,91 +381,102 @@ class _DailyCheckInBody extends ConsumerWidget {
     final current = ref.read(dailyGoalProvider);
     final customCtrl = TextEditingController(text: current.goalText ?? '');
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: colors.bgSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadii.card),
-        ),
-      ),
-      builder: (ctx) {
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.xl,
-            AppSpacing.xl,
-            AppSpacing.xl,
-            AppSpacing.xl + MediaQuery.viewInsetsOf(ctx).bottom,
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: colors.bgSurface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadii.hero),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Daily Check-in Goal',
-                style: Theme.of(ctx).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        builder: (ctx) {
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(ctx).bottom,
               ),
-              const SizedBox(height: AppSpacing.md),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: DailyGoalController.presets.map((preset) {
-                  return ActionChip(
-                    label: Text(preset),
-                    onPressed: () {
-                      ref.read(dailyGoalProvider.notifier).setGoal(preset);
-                      Navigator.pop(ctx);
-                    },
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: customCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Or write your own goal',
-                  border: OutlineInputBorder(),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Daily Check-in Goal',
+                      style: Theme.of(ctx).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: DailyGoalController.presets.map((preset) {
+                        return ActionChip(
+                          label: Text(preset),
+                          onPressed: () {
+                            ref
+                                .read(dailyGoalProvider.notifier)
+                                .setGoal(preset);
+                            Navigator.pop(ctx);
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextField(
+                      controller: customCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Or write your own goal',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      children: [
+                        if (current.goalText != null) ...[
+                          OutlinedButton(
+                            onPressed: () {
+                              ref
+                                  .read(dailyGoalProvider.notifier)
+                                  .toggleCompleted();
+                              Navigator.pop(ctx);
+                            },
+                            child: Text(
+                              current.completed ? 'Mark Undone' : 'Mark Done ✓',
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                        ],
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () {
+                              ref
+                                  .read(dailyGoalProvider.notifier)
+                                  .setGoal(customCtrl.text);
+                              Navigator.pop(ctx);
+                            },
+                            style: FilledButton.styleFrom(
+                              backgroundColor: colors.accentLavender,
+                              foregroundColor: colors.onAccent,
+                            ),
+                            child: const Text('Save Goal'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  if (current.goalText != null) ...[
-                    OutlinedButton(
-                      onPressed: () {
-                        ref.read(dailyGoalProvider.notifier).toggleCompleted();
-                        Navigator.pop(ctx);
-                      },
-                      child: Text(
-                        current.completed ? 'Mark Undone' : 'Mark Done ✓',
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                  ],
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () {
-                        ref
-                            .read(dailyGoalProvider.notifier)
-                            .setGoal(customCtrl.text);
-                        Navigator.pop(ctx);
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: colors.accentSky,
-                        foregroundColor: colors.onAccent,
-                      ),
-                      child: const Text('Save Goal'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
+            ),
+          );
+        },
+      );
+    } finally {
+      customCtrl.dispose();
+    }
   }
 }
 
@@ -471,59 +496,82 @@ class AppMonitoringRow extends StatelessWidget {
 
     return Row(
       children: [
-        Text(
-          context.l10n.appMonitoring,
-          style: Theme.of(context).textTheme.titleMedium,
+        Flexible(
+          child: Text(
+            context.l10n.appMonitoring,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
         ),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.sm),
         Material(
-          color: colors.bgSurface,
+          color: Colors.transparent,
           shape: const CircleBorder(),
           child: InkWell(
             onTap: onAddTap,
             customBorder: const CircleBorder(),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: colors.borderSubtle),
-              ),
-              child: Icon(
-                Icons.add_rounded,
-                color: colors.textPrimary,
-                size: 22,
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: colors.bgSurface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: colors.borderSubtle),
+                  ),
+                  child: Icon(
+                    Icons.add_rounded,
+                    color: colors.textPrimary,
+                    size: 22,
+                  ),
+                ),
               ),
             ),
           ),
         ),
-        const SizedBox(width: AppSpacing.sm),
+        const SizedBox(width: AppSpacing.xs),
         Expanded(
           child: monitoredApps.isEmpty
               ? GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: onAddTap,
-                  child: Text(
-                    'Tap + to pick apps',
-                    style: Theme.of(context).textTheme.bodyMedium,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Tap + to pick apps',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   ),
                 )
               : SizedBox(
-                  height: 40,
-                  child: ListView.separated(
+                  height: 48,
+                  child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: monitoredApps.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(width: AppSpacing.sm),
                     itemBuilder: (context, index) {
                       final app = monitoredApps[index];
                       return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
                         onTap: () => context.push(
                           '/app-restrictions/${Uri.encodeComponent(app.packageName)}',
                         ),
-                        child: AppIconBadge(
-                          iconBytes: app.iconBytes,
-                          size: 40,
-                          label: app.appName,
+                        child: SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Center(
+                            child: AppIconBadge(
+                              iconBytes: app.iconBytes,
+                              size: 40,
+                              label: app.appName,
+                            ),
+                          ),
                         ),
                       );
                     },

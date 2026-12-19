@@ -23,57 +23,61 @@ class StudyHelperApp extends ConsumerWidget {
             platformBrightness == Brightness.dark);
 
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: Colors.transparent,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        systemNavigationBarIconBrightness: isDark
-            ? Brightness.light
-            : Brightness.dark,
-      ),
+    final overlayStyle = SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      systemNavigationBarIconBrightness: isDark
+          ? Brightness.light
+          : Brightness.dark,
     );
 
-    return MaterialApp.router(
-      title: 'StudyHelper',
-      debugShowCheckedModeBanner: false,
-      locale: switch (appLocale) {
-        AppLocale.system => null,
-        AppLocale.en => const Locale('en'),
-        AppLocale.ta => const Locale('ta'),
-      },
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: themeMode,
-      routerConfig: router,
-      builder: (context, child) {
-        if (!isDark) return child ?? const SizedBox.shrink();
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            RepaintBoundary(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ColoredBox(color: Color(0xFF000000)),
-                  ImageFiltered(
-                    imageFilter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                    child: const Image(
-                      image: AssetImage('assets/images/dark_bg.jpg'),
-                      fit: BoxFit.cover,
-                      filterQuality: FilterQuality.high,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: overlayStyle,
+      child: MaterialApp.router(
+        title: 'StudyHelper',
+        debugShowCheckedModeBanner: false,
+        locale: switch (appLocale) {
+          AppLocale.system => null,
+          AppLocale.en => const Locale('en'),
+          AppLocale.ta => const Locale('ta'),
+        },
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: themeMode,
+        routerConfig: router,
+        builder: (context, child) {
+          if (!isDark) return child ?? const SizedBox.shrink();
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    const ColoredBox(color: Color(0xFF000000)),
+                    ClipRect(
+                      child: ImageFiltered(
+                        imageFilter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                        child: const Image(
+                          image: AssetImage('assets/images/dark_bg.jpg'),
+                          fit: BoxFit.cover,
+                          filterQuality: FilterQuality.high,
+                        ),
+                      ),
                     ),
-                  ),
-                  ColoredBox(color: Colors.black.withValues(alpha: 0.42)),
-                ],
+                    ColoredBox(color: Colors.black.withValues(alpha: 0.55)),
+                  ],
+                ),
               ),
-            ),
-            ?child,
-          ],
-        );
-      },
+              ?child,
+            ],
+          );
+        },
+      ),
     );
   }
 }

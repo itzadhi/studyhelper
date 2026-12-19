@@ -25,6 +25,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final focusAsync = ref.watch(focusSessionProvider);
     final focusState = focusAsync.valueOrNull;
     final isActive = focusState?.active ?? false;
@@ -37,7 +38,7 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
             child: MascotHeader(
               headerColor: colors.cardPeriwinkle,
               mascotAccent: colors.accentPeriwinkle,
-              mascotVariant: MascotVariant.starBlue,
+              mascotVariant: MascotVariant.dragonBook,
               topBar: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -112,9 +113,12 @@ class _FocusSessionScreenState extends ConsumerState<FocusSessionScreen> {
                           DoodleBackground(
                             kind: DoodleKind.bunnyMushroom,
                             size: 86,
-                            left: -14,
-                            bottom: -18,
-                            opacity: 0.22,
+                            right: -12,
+                            bottom: -14,
+                            opacity: 0.30,
+                            color: isDark
+                                ? colors.accentPeriwinkle
+                                : colors.textPrimary,
                           ),
                           Center(
                             child: Column(

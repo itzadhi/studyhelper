@@ -44,7 +44,7 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
               mascotAccent: Theme.of(context).brightness == Brightness.dark
                   ? colors.accentLavender
                   : colors.accentSky,
-              mascotVariant: MascotVariant.starPurple,
+              mascotVariant: MascotVariant.dragonSleeping,
               topBar: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -112,9 +112,9 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
                       children: [
                         DoodleBackground(
                           kind: DoodleKind.cloud,
-                          size: 108,
+                          size: 94,
                           left: -12,
-                          bottom: -20,
+                          bottom: -14,
                           opacity:
                               Theme.of(context).brightness == Brightness.dark
                               ? 0.35
@@ -122,7 +122,7 @@ class _OvernightScreenState extends ConsumerState<OvernightScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
-                            88,
+                            94,
                             AppSpacing.xl,
                             AppSpacing.xl,
                             AppSpacing.xl,

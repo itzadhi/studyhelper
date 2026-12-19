@@ -21,15 +21,19 @@ class DoodleBackground extends StatelessWidget {
     required this.kind,
     required this.size,
     this.left = -12,
+    this.right,
     this.bottom = -12,
     this.opacity = 0.42,
+    this.color,
   });
 
   final DoodleKind kind;
   final double size;
   final double left;
+  final double? right;
   final double bottom;
   final double opacity;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -41,21 +45,26 @@ class DoodleBackground extends StatelessWidget {
       DoodleKind.cloud => 'doodle_cloud_$suffix.svg',
     };
 
-    return Positioned(
-      left: left,
-      bottom: bottom,
-      child: IgnorePointer(
-        child: Opacity(
-          opacity: opacity,
-          child: SvgPicture.asset(
-            'assets/illustrations/$name',
-            width: size,
-            height: size,
-            fit: BoxFit.contain,
-          ),
+    final child = IgnorePointer(
+      child: Opacity(
+        opacity: opacity,
+        child: SvgPicture.asset(
+          'assets/illustrations/$name',
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          colorFilter: color != null
+              ? ColorFilter.mode(color!, BlendMode.srcIn)
+              : null,
         ),
       ),
     );
+
+    if (right != null) {
+      return Positioned(right: right, bottom: bottom, child: child);
+    }
+
+    return Positioned(left: left, bottom: bottom, child: child);
   }
 }
 
@@ -87,7 +96,7 @@ class MascotSvg extends StatelessWidget {
       child: SvgPicture.asset(
         'assets/illustrations/$name',
         width: size,
-        height: size * 1.1,
+        height: size,
         fit: BoxFit.contain,
       ),
     );

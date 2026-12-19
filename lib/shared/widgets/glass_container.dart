@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:studyhelper/core/theme/app_theme.dart';
 
-/// Opaque, high-contrast card surface (with subtle 1px directional rim in dark mode).
+/// Card surface with translucent tint in dark mode and opaque fill in light mode.
 class GlassContainer extends StatelessWidget {
   const GlassContainer({
     super.key,
     required this.child,
     this.borderRadius = const BorderRadius.all(Radius.circular(AppRadii.card)),
     this.tintColor,
+    this.surfaceAlpha,
     this.borderColor,
     this.borderWidth = 1.0,
     this.padding,
@@ -16,6 +17,7 @@ class GlassContainer extends StatelessWidget {
   final Widget child;
   final BorderRadius borderRadius;
   final Color? tintColor;
+  final double? surfaceAlpha;
   final Color? borderColor;
   final double borderWidth;
   final EdgeInsetsGeometry? padding;
@@ -25,21 +27,27 @@ class GlassContainer extends StatelessWidget {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final baseTint = tintColor ?? colors.bgSurface;
-    final resolvedBorder =
-        borderColor ??
-        (isDark ? Colors.white.withValues(alpha: 0.12) : colors.borderSubtle);
+    final resolvedAlpha = surfaceAlpha ?? (isDark ? 0.80 : 1.0);
+    final resolvedColor = resolvedAlpha < 1.0
+        ? baseTint.withValues(alpha: resolvedAlpha)
+        : baseTint;
+    final resolvedBorder = borderColor ?? colors.borderSubtle;
 
     final inner = padding != null
         ? Padding(padding: padding!, child: child)
         : child;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: isDark ? baseTint.withValues(alpha: 0.62) : baseTint,
-        borderRadius: borderRadius,
-        border: Border.all(color: resolvedBorder, width: borderWidth),
+    return ClipRRect(
+      borderRadius: borderRadius,
+      clipBehavior: Clip.antiAlias,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: resolvedColor,
+          borderRadius: borderRadius,
+          border: Border.all(color: resolvedBorder, width: borderWidth),
+        ),
+        child: inner,
       ),
-      child: inner,
     );
   }
 }

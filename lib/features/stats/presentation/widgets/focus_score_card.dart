@@ -161,38 +161,41 @@ class FocusScoreCard extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         // 3 frosted-look pillar pills (intrinsic height for Tamil wrapping)
-        Row(
-          children: [
-            Expanded(
-              child: _FrostedPillarPill(
-                icon: Icons.nights_stay_outlined,
-                label: l10n.overnightPillar,
-                score: summary.overnightScore,
-                accent: colors.accentSky,
-                isDark: isDark,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _FrostedPillarPill(
+                  icon: Icons.nights_stay_outlined,
+                  label: l10n.overnightPillar,
+                  score: summary.overnightScore,
+                  accent: colors.accentSky,
+                  isDark: isDark,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _FrostedPillarPill(
-                icon: Icons.hourglass_bottom_rounded,
-                label: l10n.focusPillar,
-                score: summary.focusScore,
-                accent: colors.accentLavender,
-                isDark: isDark,
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _FrostedPillarPill(
+                  icon: Icons.hourglass_bottom_rounded,
+                  label: l10n.focusPillar,
+                  score: summary.focusScore,
+                  accent: colors.accentLavender,
+                  isDark: isDark,
+                ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _FrostedPillarPill(
-                icon: Icons.spa_outlined,
-                label: l10n.detoxPillar,
-                score: summary.detoxScore,
-                accent: colors.accentMint,
-                isDark: isDark,
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _FrostedPillarPill(
+                  icon: Icons.spa_outlined,
+                  label: l10n.detoxPillar,
+                  score: summary.detoxScore,
+                  accent: colors.accentMint,
+                  isDark: isDark,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         // Explainer + Screen Time & Distracting Apps comparison bars
@@ -292,7 +295,7 @@ class _FrostedPillarPill extends StatelessWidget {
           vertical: AppSpacing.sm + 2,
         ),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadii.pill),
+          borderRadius: BorderRadius.circular(AppRadii.card),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.16)
@@ -309,8 +312,9 @@ class _FrostedPillarPill extends StatelessWidget {
                 : [colors.bgSurface, colors.bgSurfaceAlt],
           ),
         ),
-        child: Row(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(
               width: 30,
@@ -326,30 +330,24 @@ class _FrostedPillarPill extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
-                    ),
-                  ),
-                  Text(
-                    '$score',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.textSecondary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.textPrimary,
+                fontWeight: FontWeight.w600,
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '$score',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.textSecondary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ],

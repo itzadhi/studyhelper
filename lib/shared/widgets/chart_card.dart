@@ -28,7 +28,7 @@ class ChartCard extends StatelessWidget {
 
     final spots = <FlSpot>[
       for (var i = 0; i < hourlyMinutes.length; i++)
-        FlSpot(i.toDouble(), (hourlyMinutes[i] / 60.0).clamp(0.0, 4.0)),
+        FlSpot(i.toDouble(), hourlyMinutes[i].toDouble().clamp(0.0, 60.0)),
     ];
     if (spots.isEmpty) {
       spots.addAll(const [FlSpot(0, 0), FlSpot(23, 0)]);
@@ -95,7 +95,7 @@ class ChartCard extends StatelessWidget {
                 minX: 0,
                 maxX: (spots.length - 1).toDouble().clamp(1, 23),
                 minY: 0,
-                maxY: 4,
+                maxY: 60,
                 lineTouchData: LineTouchData(
                   touchTooltipData: LineTouchTooltipData(
                     getTooltipColor: (_) => colors.bgSurfaceAlt,
@@ -106,7 +106,7 @@ class ChartCard extends StatelessWidget {
                             ? 12
                             : (hour24 > 12 ? hour24 - 12 : hour24);
                         final amPm = hour24 < 12 ? 'AM' : 'PM';
-                        final mins = (spot.y * 60).round();
+                        final mins = spot.y.round();
                         final h = mins ~/ 60;
                         final m = mins % 60;
                         final label = h > 0 ? '${h}h ${m}m' : '${m}m';
@@ -125,9 +125,9 @@ class ChartCard extends StatelessWidget {
                 gridData: FlGridData(
                   show: true,
                   drawVerticalLine: false,
-                  horizontalInterval: 1,
+                  horizontalInterval: 15,
                   getDrawingHorizontalLine: (value) {
-                    if (value == 3) {
+                    if (value == 45) {
                       return const FlLine(strokeWidth: 0);
                     }
                     return FlLine(
@@ -151,17 +151,17 @@ class ChartCard extends StatelessWidget {
                   rightTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
-                      reservedSize: 32,
-                      interval: 1,
+                      reservedSize: 36,
+                      interval: 15,
                       getTitlesWidget: (value, _) {
-                        final v = value.toInt();
-                        if (v != 0 && v != 1 && v != 2 && v != 4) {
+                        final v = value.round();
+                        if (v != 0 && v != 15 && v != 30 && v != 60) {
                           return const SizedBox.shrink();
                         }
                         return Padding(
                           padding: const EdgeInsets.only(left: 6),
                           child: Text(
-                            '${v}h',
+                            '${v}m',
                             style: TextStyle(
                               fontSize: 11,
                               color: colors.textSecondary,

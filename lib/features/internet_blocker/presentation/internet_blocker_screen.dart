@@ -9,6 +9,7 @@ import 'package:studyhelper/features/internet_blocker/application/internet_block
 import 'package:studyhelper/shared/widgets/app_icon_badge.dart';
 import 'package:studyhelper/shared/widgets/circle_arrow_button.dart';
 import 'package:studyhelper/shared/widgets/doodle_background.dart';
+import 'package:studyhelper/shared/widgets/glass_container.dart';
 import 'package:studyhelper/shared/widgets/invincible_lock_banner.dart';
 import 'package:studyhelper/shared/widgets/mascot_header.dart';
 import 'package:studyhelper/shared/widgets/timer_chip.dart';
@@ -238,6 +239,7 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                         const SizedBox(height: AppSpacing.sm),
                         Wrap(
                           spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.xs,
                           children: [
                             ChoiceChip(
                               label: Text('All (${apps.length})'),
@@ -265,61 +267,121 @@ class _InternetBlockerScreenState extends ConsumerState<InternetBlockerScreen>
                         const SizedBox(height: AppSpacing.md),
                       ],
                     ),
-                    SliverList.builder(
-                      itemCount: filteredApps.length,
-                      itemBuilder: (context, i) {
-                        final app = filteredApps[i];
-                        final isFirst = i == 0;
-                        final isLast = i == filteredApps.length - 1;
-                        final isDark =
-                            Theme.of(context).brightness == Brightness.dark;
-                        return DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: colors.bgSurface.withValues(
-                              alpha: isDark ? 0.68 : 1.0,
-                            ),
-                            border: Border(
-                              left: BorderSide(color: colors.borderSubtle),
-                              right: BorderSide(color: colors.borderSubtle),
-                              top: isFirst
-                                  ? BorderSide(color: colors.borderSubtle)
-                                  : BorderSide.none,
-                              bottom: BorderSide(color: colors.borderSubtle),
-                            ),
-                            borderRadius: BorderRadius.vertical(
-                              top: isFirst
-                                  ? const Radius.circular(AppRadii.card)
-                                  : Radius.zero,
-                              bottom: isLast
-                                  ? const Radius.circular(AppRadii.card)
-                                  : Radius.zero,
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.lg,
-                            ),
-                            child: _AppInternetTile(
-                              app: app,
-                              blocked: vpn.blockedPackages.contains(
-                                app.packageName,
+                    if (filteredApps.isEmpty)
+                      SliverToBoxAdapter(
+                        child: GlassContainer(
+                          padding: const EdgeInsets.all(AppSpacing.xl),
+                          child: Row(
+                            children: [
+                              Icon(
+                                _searchQuery.isNotEmpty
+                                    ? Icons.search_off_rounded
+                                    : Icons.apps_rounded,
+                                color: colors.textSecondary,
                               ),
-                              activeNow: vpn.activeBlockedPackages.contains(
-                                app.packageName,
+                              const SizedBox(width: AppSpacing.md),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      _searchQuery.isNotEmpty
+                                          ? 'No apps match "$_searchQuery"'
+                                          : switch (_filter) {
+                                              _AppFilter.blocked =>
+                                                'No blocked apps yet',
+                                              _AppFilter.monitored =>
+                                                'No monitored apps yet',
+                                              _AppFilter.all => 'No apps found',
+                                            },
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleSmall,
+                                    ),
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Text(
+                                      _searchQuery.isNotEmpty
+                                          ? 'Try a different app name or package.'
+                                          : switch (_filter) {
+                                              _AppFilter.blocked => 'Toggle any app in All to cut its internet access.',
+                                              _AppFilter.monitored => 'Add monitored apps from the home screen to manage them here.',
+                                              _AppFilter.all => 'Installed apps will appear here.',
+                                            },
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: colors.textSecondary,
+                                          ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              onToggle: (val) async {
-                                final ok = await ref
-                                    .read(vpnStateProvider.notifier)
-                                    .toggleApp(app.packageName, val);
-                                if (!ok && context.mounted) {
-                                  _showLockedSnack(context);
-                                }
-                              },
-                            ),
+                            ],
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      )
+                    else
+                      SliverList.builder(
+                        itemCount: filteredApps.length,
+                        itemBuilder: (context, i) {
+                          final app = filteredApps[i];
+                          final isFirst = i == 0;
+                          final isLast = i == filteredApps.length - 1;
+                          final isDark =
+                              Theme.of(context).brightness == Brightness.dark;
+                          final borderRadius = BorderRadius.vertical(
+                            top: isFirst
+                                ? const Radius.circular(AppRadii.card)
+                                : Radius.zero,
+                            bottom: isLast
+                                ? const Radius.circular(AppRadii.card)
+                                : Radius.zero,
+                          );
+                          return ClipRRect(
+                            borderRadius: borderRadius,
+                            clipBehavior: Clip.antiAlias,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: colors.bgSurface.withValues(
+                                  alpha: isDark ? 0.80 : 1.0,
+                                ),
+                                border: Border(
+                                  left: BorderSide(color: colors.borderSubtle),
+                                  right: BorderSide(color: colors.borderSubtle),
+                                  top: isFirst
+                                      ? BorderSide(color: colors.borderSubtle)
+                                      : BorderSide.none,
+                                  bottom: BorderSide(
+                                    color: colors.borderSubtle,
+                                  ),
+                                ),
+                                borderRadius: borderRadius,
+                              ),
+                              child: Material(
+                                type: MaterialType.transparency,
+                                child: _AppInternetTile(
+                                  app: app,
+                                  blocked: vpn.blockedPackages.contains(
+                                    app.packageName,
+                                  ),
+                                  activeNow: vpn.activeBlockedPackages.contains(
+                                    app.packageName,
+                                  ),
+                                  onToggle: (val) async {
+                                    final ok = await ref
+                                        .read(vpnStateProvider.notifier)
+                                        .toggleApp(app.packageName, val);
+                                    if (!ok && context.mounted) {
+                                      _showLockedSnack(context);
+                                    }
+                                  },
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                   ],
                 );
               },
@@ -374,7 +436,7 @@ class _StatusHeroCard extends StatelessWidget {
               : 'Resume Quick Internet Block');
 
     return Material(
-      color: colors.cardLavender,
+      color: colors.cardLavender.withValues(alpha: isDark ? 0.80 : 1.0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
         side: BorderSide(
@@ -399,14 +461,20 @@ class _StatusHeroCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     TimerChip(label: statusLabel),
-                    const Spacer(),
-                    Text(
-                      '${vpn.todayBlockedAttempts} blocked today',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        '${vpn.todayBlockedAttempts} blocked today',
+                        textAlign: TextAlign.end,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -519,7 +587,7 @@ class _SharedUidBanner extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final joined = warnings.map((w) => w.packages.join(', ')).join(' • ');
     return Material(
-      color: colors.bgSurface.withValues(alpha: isDark ? 0.68 : 1.0),
+      color: colors.bgSurface.withValues(alpha: isDark ? 0.80 : 1.0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
         side: BorderSide(color: colors.borderSubtle),
@@ -568,7 +636,7 @@ class _HardeningChecklistCard extends StatelessWidget {
     ];
 
     return Material(
-      color: colors.bgSurface.withValues(alpha: isDark ? 0.68 : 1.0),
+      color: colors.bgSurface.withValues(alpha: isDark ? 0.80 : 1.0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
         side: BorderSide(color: colors.borderSubtle),
@@ -629,7 +697,7 @@ class _TriggersCard extends StatelessWidget {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
-      color: colors.bgSurface.withValues(alpha: isDark ? 0.68 : 1.0),
+      color: colors.bgSurface.withValues(alpha: isDark ? 0.80 : 1.0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
         side: BorderSide(color: colors.borderSubtle),
@@ -697,7 +765,8 @@ class _AppInternetTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return ListTile(
-      contentPadding: EdgeInsets.zero,
+      onTap: () => onToggle(!blocked),
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       leading: AppIconBadge(
         label: app.appName,
         iconBytes: app.iconBytes,

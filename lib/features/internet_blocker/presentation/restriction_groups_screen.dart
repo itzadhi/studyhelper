@@ -35,161 +35,187 @@ class RestrictionGroupsScreen extends ConsumerWidget {
         ref.watch(installedAppsProvider).valueOrNull ?? const <AppInfo>[];
     final appsByPkg = {for (final a in apps) a.packageName: a};
 
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: MascotHeader(
-              headerColor: colors.cardLavender,
-              mascotAccent: colors.accentLavender,
-              mascotVariant: MascotVariant.dragonPurple,
-              topBar: Row(
-                children: [
-                  if (!embedded)
-                    Material(
-                      color: colors.bgCanvas.withValues(alpha: 0.2),
-                      shape: const CircleBorder(),
-                      child: IconButton(
-                        tooltip: 'Back',
-                        onPressed: () => context.pop(),
-                        icon: Icon(
-                          Icons.arrow_back_rounded,
-                          color: colors.textPrimary,
-                        ),
+    final scrollView = CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: MascotHeader(
+            headerColor: colors.cardLavender,
+            mascotAccent: colors.accentLavender,
+            mascotVariant: MascotVariant.dragonPurple,
+            topBar: Row(
+              children: [
+                if (!embedded) ...[
+                  Material(
+                    color: colors.bgCanvas.withValues(alpha: 0.2),
+                    shape: const CircleBorder(),
+                    child: IconButton(
+                      tooltip: 'Back',
+                      onPressed: () => context.pop(),
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        color: colors.textPrimary,
                       ),
                     ),
-                  const Spacer(),
-                  const WindowChip(),
-                  const SizedBox(width: AppSpacing.sm),
-                  FilledButton.icon(
-                    onPressed: isEditable
-                        ? () => _showGroupWizard(context, ref, apps)
-                        : () =>
-                              _showLockedMsg(context, invincible?.opensAtLabel),
-                    icon: Icon(
-                      isEditable ? Icons.add_rounded : Icons.lock_rounded,
-                      size: 18,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        const WindowChip(),
+                        FilledButton.icon(
+                          onPressed: isEditable
+                              ? () => _showGroupWizard(context, ref, apps)
+                              : () => _showLockedMsg(
+                                  context,
+                                  invincible?.opensAtLabel,
+                                ),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.md,
+                              vertical: AppSpacing.sm,
+                            ),
+                            minimumSize: const Size(0, 40),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          icon: Icon(
+                            isEditable ? Icons.add_rounded : Icons.lock_rounded,
+                            size: 18,
+                          ),
+                          label: Text(isEditable ? 'New' : 'Locked'),
+                        ),
+                      ],
                     ),
-                    label: Text(isEditable ? 'New Group' : 'Locked'),
+                  ),
+                ),
+              ],
+            ),
+            eyebrow: 'Scheduled Offline Rules',
+            heading: Text.rich(
+              TextSpan(
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 30),
+                children: const [
+                  TextSpan(text: 'Restriction '),
+                  TextSpan(
+                    text: 'Groups',
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
-              eyebrow: 'Scheduled Offline Rules',
-              heading: Text.rich(
-                TextSpan(
-                  style: Theme.of(context).textTheme.headlineMedium
-                      ?.copyWith(fontSize: 30),
-                  children: const [
-                    TextSpan(text: 'Restriction '),
-                    TextSpan(
-                      text: 'Groups',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
-                ),
-              ),
             ),
           ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.xl,
-              AppSpacing.xl,
-              (embedded ? 116 : AppSpacing.xxxl) +
-                  MediaQuery.paddingOf(context).bottom,
-            ),
-            sliver: vpnAsync.when(
-              data: (vpn) {
-                return SliverList.list(
-                  children: [
-                    const InvincibleLockBanner(),
-                    if (vpn.groups.isNotEmpty) ...[
-                      _WeekMapCard(groups: vpn.groups),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
-                    if (vpn.groups.isEmpty)
-                      _EmptyGroupsCard(
-                        isDark: isDark,
+        ),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xl,
+            AppSpacing.xl,
+            (embedded ? 116 : AppSpacing.xxxl) +
+                MediaQuery.paddingOf(context).bottom,
+          ),
+          sliver: vpnAsync.when(
+            data: (vpn) {
+              return SliverList.list(
+                children: [
+                  const InvincibleLockBanner(),
+                  if (vpn.groups.isNotEmpty) ...[
+                    _WeekMapCard(groups: vpn.groups),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  if (vpn.groups.isEmpty)
+                    _EmptyGroupsCard(
+                      isDark: isDark,
+                      isEditable: isEditable,
+                      onCreate: isEditable
+                          ? () => _showGroupWizard(context, ref, apps)
+                          : () => _showLockedMsg(
+                              context,
+                              invincible?.opensAtLabel,
+                            ),
+                    )
+                  else
+                    for (var i = 0; i < vpn.groups.length; i++) ...[
+                      _GroupDoodleCard(
+                        group: vpn.groups[i],
+                        index: i,
+                        appsByPkg: appsByPkg,
                         isEditable: isEditable,
-                        onCreate: isEditable
-                            ? () => _showGroupWizard(context, ref, apps)
-                            : () => _showLockedMsg(
-                                context,
-                                invincible?.opensAtLabel,
-                              ),
-                      )
-                    else
-                      for (var i = 0; i < vpn.groups.length; i++) ...[
-                        _GroupDoodleCard(
-                          group: vpn.groups[i],
-                          index: i,
-                          appsByPkg: appsByPkg,
-                          isEditable: isEditable,
-                          onEdit: () => _showGroupWizard(
-                            context,
-                            ref,
-                            apps,
-                            existing: vpn.groups[i],
-                          ),
-                          onToggle: (v) async {
-                            if (!isEditable) {
-                              _showLockedMsg(context, invincible?.opensAtLabel);
-                              return;
-                            }
-                            final g = vpn.groups[i];
-                            final ok = await ref
-                                .read(vpnStateProvider.notifier)
-                                .saveGroup(
-                                  VpnGroup(
-                                    id: g.id,
-                                    name: g.name,
-                                    packages: g.packages,
-                                    enabled: v,
-                                    scheduleEnabled: g.scheduleEnabled,
-                                    startMinute: g.startMinute,
-                                    endMinute: g.endMinute,
-                                    dailyLimitMinutes: g.dailyLimitMinutes,
-                                    daysMask: g.daysMask,
-                                    cutInternet: g.cutInternet,
-                                  ),
-                                );
-                            if (!ok && context.mounted) {
-                              _showLockedMsg(context, invincible?.opensAtLabel);
-                            }
-                          },
-                          onDelete: () async {
-                            if (!isEditable) {
-                              _showLockedMsg(context, invincible?.opensAtLabel);
-                              return;
-                            }
-                            final ok = await ref
-                                .read(vpnStateProvider.notifier)
-                                .deleteGroup(vpn.groups[i].id);
-                            if (!ok && context.mounted) {
-                              _showLockedMsg(context, invincible?.opensAtLabel);
-                            }
-                          },
+                        onEdit: () => _showGroupWizard(
+                          context,
+                          ref,
+                          apps,
+                          existing: vpn.groups[i],
                         ),
-                        if (i < vpn.groups.length - 1)
-                          const SizedBox(height: AppSpacing.md),
-                      ],
-                  ],
-                );
-              },
-              loading: () => const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ),
-              error: (err, _) => SliverToBoxAdapter(
-                child: Text('Failed to load groups: $err'),
+                        onToggle: (v) async {
+                          if (!isEditable) {
+                            _showLockedMsg(context, invincible?.opensAtLabel);
+                            return;
+                          }
+                          final g = vpn.groups[i];
+                          final ok = await ref
+                              .read(vpnStateProvider.notifier)
+                              .saveGroup(
+                                VpnGroup(
+                                  id: g.id,
+                                  name: g.name,
+                                  packages: g.packages,
+                                  enabled: v,
+                                  scheduleEnabled: g.scheduleEnabled,
+                                  startMinute: g.startMinute,
+                                  endMinute: g.endMinute,
+                                  dailyLimitMinutes: g.dailyLimitMinutes,
+                                  daysMask: g.daysMask,
+                                  cutInternet: g.cutInternet,
+                                ),
+                              );
+                          if (!ok && context.mounted) {
+                            _showLockedMsg(context, invincible?.opensAtLabel);
+                          }
+                        },
+                        onDelete: () async {
+                          if (!isEditable) {
+                            _showLockedMsg(context, invincible?.opensAtLabel);
+                            return;
+                          }
+                          final ok = await ref
+                              .read(vpnStateProvider.notifier)
+                              .deleteGroup(vpn.groups[i].id);
+                          if (!ok && context.mounted) {
+                            _showLockedMsg(context, invincible?.opensAtLabel);
+                          }
+                        },
+                      ),
+                      if (i < vpn.groups.length - 1)
+                        const SizedBox(height: AppSpacing.md),
+                    ],
+                ],
+              );
+            },
+            loading: () => const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
+                child: Center(child: CircularProgressIndicator()),
               ),
             ),
+            error: (err, _) =>
+                SliverToBoxAdapter(child: Text('Failed to load groups: $err')),
           ),
-        ],
-      ),
+        ),
+      ],
     );
+
+    if (embedded) {
+      return ColoredBox(color: Colors.transparent, child: scrollView);
+    }
+
+    return Scaffold(body: scrollView);
   }
 
   void _showLockedMsg(BuildContext context, String? opensAt) {
@@ -231,70 +257,27 @@ class RestrictionGroupsScreen extends ConsumerWidget {
       return TimeOfDay(hour: clamped ~/ 60, minute: clamped % 60).format(ctx);
     }
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: context.appColors.bgSurface,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) {
-          final colors = ctx.appColors;
-          final filteredApps = apps.where((a) {
-            if (appQuery.isEmpty) return true;
-            final q = appQuery.toLowerCase();
-            return a.appName.toLowerCase().contains(q) ||
-                a.packageName.toLowerCase().contains(q);
-          }).toList();
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: context.appColors.bgSurface,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final colors = ctx.appColors;
+            final filteredApps = apps.where((a) {
+              if (appQuery.isEmpty) return true;
+              final q = appQuery.toLowerCase();
+              return a.appName.toLowerCase().contains(q) ||
+                  a.packageName.toLowerCase().contains(q);
+            }).toList();
 
-          return DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.86,
-            maxChildSize: 0.95,
-            builder: (ctx, scrollCtrl) {
-              final baseTheme = Theme.of(ctx);
-              final isDarkSheet = baseTheme.brightness == Brightness.dark;
-              final stepTheme = isDarkSheet
-                  ? baseTheme.copyWith(
-                      colorScheme: baseTheme.colorScheme.copyWith(
-                        primary: Colors.white,
-                        onPrimary: Colors.black,
-                        secondary: Colors.white70,
-                        onSecondary: Colors.black,
-                      ),
-                      filledButtonTheme: FilledButtonThemeData(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: Colors.black,
-                          minimumSize: const Size(0, 48),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(AppRadii.pill),
-                          ),
-                        ),
-                      ),
-                      switchTheme: SwitchThemeData(
-                        thumbColor: WidgetStateProperty.resolveWith(
-                          (s) => s.contains(WidgetState.selected)
-                              ? Colors.black
-                              : colors.textSecondary,
-                        ),
-                        trackColor: WidgetStateProperty.resolveWith(
-                          (s) => s.contains(WidgetState.selected)
-                              ? Colors.white
-                              : colors.bgSurfaceAlt,
-                        ),
-                        trackOutlineColor: WidgetStateProperty.all(
-                          colors.borderSubtle,
-                        ),
-                      ),
-                      sliderTheme: baseTheme.sliderTheme.copyWith(
-                        activeTrackColor: Colors.white,
-                        thumbColor: Colors.white,
-                        inactiveTrackColor: colors.bgSurfaceAlt,
-                      ),
-                    )
-                  : baseTheme;
-              return Theme(
-                data: stepTheme,
-                child: Padding(
+            return DraggableScrollableSheet(
+              expand: false,
+              initialChildSize: 0.86,
+              maxChildSize: 0.95,
+              builder: (ctx, scrollCtrl) {
+                return Padding(
                   padding: EdgeInsets.fromLTRB(
                     AppSpacing.xl,
                     AppSpacing.lg,
@@ -309,7 +292,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                           Expanded(
                             child: Text(
                               'Step ${step + 1} of 3 · ${const ['Preset & Name', 'Select Apps', 'Rules & Schedule'][step]}',
-                              style: stepTheme.textTheme.titleLarge,
+                              style: Theme.of(ctx).textTheme.titleLarge,
                             ),
                           ),
                           IconButton(
@@ -328,9 +311,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                 height: 6,
                                 decoration: BoxDecoration(
                                   color: s <= step
-                                      ? (isDarkSheet
-                                            ? Colors.white
-                                            : colors.textPrimary)
+                                      ? colors.accentLavender
                                       : colors.bgSurfaceAlt,
                                   borderRadius: BorderRadius.circular(
                                     AppRadii.pill,
@@ -553,6 +534,7 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                                     const SizedBox(height: AppSpacing.xs),
                                     Wrap(
                                       spacing: 6,
+                                      runSpacing: 6,
                                       children: [
                                         for (var d = 0; d < 7; d++)
                                           FilterChip(
@@ -764,13 +746,15 @@ class RestrictionGroupsScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                ),
-              );
-            },
-          );
-        },
-      ),
-    );
+                );
+              },
+            );
+          },
+        ),
+      );
+    } finally {
+      nameCtrl.dispose();
+    }
   }
 
   static String _fmtMin(int m) {
@@ -883,9 +867,10 @@ class _EmptyGroupsCard extends StatelessWidget {
           DoodleBackground(
             kind: DoodleKind.bunnyMushroom,
             size: 110,
-            left: -12,
-            bottom: -16,
+            right: -12,
+            bottom: -14,
             opacity: isDark ? 0.34 : 0.38,
+            color: isDark ? colors.accentPeriwinkle : colors.textPrimary,
           ),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.xl),
@@ -944,12 +929,18 @@ class _GroupDoodleCard extends StatelessWidget {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColors = [colors.cardPink, colors.cardPeriwinkle, colors.cardSky];
+    final cardAccents = [
+      colors.accentBlush,
+      colors.accentPeriwinkle,
+      colors.accentSky,
+    ];
     final doodles = [
       DoodleKind.flower,
       DoodleKind.bunnyMushroom,
       DoodleKind.cloud,
     ];
     final cardBg = cardColors[index % cardColors.length];
+    final cardAccent = cardAccents[index % cardAccents.length];
     final doodle = doodles[index % doodles.length];
 
     return GlassContainer(
@@ -968,9 +959,10 @@ class _GroupDoodleCard extends StatelessWidget {
               DoodleBackground(
                 kind: doodle,
                 size: 98,
-                left: -10,
+                right: -12,
                 bottom: -14,
                 opacity: isDark ? 0.34 : 0.38,
+                color: isDark ? cardAccent : colors.textPrimary,
               ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -1004,7 +996,31 @@ class _GroupDoodleCard extends StatelessWidget {
                           IconButton(
                             icon: const Icon(Icons.delete_outline_rounded),
                             tooltip: 'Delete group',
-                            onPressed: onDelete,
+                            onPressed: () async {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: const Text('Delete group?'),
+                                  content: Text(
+                                    'Remove "${group.name}" and stop blocking its apps under this rule?',
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(ctx, false),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () => Navigator.pop(ctx, true),
+                                      child: const Text('Delete'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (confirmed == true) {
+                                onDelete();
+                              }
+                            },
                           ),
                         Switch(
                           value: group.enabled,
@@ -1112,6 +1128,8 @@ class _DayBarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DayBarPainter oldDelegate) =>
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.barColor != barColor ||
       oldDelegate.groups != groups;
 }
 

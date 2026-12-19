@@ -19,6 +19,7 @@ class PillNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final disableAnim = MediaQuery.disableAnimationsOf(context);
     final l10n = context.l10n;
     final items = [
@@ -34,7 +35,16 @@ class PillNav extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.navBg,
         borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: colors.navBorder),
+        border: Border.all(
+          color: isDark ? colors.borderSubtle : colors.navBorder,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: SizedBox(
         width: _slotWidth * items.length,
@@ -52,7 +62,7 @@ class PillNav extends StatelessWidget {
               height: _circleSize,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: colors.accentLavender,
+                  color: colors.navActiveBg,
                   shape: BoxShape.circle,
                 ),
               ),

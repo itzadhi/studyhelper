@@ -82,7 +82,10 @@ class MascotHeader extends StatelessWidget {
                       ),
                     );
                   },
-                  child: MascotSvg(variant: mascotVariant, size: 136),
+                  child: MascotSvg(
+                    variant: mascotVariant,
+                    size: bottomChild != null ? 132 : 116,
+                  ),
                 ),
               ),
             ),
@@ -94,35 +97,40 @@ class MascotHeader extends StatelessWidget {
                 AppSpacing.xl,
                 AppSpacing.xl,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  topBar,
-                  const SizedBox(height: AppSpacing.xl),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 122),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          eyebrow,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: colors.textPrimary.withValues(
-                                  alpha: 0.78,
-                                ),
-                              ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        heading,
-                      ],
-                    ),
-                  ),
-                  if (bottomChild != null) ...[
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: bottomChild == null ? 196 : 0,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    topBar,
                     const SizedBox(height: AppSpacing.xl),
-                    bottomChild!,
+                    Padding(
+                      padding: const EdgeInsets.only(right: 122),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            eyebrow,
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: colors.textPrimary.withValues(
+                                    alpha: 0.78,
+                                  ),
+                                ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          heading,
+                        ],
+                      ),
+                    ),
+                    if (bottomChild != null) ...[
+                      const SizedBox(height: AppSpacing.xl),
+                      bottomChild!,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ],

@@ -22,15 +22,13 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark
-        ? colors.bgSurface.withValues(alpha: selected ? 0.92 : 0.72)
-        : colors.bgSurface;
     final borderColor = selected
         ? accentColor
         : accentColor.withValues(alpha: isDark ? 0.45 : 0.85);
 
     return GlassContainer(
-      tintColor: bg,
+      tintColor: colors.bgSurface,
+      surfaceAlpha: isDark ? (selected ? 0.92 : 0.72) : null,
       borderColor: borderColor,
       borderWidth: 2.0,
       child: Material(

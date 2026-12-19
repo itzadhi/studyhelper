@@ -15,6 +15,7 @@ import 'package:studyhelper/features/protection/application/invincible_window_co
 import 'package:studyhelper/features/protection/application/protection_controller.dart';
 import 'package:studyhelper/features/protection/presentation/invincible_window_sheet.dart';
 import 'package:studyhelper/features/settings/application/backup_service.dart';
+import 'package:studyhelper/shared/widgets/glass_container.dart';
 import 'package:studyhelper/shared/widgets/window_chip.dart';
 
 final nsfwBlockProvider = AsyncNotifierProvider<NsfwBlockController, bool>(
@@ -70,6 +71,7 @@ class SettingsTab extends ConsumerWidget {
                           ?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
                     ),
                   ),
+                  const SizedBox(width: AppSpacing.sm),
                   const WindowChip(),
                 ],
               ),
@@ -79,15 +81,8 @@ class SettingsTab extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.md),
-              Container(
+              GlassContainer(
                 padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? colors.bgSurface.withValues(alpha: 0.62)
-                      : colors.bgSurface,
-                  borderRadius: BorderRadius.circular(AppRadii.card),
-                  border: Border.all(color: colors.borderSubtle),
-                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -146,7 +141,7 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => context.push('/cooldown'),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.apps_rounded,
                     title: l10n.monitoredAppsTitle,
@@ -154,7 +149,7 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => context.push('/apps'),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.nights_stay_outlined,
                     title: l10n.overnightBlockTitle,
@@ -162,7 +157,7 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => context.push('/overnight'),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.block_rounded,
                     title: l10n.nsfwBlockerTitle,
@@ -170,7 +165,7 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => ref.read(nsfwBlockProvider.notifier).toggle(),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.wifi_off_rounded,
                     title: l10n.internetBlockerVpnTitle,
@@ -182,7 +177,7 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => context.push('/vpn'),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.layers_outlined,
                     title: l10n.restrictionGroupsTitle,
@@ -215,7 +210,7 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => context.push('/protection'),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.timer_outlined,
                     title: l10n.invincibleWindowTitle,
@@ -230,7 +225,7 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => context.push('/invincible-window'),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.verified_user_outlined,
                     title: l10n.permissionsTitle,
@@ -240,7 +235,7 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => context.push('/permissions'),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.translate_rounded,
                     title: l10n.languageLabel,
@@ -252,7 +247,7 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => _showLanguageDialog(context, ref, locale),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.save_alt_rounded,
                     title: l10n.backupLabel,
@@ -260,11 +255,11 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => _showBackupDialog(context, ref),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.battery_saver_rounded,
                     title: l10n.oemBatteryTitle,
-                    trailingText: l10n.themeSystem,
+                    trailingText: l10n.openLabel,
                     colors: colors,
                     onTap: () =>
                         ref.read(hostApiProvider).openOemBatterySettings(),
@@ -289,7 +284,7 @@ class SettingsTab extends ConsumerWidget {
                     colors: colors,
                     onTap: () => context.push('/changelog'),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.code_rounded,
                     title: l10n.contributeGithub,
@@ -301,7 +296,7 @@ class SettingsTab extends ConsumerWidget {
                           'https://github.com/itzadhi/studyhelper',
                         ),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.lightbulb_outline_rounded,
                     title: l10n.suggestFeature,
@@ -313,7 +308,7 @@ class SettingsTab extends ConsumerWidget {
                           'https://github.com/itzadhi/studyhelper/issues/new?template=feature_request.md',
                         ),
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
+                  Divider(height: 1, indent: 48, color: colors.borderSubtle),
                   _SettingsRow(
                     icon: Icons.bug_report_outlined,
                     title: l10n.reportBug,
@@ -415,90 +410,96 @@ class SettingsTab extends ConsumerWidget {
       localeCode: ref.read(localeProvider).name,
       dailyGoal: ref.read(dailyGoalProvider).goalText,
     );
-    final importCtrl = TextEditingController();
     if (!context.mounted) return;
+    final importCtrl = TextEditingController();
 
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.bgSurface,
-        title: const Text('Local Backup & Restore'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'Export your settings as local JSON (zero cloud), or paste JSON below to restore.',
-              ),
-              const SizedBox(height: AppSpacing.md),
-              FilledButton(
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: jsonText));
-                  final path = await BackupService.trySaveToDownloads(jsonText);
-                  if (ctx.mounted) {
-                    ScaffoldMessenger.of(ctx).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          path != null
-                              ? 'Saved to $path & copied'
-                              : 'Backup JSON copied to clipboard',
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: colors.bgSurface,
+          title: const Text('Local Backup & Restore'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Export your settings as local JSON (zero cloud), or paste JSON below to restore.',
+                ),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: jsonText));
+                    final path = await BackupService.trySaveToDownloads(
+                      jsonText,
+                    );
+                    if (ctx.mounted) {
+                      ScaffoldMessenger.of(ctx).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            path != null
+                                ? 'Saved to $path & copied'
+                                : 'Backup JSON copied to clipboard',
+                          ),
                         ),
-                      ),
+                      );
+                    }
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.accentLavender,
+                    foregroundColor: colors.onAccent,
+                  ),
+                  child: const Text('Export Local JSON'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: importCtrl,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    labelText: 'Paste Backup JSON to Restore',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Close'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                try {
+                  await BackupService.importFromJson(
+                    jsonContent: importCtrl.text,
+                    api: api,
+                  );
+                  ref.invalidate(monitoredAppsProvider);
+                  ref.invalidate(antiDoomConfigProvider);
+                  if (ctx.mounted) {
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Backup restored locally')),
                     );
                   }
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.accentLavender,
-                  foregroundColor: colors.onAccent,
-                ),
-                child: const Text('Export Local JSON'),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: importCtrl,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Paste Backup JSON to Restore',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
+                } catch (e) {
+                  if (ctx.mounted) {
+                    ScaffoldMessenger.of(
+                      ctx,
+                    ).showSnackBar(SnackBar(content: Text('Invalid JSON: $e')));
+                  }
+                }
+              },
+              child: const Text('Restore'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              try {
-                await BackupService.importFromJson(
-                  jsonContent: importCtrl.text,
-                  api: api,
-                );
-                ref.invalidate(monitoredAppsProvider);
-                ref.invalidate(antiDoomConfigProvider);
-                if (ctx.mounted) {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Backup restored locally')),
-                  );
-                }
-              } catch (e) {
-                if (ctx.mounted) {
-                  ScaffoldMessenger.of(
-                    ctx,
-                  ).showSnackBar(SnackBar(content: Text('Invalid JSON: $e')));
-                }
-              }
-            },
-            child: const Text('Restore'),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      importCtrl.dispose();
+    }
   }
 }
 
@@ -681,7 +682,15 @@ class _SettingsRow extends StatelessWidget {
                 ),
               ),
             ),
-            Text(trailingText, style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(width: AppSpacing.md),
+            Flexible(
+              child: Text(
+                trailingText,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
             const SizedBox(width: AppSpacing.xs),
             Icon(
               Icons.chevron_right_rounded,
@@ -706,7 +715,7 @@ class _SectionCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
       color: isDark
-          ? colors.bgSurface.withValues(alpha: 0.62)
+          ? colors.bgSurface.withValues(alpha: 0.80)
           : colors.bgSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.card),
